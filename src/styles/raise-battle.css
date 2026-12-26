@@ -1,0 +1,1199 @@
+/* ==========================================================================
+   第 17 号 · 加薪与谈 Offer 气场战
+   焦糖古铜红 #9A3412 × 深胡桃 #431407 × 象牙纸白 #FCF8EE × 鎏金刻度 #EAB308
+   强文字层次排版 · 极细分割线 · 谈薪气场战报卡 Offer Battle Card
+   ========================================================================== */
+
+.rb-page {
+  --page-bg: #f1e6d3;
+  --page-ink: #1f140e;
+  --topbar-bg: rgba(241, 230, 211, 0.95);
+  --topbar-line: #d6c3a1;
+  --topbar-accent: #7c2d12;
+  --topbar-muted: #6f5b4a;
+  --focus: #9a3412;
+  --selection: #9a3412;
+  --cross-line: #d6c3a1;
+  --cross-ink: #1f140e;
+  --cross-muted: #6f5b4a;
+  --footer-line: #d6c3a1;
+  --footer-muted: #6f5b4a;
+
+  --rb-accent: #9a3412;
+  --rb-accent-ink: #7c2d12;
+  --rb-accent-soft: #fbe9dc;
+  --rb-gold: #a16207;
+  --rb-gold-bright: #eab308;
+  --rb-gold-pale: #fde68a;
+  --rb-gold-ink: #854d0e;
+  --rb-deep: #431407;
+  --rb-deep-ink: #2b0c04;
+  --rb-ink: #1f140e;
+  --rb-muted: #6f5b4a;
+  --rb-paper: #fcf8ee;
+  --rb-paper-tint: #f5ecd9;
+  --rb-rule: #d9c7a8;
+  --rb-rule-strong: rgba(124, 45, 18, 0.26);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 200ms;
+  --dur-fast: 160ms;
+}
+
+.rb-page {
+  background-color: var(--page-bg);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(124, 45, 18, 0.035) 0,
+    rgba(124, 45, 18, 0.035) 1px,
+    transparent 1px,
+    transparent 16px
+  );
+}
+
+.rb-main {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 22px 16px calc(10px + var(--safe-bottom, 0px));
+}
+
+.rb-page .poster-modal-close {
+  width: 48px;
+  height: 48px;
+  margin: -8px -8px 0 0;
+}
+
+.rb-view--cover,
+.rb-view--quiz,
+.rb-view--result {
+  animation: rb-view-in 240ms var(--ease-out) both;
+}
+
+@keyframes rb-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 按钮 ---------- */
+.rb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid var(--rb-accent);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 750;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.rb-btn--primary {
+  background: var(--rb-accent);
+  color: #fff7e6;
+}
+
+.rb-btn--primary:hover {
+  background: var(--rb-accent-ink);
+  transform: translateY(-2px);
+}
+
+.rb-btn--outline {
+  background: var(--rb-paper);
+  border-color: #c9a887;
+  color: var(--rb-accent-ink);
+}
+
+.rb-btn--outline:hover {
+  background: var(--rb-accent-soft);
+  border-color: var(--rb-accent);
+}
+
+.rb-btn--template {
+  background: #fdf6e3;
+  border-color: #c9a24a;
+  color: var(--rb-gold-ink);
+}
+
+.rb-btn--template:hover {
+  background: #fbeecc;
+  border-color: var(--rb-gold);
+}
+
+.rb-btn--ghost {
+  background: transparent;
+  border-color: #d3bd9d;
+  color: var(--rb-muted);
+  font-weight: 650;
+}
+
+.rb-btn--ghost:hover {
+  background: var(--rb-paper-tint);
+  color: var(--rb-accent-ink);
+}
+
+.rb-btn--full {
+  width: 100%;
+}
+
+.rb-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.rb-start-btn {
+  justify-content: space-between;
+  min-height: 56px;
+  font-size: var(--fs-lead);
+}
+
+.btn-sub {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(234, 179, 8, 0.24);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.rb-text-btn {
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--rb-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.rb-text-btn:hover {
+  color: var(--rb-accent-ink);
+}
+
+/* ---------- 封面 ---------- */
+.rb-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.rb-cover-meta {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--rb-accent-ink);
+}
+
+.rb-cover-title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--rb-deep);
+}
+
+.rb-cover-lead {
+  margin-top: 10px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--rb-muted);
+}
+
+.rb-cover-visual {
+  max-width: 620px;
+}
+
+.rb-cover-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 620px;
+}
+
+.rb-cover-note {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--rb-muted);
+}
+
+.rb-science,
+.rb-result-science {
+  padding-top: 6px;
+  border-top: 1px solid var(--rb-rule);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--rb-muted);
+}
+
+.rb-noscript {
+  padding: 30px 0;
+  font-size: var(--fs-body);
+  color: var(--rb-ink);
+}
+
+/* ==========================================================================
+   谈薪气场战报卡 · Offer Battle Card
+   ========================================================================== */
+.rb-card {
+  position: relative;
+  width: 100%;
+  border: 2.5px solid var(--rb-deep);
+  border-radius: 8px;
+  background: var(--rb-paper);
+  box-shadow: 0 18px 38px -26px rgba(43, 12, 4, 0.65);
+  color: var(--rb-ink);
+  overflow: hidden;
+}
+
+.rb-card::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(124, 45, 18, 0.36);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rb-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 12px 18px;
+  border-bottom: 6px solid var(--rb-deep-ink);
+  background: var(--rb-deep);
+  color: #fff7e6;
+}
+
+.rb-card-bar-copy {
+  min-width: 0;
+}
+
+.rb-card-brand {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  color: #fff7e6;
+}
+
+.rb-card-sub {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  color: var(--rb-gold-pale);
+}
+
+.rb-seal {
+  flex: none;
+  display: block;
+  width: 58px;
+  height: 58px;
+  color: var(--rb-gold-bright);
+  transform: rotate(-7deg);
+}
+
+.rb-seal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rb-card-body {
+  position: relative;
+  z-index: 2;
+  padding: 14px 16px 14px;
+}
+
+.rb-registry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--rb-muted);
+}
+
+.rb-registry b {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--rb-accent-ink);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-rule {
+  height: 1px;
+  margin: 11px 0 12px;
+  background: var(--rb-rule-strong);
+}
+
+.rb-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.rb-tone {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--rb-accent);
+  white-space: nowrap;
+}
+
+.rb-index {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  line-height: 0.95;
+}
+
+.rb-index b {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: clamp(3.5rem, 17vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--rb-accent);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-index span {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--rb-muted);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-index--cover b {
+  font-size: clamp(3rem, 14vw, 3.75rem);
+}
+
+.rb-persona {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 9vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: var(--rb-ink);
+  overflow-wrap: anywhere;
+}
+
+.rb-persona--cover {
+  font-size: clamp(1.6rem, 7.4vw, 2rem);
+}
+
+.rb-persona-meta {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rb-gold-ink);
+}
+
+.rb-stance {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--rb-accent-ink);
+}
+
+.rb-label {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--rb-deep);
+}
+
+.rb-label span {
+  margin-left: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--rb-gold-ink);
+  white-space: nowrap;
+}
+
+.rb-block--scripts .rb-label span {
+  margin-left: 4px;
+}
+
+.rb-label--never {
+  color: var(--rb-accent);
+}
+
+.rb-truth {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 5vw, 1.4375rem);
+  font-weight: 900;
+  line-height: 1.42;
+  color: var(--rb-ink);
+  text-wrap: balance;
+}
+
+.rb-truth--cover {
+  font-size: 1.125rem;
+}
+
+.rb-dim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.rb-dim dt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--rb-muted);
+}
+
+.rb-dim dt span {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rb-gold-ink);
+  opacity: 0.9;
+}
+
+.rb-dim dd {
+  margin: 2px 0 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--rb-deep);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-scripts {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.rb-script {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px dashed var(--rb-rule);
+}
+
+.rb-script:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.rb-script:last-child {
+  padding-bottom: 2px;
+}
+
+.rb-script-no {
+  padding-top: 3px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--rb-gold-ink);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-script-text {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.68;
+  color: var(--rb-ink);
+  text-wrap: pretty;
+}
+
+.rb-never {
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 4.6vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--rb-accent-ink);
+  text-wrap: pretty;
+}
+
+.rb-legal {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--rb-muted);
+}
+
+.rb-meta-foot {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--rb-muted);
+}
+
+.rb-card--cover .rb-meta-foot {
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   测试区：实时期望薪资筹码条 + 5 回合谈薪攻防
+   ========================================================================== */
+.rb-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.rb-gauge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 13px;
+  border: 2px solid var(--rb-deep-ink);
+  border-radius: 8px;
+  background: var(--rb-deep);
+  color: #fbe7c2;
+  box-shadow: inset 0 0 0 5px var(--rb-deep), inset 0 0 0 6px rgba(234, 179, 8, 0.42),
+    0 14px 28px -20px rgba(43, 12, 4, 0.95);
+}
+
+.rb-gauge-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.rb-gauge-kicker {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f3c98b;
+}
+
+.rb-gauge-level {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--rb-gold-bright);
+}
+
+.rb-gauge-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.rb-gauge-num {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
+}
+
+.rb-gauge-num b {
+  display: inline-block;
+  font-size: clamp(2.5rem, 11vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff7e6;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-gauge-num span {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #f3c98b;
+}
+
+.rb-gauge-delta {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #f3c98b;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.rb-gauge-delta.is-up {
+  color: #fde68a;
+}
+
+.rb-gauge-delta.is-down {
+  color: #fca5a5;
+}
+
+.rb-gauge.is-up .rb-gauge-num b {
+  animation: rb-gauge-bump 340ms var(--ease-out);
+}
+
+.rb-gauge.is-down .rb-gauge-num b {
+  animation: rb-gauge-dip 340ms var(--ease-out);
+}
+
+@keyframes rb-gauge-bump {
+  40% {
+    transform: translateY(-3px) scale(1.06);
+    color: #fde68a;
+  }
+}
+
+@keyframes rb-gauge-dip {
+  40% {
+    transform: translateY(2px) scale(0.96);
+    color: #fecaca;
+  }
+}
+
+/* 期望薪资筹码条：渐亮轨道 + 游标 + 10 格筹码 */
+.rb-chipbar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rb-chipbar-track {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(255, 247, 230, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(253, 230, 138, 0.28);
+}
+
+.rb-chipbar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #9a3412 0%, #d97706 46%, #eab308 82%, #fde68a 100%);
+  transition: width 420ms var(--ease-out);
+}
+
+.rb-chipbar-marker {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #fff7e6;
+  box-shadow: 0 0 0 2px rgba(43, 12, 4, 0.92);
+  transition: left 420ms var(--ease-out);
+}
+
+.rb-chipbar-ticks {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rb-chipbar-ticks i {
+  height: 4px;
+  border-radius: 1px;
+  background: rgba(255, 247, 230, 0.16);
+  transition: background-color 260ms var(--ease-out);
+}
+
+.rb-chipbar-ticks i.is-on {
+  background: var(--rb-gold-bright);
+}
+
+.rb-gauge-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.rb-gauge-progress i {
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.rb-gauge-progress i b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--rb-gold-bright);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-out);
+}
+
+.rb-gauge-progress i.is-done b {
+  transform: scaleX(1);
+}
+
+.rb-gauge-progress i.is-current {
+  background: rgba(234, 179, 8, 0.34);
+}
+
+.rb-quiz-body {
+  padding: 6px 16px 8px;
+  border: 1px solid var(--rb-rule);
+  border-radius: 6px;
+  background: var(--rb-paper);
+}
+
+.rb-quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--rb-rule-strong);
+  font-size: var(--fs-sm);
+  color: var(--rb-muted);
+}
+
+.rb-step strong {
+  font-size: var(--fs-body);
+  color: var(--rb-accent-ink);
+}
+
+.rb-stage {
+  padding: 14px 0 2px;
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.rb-stage.is-entering {
+  opacity: 0.35;
+  transform: translateY(8px);
+}
+
+.rb-scene-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--rb-accent-ink);
+}
+
+.rb-scene-tag {
+  padding-left: 8px;
+  border-left: 1px solid var(--rb-rule);
+  color: var(--rb-gold-ink);
+}
+
+.rb-scene-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6.4vw, 2rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--rb-ink);
+}
+
+.rb-prompt {
+  margin-top: 6px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--rb-muted);
+}
+
+.rb-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rb-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rb-rule);
+  border-left: 4px solid var(--rb-accent);
+  border-radius: 4px;
+  background: #ffffff;
+  text-align: left;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--rb-ink);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .rb-option:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: #fbf3e6;
+    border-color: var(--rb-accent);
+  }
+}
+
+.rb-option.is-prev {
+  background: #f8eddc;
+  border-color: var(--rb-accent);
+  border-left-color: var(--rb-gold);
+}
+
+.rb-option.is-picked {
+  background: var(--rb-accent);
+  border-color: var(--rb-accent-ink);
+  color: #fff7e6;
+}
+
+.rb-option.is-out {
+  opacity: 0.38;
+}
+
+.rb-opt-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  opacity: 0.72;
+}
+
+.rb-feedback {
+  min-height: 56px;
+  margin-top: 12px;
+}
+
+.rb-hint {
+  font-size: var(--fs-sm);
+  color: var(--rb-muted);
+}
+
+.rb-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 3px solid var(--rb-gold);
+  background: var(--rb-accent-soft);
+  text-align: left;
+  font-size: var(--fs-body);
+  font-weight: 750;
+  color: var(--rb-accent-ink);
+  animation: rb-note-in 180ms var(--ease-out) both;
+}
+
+@keyframes rb-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rb-note-skip {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.rb-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 4px 0 2px;
+  border-top: 1px solid var(--rb-rule-strong);
+}
+
+.rb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--rb-accent-ink);
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.rb-back:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.rb-nav-tip {
+  font-size: var(--fs-sm);
+  color: var(--rb-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   结果区
+   ========================================================================== */
+.rb-result-head {
+  margin-bottom: 20px;
+}
+
+.rb-result-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5.5vw, 2.125rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--rb-deep);
+}
+
+.rb-result-line {
+  display: inline-block;
+}
+
+.rb-result-sub {
+  margin-top: 6px;
+  font-size: var(--fs-body);
+  color: var(--rb-muted);
+}
+
+.rb-result-science {
+  margin-top: 10px;
+}
+
+.rb-result-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------- 操作区 ---------- */
+.rb-action-card {
+  padding: 16px 0 0;
+  border-top: 2px solid var(--rb-deep);
+}
+
+.rb-action-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: 800;
+  color: var(--rb-ink);
+}
+
+.rb-action-note {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--rb-muted);
+}
+
+.rb-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rb-action-secondary {
+  margin-top: 12px;
+}
+
+.rb-templates[hidden] {
+  display: none;
+}
+
+.copy-toast {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--rb-accent);
+  background: var(--rb-accent-soft);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--rb-accent-ink);
+}
+
+.caption-label {
+  margin-top: 14px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--rb-muted);
+}
+
+.caption-preview {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--rb-rule);
+  background: var(--rb-paper-tint);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--rb-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rb-footer {
+  max-width: 1120px;
+  padding-right: 16px;
+  padding-left: 16px;
+}
+
+/* ==========================================================================
+   桌面端
+   ========================================================================== */
+@media (min-width: 700px) {
+  .rb-main {
+    padding: 28px 24px calc(12px + var(--safe-bottom, 0px));
+  }
+
+  .rb-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+  }
+
+  .rb-cover-head,
+  .rb-cover-cta {
+    grid-column: 1;
+  }
+
+  .rb-cover-visual {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    width: 100%;
+  }
+
+  .rb-result-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+    gap: 28px;
+  }
+
+  .rb-card-bar {
+    padding: 14px 22px 14px 24px;
+  }
+
+  .rb-card-brand {
+    font-size: 1.5rem;
+  }
+
+  .rb-seal {
+    width: 68px;
+    height: 68px;
+  }
+
+  .rb-card-body {
+    padding: 18px 26px 20px;
+  }
+
+  .rb-index b {
+    font-size: 4.75rem;
+  }
+
+  .rb-persona {
+    font-size: clamp(2.5rem, 4.6vw, 3.125rem);
+  }
+
+  .rb-persona--cover {
+    font-size: 2.125rem;
+  }
+
+  .rb-index--cover b {
+    font-size: 3.75rem;
+  }
+
+  .rb-rule {
+    margin: 14px 0 14px;
+  }
+
+  .rb-gauge {
+    padding: 16px 22px 14px;
+    gap: 9px;
+  }
+
+  .rb-gauge-num b {
+    font-size: 3.125rem;
+  }
+
+  .rb-quiz-body {
+    padding: 8px 24px 10px;
+  }
+
+  .rb-footer {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-view--cover,
+  .rb-view--quiz,
+  .rb-view--result,
+  .rb-note,
+  .rb-gauge.is-up .rb-gauge-num b,
+  .rb-gauge.is-down .rb-gauge-num b {
+    animation: none;
+  }
+
+  .rb-chipbar-fill,
+  .rb-chipbar-marker,
+  .rb-chipbar-ticks i,
+  .rb-gauge-progress i b {
+    transition: none;
+  }
+}

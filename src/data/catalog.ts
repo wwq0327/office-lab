@@ -20,7 +20,12 @@ export type SpecimenKind =
   | 'manual'
   | 'exitpass'
   | 'permit'
-  | 'chillpass';
+  | 'chillpass'
+  | 'battlecard'
+  | 'bios'
+  | 'quote'
+  | 'lens'
+  | 'seat';
 
 export interface SiteEntry {
   slug: string;
@@ -301,6 +306,86 @@ export const SITE_CATALOG: SiteEntry[] = [
     zoneLabel: '隔壁 · 松弛站',
     isNew: true,
   },
+  {
+    slug: 'raise-battle',
+    title: '加薪与谈 Offer 气场战',
+    hook: '5 回合谈薪攻防，领战报卡',
+    category: '天赋搞钱',
+    accent: '#9A3412',
+    accentInk: '#7C2D12',
+    accentSoft: '#FBE9DC',
+    mechanicLabel: '谈薪攻防模拟',
+    duration: '约 45 秒',
+    specimen: 'battlecard',
+    featured: false,
+    cta: '去领谈薪战报卡',
+    zoneLabel: '隔壁 · 谈判桌',
+    isNew: true,
+  },
+  {
+    slug: 'monday-vibe',
+    title: '周一早晨开机体检',
+    hook: '5 幕早高峰测你的开机速度',
+    category: '情绪续航',
+    accent: '#1E3A8A',
+    accentInk: '#172B66',
+    accentSoft: '#E4EAF8',
+    mechanicLabel: '早高峰开机自检',
+    duration: '约 40 秒',
+    specimen: 'bios',
+    featured: false,
+    cta: '去测周一开机速度',
+    zoneLabel: '隔壁 · 周一开机自检室',
+    isNew: true,
+  },
+  {
+    slug: 'crazy-style',
+    title: '职场发疯文学体质鉴定',
+    hook: '测你是哪种礼貌发疯流派',
+    category: '社交搭子',
+    accent: '#BE123C',
+    accentInk: '#9F1239',
+    accentSoft: '#FCE8EB',
+    mechanicLabel: '双层发疯语录',
+    duration: '约 40 秒',
+    specimen: 'quote',
+    featured: false,
+    cta: '去测你的发疯流派',
+    zoneLabel: '隔壁 · 发疯文学编辑部',
+    isNew: true,
+  },
+  {
+    slug: 'decision-lens',
+    title: '职场决策：直觉 vs 理性天平',
+    hook: '6 组抉择，测你的决策人格',
+    category: '天赋搞钱',
+    accent: '#0F172A',
+    accentInk: '#0F172A',
+    accentSoft: '#E2E8F0',
+    mechanicLabel: '光学焦距校准',
+    duration: '约 45 秒',
+    specimen: 'lens',
+    featured: false,
+    cta: '去校准决策天平',
+    zoneLabel: '隔壁 · 决策光学室',
+    isNew: true,
+  },
+  {
+    slug: 'meeting-role',
+    title: '会议室存活角色图鉴',
+    hook: '5 幕拉齐会，测你的会议角色',
+    category: '社交搭子',
+    accent: '#4338CA',
+    accentInk: '#3730A3',
+    accentSoft: '#E0E7FF',
+    mechanicLabel: '会议计时推演',
+    duration: '约 40 秒',
+    specimen: 'seat',
+    featured: false,
+    cta: '去领席位卡',
+    zoneLabel: '隔壁 · 会议室观察席',
+    isNew: true,
+  },
 ];
 
 export const LEGAL_DISCLAIMER =
@@ -336,6 +421,11 @@ const RECOMMEND_RING = [
   'friday-escape',
   'side-hustle',
   'chill-index',
+  'raise-battle',
+  'monday-vibe',
+  'crazy-style',
+  'decision-lens',
+  'meeting-role',
 ];
 
 /**

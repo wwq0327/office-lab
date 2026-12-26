@@ -1,0 +1,417 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, SITE_CATALOG, getRecommendations } from '../data/catalog';
+import {
+  DISCLAIMER,
+  MEETING_BRAND_LINE,
+  MEETING_RESULT_SCIENCE,
+  MEETING_SCIENCE_NOTE,
+  SCENES,
+  START_SURVIVAL,
+  buddyFor,
+  formatRarity,
+  rarityPercent,
+  rivalFor,
+  scoreMeetingRole,
+} from '../lib/meeting-role-core';
+import { seatEmblemSvg } from '../lib/meeting-role-art';
+import {
+  buildMeetingCaption,
+  formatMeetingDate,
+  payloadFromScore,
+  POSTER_PLATFORM_LABELS,
+} from '../lib/meeting-role';
+import '../styles/meeting-role.css';
+
+const recs = getRecommendations('meeting-role', 3);
+const nextSites =
+  recs.length === 3
+    ? recs
+    : (['职场生存', '情绪续航', '天赋搞钱'] as const)
+        .flatMap((category) => {
+          const found = SITE_CATALOG.find((site) => site.category === category && site.slug !== 'meeting-role');
+          return found ? [found] : [];
+        })
+        .slice(0, 3);
+
+const sampleScore = scoreMeetingRole([1, 1, 1, 1, 1]);
+const initial = payloadFromScore(sampleScore, formatMeetingDate(new Date()));
+const sampleRole = sampleScore.role;
+const sampleBuddy = buddyFor(sampleRole.id);
+const sampleRival = rivalFor(sampleRole.id);
+const initialCaption = buildMeetingCaption(initial);
+const sampleScene = SCENES[0];
+const emblemInline = seatEmblemSvg({ className: 'mr-emblem-svg' });
+const TIMER_ARR = Array.from({ length: 5 }, (_, index) => index);
+const RARITY_LIT = Math.max(1, Math.min(5, Math.round((25 - rarityPercent(sampleRole.id)) / 1.6)));
+const RARITY_ARR = Array.from({ length: 5 }, (_, index) => index < RARITY_LIT);
+---
+
+<BaseLayout
+  title="会议室存活角色图鉴 · 5 幕拉齐会测你的会议生存角色 | 工位研究所"
+  description="5 幕冗长拉齐会实景推演（00:15:00 被点名发言 / 00:45:00 PPT 翻到第 48 页 / 01:20:00 有人跑题辩论 / 01:55:00 老板问还有谁补充 / 02:30:00 快到饭点还在拉齐）× 4 个超真实会议反应，顶部会议时长计时器从 00:15:00 实时走到 02:30:00，支持返回上一题。最后领一张「会议纪要席位卡（Meeting Seat Card）」：原创极简会议桌席位标 + 超大 5 种角色称号（疯狂点头永动机 / 一语破冰定调王 / 隐形纪要速记师 / 灵魂出窍云游侠 / 温柔收口散会侠）+ 稀有度占比 + 会议存活率 + 拉齐会防困小锦囊 + ?from= 双人同场开会合拍。参考贝尔宾团队角色理论（Belbin Team Roles 轻量职场版）。本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。"
+  bodyClass="mr-page"
+  themeColor="#4338CA"
+>
+  <SiteHeader variant="quiz" label="会议室存活角色图鉴" meta="5 幕拉齐会实景推演" />
+
+  <main class="mr-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="mr-view mr-view--cover" aria-label="开场">
+      <div class="mr-cover">
+        <div class="mr-cover-head">
+          <p class="mr-cover-meta">社交搭子 · 会议室观察席 · 约 40 秒</p>
+          <h1 class="mr-cover-title">
+            会议室<br class="mr-cover-br" />存活角色图鉴
+          </h1>
+          <p class="mr-cover-lead">5 幕冗长拉齐会，测测散会时你还剩几格血、是哪种会议存活角色。</p>
+          <p class="mr-cover-invite" id="mr-cover-invite" hidden></p>
+        </div>
+
+        <div class="mr-cover-visual" aria-hidden="true">
+          <article class="mr-card mr-card--cover">
+            <header class="mr-card-head">
+              <p class="mr-card-brand">会议纪要席位卡</p>
+              <p class="mr-card-head-meta">MEETING SEAT CARD · 第 21 号</p>
+            </header>
+            <div class="mr-card-body">
+              <div class="mr-card-topline">
+                <p class="mr-card-kicker">会议存活率 <span> / SURVIVAL RATE</span></p>
+                <span class="mr-card-badge">{sampleScore.survivalLabel}</span>
+              </div>
+              <div class="mr-card-hero">
+                <p class="mr-card-rate">
+                  <b>{sampleScore.survivalRate}</b><span>%</span>
+                </p>
+                <span class="mr-card-emblem" set:html={emblemInline} />
+              </div>
+              <h2 class="mr-card-title mr-card-title--cover">{sampleRole.title}</h2>
+              <p class="mr-card-meta">{sampleRole.model} · {sampleRole.en}</p>
+              <p class="mr-card-belbin">{sampleRole.belbin}</p>
+              <p class="mr-card-signature">口头禅 <b>{sampleRole.signature}</b></p>
+              <p class="mr-card-rarity">
+                <span class="mr-rarity-label">稀有度</span>
+                <b>{formatRarity(sampleRole.id)}</b>
+                <span class="mr-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+              <div class="mr-rule" aria-hidden="true"></div>
+              <p class="mr-label mr-label--marker">拉齐会防困小锦囊 <span>ANTI-SLEEP TIP</span></p>
+              <p class="mr-card-tip mr-card-tip--cover">{sampleRole.tip}</p>
+              <p class="mr-card-cover-foot">工位研究所 · 会议室存活角色图鉴 · 第 21 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mr-cover-cta">
+          <button id="mr-start" class="mr-btn mr-btn--primary mr-start-btn" type="button">
+            <span>开始 5 幕拉齐会</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="mr-cover-note">5 幕 × 4 个反应 · 00:15:00 → 02:30:00 · 可返回上一题</p>
+          <p class="mr-science">{MEETING_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：5 幕冗长拉齐会 ==================== -->
+    <section id="view-quiz" class="mr-view mr-view--quiz" aria-label="5 幕冗长拉齐会" hidden>
+      <div class="mr-quiz">
+        <div class="mr-timer" id="mr-timer" data-stage="idle" data-clock="00:15:00">
+          <div class="mr-timer-top">
+            <p class="mr-timer-kicker">会议时长 <span>MEETING TIME</span></p>
+            <p class="mr-timer-tag">拉齐会实况</p>
+          </div>
+          <div class="mr-timer-clock" id="mr-clock" role="timer">00:15:00</div>
+          <div
+            class="mr-timer-bar"
+            id="mr-timer-bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="会议进度"
+          >
+            {TIMER_ARR.map((seg) => <i data-seg={seg} />)}
+          </div>
+          <div class="mr-timer-foot">
+            <p class="mr-timer-survival">会议存活率 <b id="mr-val-survival">{START_SURVIVAL}</b><span>%</span></p>
+            <p class="mr-timer-pct">进度 <b id="mr-val-pct">0</b><span>%</span></p>
+          </div>
+          <p class="mr-timer-leader">当前领先角色 <b id="mr-val-leader">等待第一幕</b></p>
+          <p class="sr-only" id="mr-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="mr-quiz-body">
+          <div class="mr-quiz-head">
+            <p class="mr-step">第 <strong id="mr-current">1</strong> / 5 幕</p>
+            <button id="mr-quit" class="mr-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="mr-stage" id="mr-stage">
+            <p class="mr-scene-meta">
+              <span class="mr-scene-code" id="mr-scene-code">{sampleScene.code}</span>
+              <span class="mr-scene-tag" id="mr-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="mr-scene-title" id="mr-scene-title">{sampleScene.title}</h2>
+            <p class="mr-prompt" id="mr-prompt">{sampleScene.prompt}</p>
+
+            <div class="mr-options" id="mr-options" role="group" aria-labelledby="mr-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button
+                    class="mr-option"
+                    id={`mr-opt-${idx}`}
+                    data-index={idx}
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="mr-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="mr-opt-text" id={`mr-opt-text-${idx}`}>
+                      {option.text}
+                    </span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="mr-feedback">
+              <p class="mr-hint" id="mr-hint">选最像你的第一反应，别想太久。</p>
+              <button class="mr-note" id="mr-fb-note" type="button" hidden>
+                <span class="mr-note-text" id="mr-fb-text"></span>
+                <span class="mr-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一幕</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mr-nav">
+            <button id="mr-back" class="mr-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="mr-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：会议纪要席位卡 Meeting Seat Card ==================== -->
+    <section id="view-result" class="mr-view mr-view--result" aria-label="测试结果" hidden>
+      <div class="mr-result">
+        <div class="mr-result-head">
+          <p class="mr-result-kicker">MEETING ADJOURNED · 02:30:00</p>
+          <h2 class="mr-result-title" id="result-title" tabindex="-1">你的会议纪要席位卡，已生成</h2>
+          <p class="mr-result-sub">先存海报，再把合拍链接甩给最常一起熬会的那位同事。</p>
+        </div>
+
+        <div class="mr-result-layout">
+          <!-- 操作条：手机端排在席位卡之前，保证首屏即见「保存海报 / 合拍链接」入口 -->
+          <div class="mr-action-bar" id="mr-action-bar">
+            <button id="mr-download" class="mr-btn mr-btn--primary" type="button">
+              <span id="mr-download-label">保存高清席位卡</span>
+              <span class="btn-sub">双平台</span>
+            </button>
+            <button id="mr-invite" class="mr-btn mr-btn--outline" type="button">
+              <span id="mr-invite-label">合拍链接</span>
+            </button>
+          </div>
+
+          <article
+            class="mr-card mr-card--result"
+            id="mr-card"
+            aria-label={`会议纪要席位卡：${sampleRole.title}`}
+          >
+            <header class="mr-card-head">
+              <p class="mr-card-brand">会议纪要席位卡</p>
+              <p class="mr-card-head-meta">MEETING SEAT CARD · 第 21 号</p>
+              <p class="mr-card-log">NO. <b id="mr-serial">{initial.score.serial}</b> · <span id="mr-date">{initial.date}</span></p>
+            </header>
+
+            <div class="mr-card-body">
+              <div class="mr-card-topline">
+                <p class="mr-card-kicker">会议存活率 <span>/ SURVIVAL RATE</span></p>
+                <span class="mr-card-badge" id="mr-survival-label">{sampleScore.survivalLabel}</span>
+              </div>
+
+              <div class="mr-card-hero">
+                <p class="mr-card-rate">
+                  <b id="mr-survival-rate">{sampleScore.survivalRate}</b><span>%</span>
+                </p>
+                <span class="mr-card-emblem" aria-hidden="true" set:html={emblemInline} />
+              </div>
+
+              <h3 class="mr-card-title" id="mr-role-title">{sampleRole.title}</h3>
+              <p class="mr-card-meta"><span id="mr-model">{sampleRole.model}</span> · <span id="mr-en">{sampleRole.en}</span></p>
+              <p class="mr-card-belbin" id="mr-belbin">{sampleRole.belbin}</p>
+              <p class="mr-card-signature">口头禅 <b id="mr-signature">{sampleRole.signature}</b></p>
+              <p class="mr-card-rarity">
+                <span class="mr-rarity-label">稀有度</span>
+                <b id="mr-rarity">{formatRarity(sampleRole.id)}</b>
+                <span class="mr-rarity-ticks" id="mr-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+
+              <div class="mr-rule" aria-hidden="true"></div>
+              <section class="mr-block" aria-labelledby="mr-verdict-label">
+                <p class="mr-label" id="mr-verdict-label">席位判词 <span>SEAT VERDICT</span></p>
+                <p class="mr-verdict" id="mr-verdict">{sampleRole.verdict}</p>
+              </section>
+
+              <div class="mr-rule" aria-hidden="true"></div>
+              <section class="mr-block" aria-labelledby="mr-tip-label">
+                <p class="mr-label mr-label--marker" id="mr-tip-label">拉齐会防困小锦囊 <span>ANTI-SLEEP TIP</span></p>
+                <p class="mr-card-tip" id="mr-tip">{sampleRole.tip}</p>
+              </section>
+
+              <div class="mr-rule" aria-hidden="true"></div>
+              <section class="mr-block" aria-labelledby="mr-buddy-label">
+                <p class="mr-label" id="mr-buddy-label">天选开会搭子 <span>BUDDY &amp; RIVAL</span></p>
+                <div class="mr-buddy-grid">
+                  <p class="mr-buddy">
+                    <span>天选开会搭子</span>
+                    <b id="mr-buddy-name">{sampleBuddy.role.title}</b>
+                    <em id="mr-buddy-score">默契 {sampleBuddy.score}% · {sampleBuddy.label}</em>
+                  </p>
+                  <p class="mr-rival">
+                    <span>会议天敌</span>
+                    <b id="mr-rival-name">{sampleRival.role.title}</b>
+                    <em id="mr-rival-score">默契 {sampleRival.score}% · {sampleRival.label}</em>
+                  </p>
+                </div>
+              </section>
+
+              <section class="mr-duo" id="mr-duo" aria-labelledby="mr-duo-label" hidden>
+                <div class="mr-rule" aria-hidden="true"></div>
+                <p class="mr-label mr-label--marker" id="mr-duo-label">双人同场开会合拍 <span>DUO SEAT</span></p>
+                <p class="mr-duo-line" id="mr-duo-line"></p>
+                <p class="mr-duo-score">
+                  <span id="mr-duo-level">天生同频 · 双人同场开会默契度</span>
+                  <b id="mr-duo-score">88</b><i>%</i>
+                </p>
+                <p class="mr-duo-comment" id="mr-duo-comment"></p>
+                <p class="mr-duo-tip"><b>双人开会提示</b><span id="mr-duo-tip"></span></p>
+              </section>
+
+              <div class="mr-rule" aria-hidden="true"></div>
+              <footer class="mr-card-foot">
+                <p class="mr-legal" id="mr-legal">{DISCLAIMER}</p>
+                <p class="mr-meta-foot">{MEETING_BRAND_LINE}</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="mr-actions">
+            <div class="mr-action-card">
+              <h3 class="mr-action-title">存下你的会议纪要席位卡</h3>
+              <p class="mr-action-note">
+                点保存弹出海报预览，可切换「朋友圈带码 / 小红书纯净」，手机长按图片直接存。
+              </p>
+              <div class="mr-action-stack">
+                <button id="mr-copy" class="mr-btn mr-btn--outline mr-btn--full" type="button">
+                  <span id="mr-copy-label">复制配文 · 晒我的会议角色</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="mr-toast" role="status" aria-live="polite" hidden></div>
+              <p class="mr-invite-note">
+                双人玩法：合拍链接自动带上你的会议角色，同事打开测完即解锁「双人同场开会合拍」。
+              </p>
+              <p class="caption-label">配文预览（含存活率、防困锦囊与开会搭子）</p>
+              <div class="caption-preview" id="mr-caption">{initialCaption}</div>
+              <div class="mr-action-secondary">
+                <button id="mr-restart" class="mr-btn mr-btn--ghost mr-btn--full" type="button">再测一次 5 幕</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="mr-result-science">{MEETING_RESULT_SCIENCE}</p>
+
+        <section class="cross-next" aria-labelledby="cross-title-mr">
+          <h3 class="cross-title" id="cross-title-mr">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="mr-noscript">需要开启 JavaScript 才能开始 5 幕拉齐会实景推演。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer mr-footer">
+    <span>工位研究所 · 会议室存活角色图鉴</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <!-- ==================== 海报预览弹窗：朋友圈带码 / 小红书纯净 双平台切换 ==================== -->
+  <div class="mr-poster-modal" id="mr-poster-modal" hidden>
+    <div class="mr-poster-backdrop" data-mr-poster-close></div>
+    <div class="mr-poster-panel" role="dialog" aria-modal="true" aria-labelledby="mr-poster-title">
+      <div class="mr-poster-head">
+        <div>
+          <h3 id="mr-poster-title">你的会议纪要席位卡已生成</h3>
+          <p class="mr-poster-sub">已自动下载 · 手机长按图片直接存</p>
+        </div>
+        <button class="mr-poster-close" type="button" data-mr-poster-close aria-label="关闭预览">×</button>
+      </div>
+      <div class="mr-poster-tabs" role="tablist" aria-label="海报平台版本">
+        <button
+          class="mr-poster-tab is-active"
+          id="mr-tab-moments"
+          role="tab"
+          aria-selected="true"
+          data-platform="moments"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.moments}
+        </button>
+        <button
+          class="mr-poster-tab"
+          id="mr-tab-xhs"
+          role="tab"
+          aria-selected="false"
+          data-platform="xhs"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.xhs}
+        </button>
+      </div>
+      <div class="mr-poster-body">
+        <img id="mr-poster-img" alt="会议纪要席位卡海报" decoding="async" />
+      </div>
+      <p class="mr-poster-meta" id="mr-poster-meta" aria-live="polite"></p>
+      <div class="mr-poster-foot">
+        <a class="mr-poster-btn" id="mr-poster-download" download>下载当前版本</a>
+        <button class="mr-poster-btn mr-poster-btn--ghost" type="button" data-mr-poster-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/meeting-role';
+  </script>
+</BaseLayout>

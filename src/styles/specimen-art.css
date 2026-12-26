@@ -1835,3 +1835,829 @@
   color: #1f2b27;
   text-wrap: balance;
 }
+
+/* ---------- 17. Offer battle card specimen (raise-battle) ---------- */
+.sa-battlecard {
+  width: 230px;
+  border: 2px solid #431407;
+  border-radius: 5px;
+  background: #fcf8ee;
+  box-shadow: 5px 6px 0 rgba(67, 20, 7, 0.16), 0 14px 22px -16px rgba(43, 12, 4, 0.55);
+  color: #1f140e;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: rotate(-1.2deg);
+  overflow: hidden;
+}
+
+.sa-battlecard-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px 7px 12px;
+  border-bottom: 4px solid #2b0c04;
+  background: #431407;
+  color: #fff7e6;
+}
+
+.sa-battlecard-bar-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sa-battlecard-bar-copy span:first-child {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.sa-battlecard-bar-copy span:last-child {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: #fde68a;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sa-battlecard-seal {
+  flex: none;
+  display: block;
+  width: 34px;
+  height: 34px;
+  color: #eab308;
+  transform: rotate(-7deg);
+}
+
+.sa-battlecard-seal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-battlecard-body {
+  padding: 7px 12px 9px;
+}
+
+.sa-battlecard-registry {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #7c2d12;
+  white-space: nowrap;
+}
+
+.sa-battlecard-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 3px;
+  line-height: 0.95;
+}
+
+.sa-battlecard-hero strong {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #9a3412;
+}
+
+.sa-battlecard-hero small {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6f5b4a;
+}
+
+.sa-battlecard-hero em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #9a3412;
+  white-space: nowrap;
+}
+
+.sa-battlecard-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.18;
+  color: #1f140e;
+  white-space: nowrap;
+}
+
+.sa-battlecard-rule {
+  height: 1px;
+  margin: 5px 0 4px;
+  background: rgba(124, 45, 18, 0.28);
+}
+
+.sa-battlecard-truth {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #1f140e;
+  text-wrap: balance;
+}
+
+/* ---------- 18. Retro BIOS POST boot screen specimen (monday-vibe) ---------- */
+.sa-bios {
+  width: 230px;
+  border: 1.5px solid #1e3a8a;
+  border-radius: 6px;
+  background: #081122;
+  box-shadow: 0 0 0 1px rgba(30, 58, 138, 0.3), 5px 6px 0 rgba(5, 11, 22, 0.14), 0 16px 24px -16px rgba(5, 11, 22, 0.75);
+  color: #eaf2ff;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: rotate(1.1deg);
+  overflow: hidden;
+}
+
+.sa-bios-bezel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 8px;
+  padding: 7px 10px 6px;
+  background: linear-gradient(180deg, #0c1b36, #10264a);
+  border-bottom: 1px solid #25457f;
+  font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+}
+
+.sa-bios-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  color: #eaf2ff;
+  white-space: nowrap;
+}
+
+.sa-bios-led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 7px rgba(34, 197, 94, 0.95);
+}
+
+.sa-bios-bezel-meta {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: #93a7c7;
+  white-space: nowrap;
+}
+
+.sa-bios-screen {
+  padding: 8px 11px 9px;
+}
+
+.sa-bios-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.sa-bios-topline > span {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #93a7c7;
+}
+
+.sa-bios-topline em {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid #22c55e;
+  border-radius: 3px;
+  background: #dcfce7;
+  color: #15803d;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sa-bios-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 1px;
+  line-height: 0.95;
+}
+
+.sa-bios-hero strong {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #22c55e;
+}
+
+.sa-bios-hero small {
+  font-size: 13px;
+  font-weight: 700;
+  color: #93a7c7;
+}
+
+.sa-bios-emblem {
+  display: block;
+  flex: none;
+  align-self: center;
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  color: #22c55e;
+}
+
+.sa-bios-emblem-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-bios-title {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #f3f6fc;
+  white-space: nowrap;
+}
+
+.sa-bios-model {
+  margin-top: 2px;
+  font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  color: #93a7c7;
+}
+
+.sa-bios-bar {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 2px;
+  height: 10px;
+  margin: 7px 0 6px;
+}
+
+.sa-bios-bar i {
+  display: block;
+  border-radius: 1px;
+  background: #10264a;
+}
+
+.sa-bios-bar i.is-on {
+  background: #22c55e;
+  box-shadow: 0 0 5px rgba(34, 197, 94, 0.55);
+}
+
+.sa-bios-rarity {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #f59e0b;
+}
+
+.sa-bios-verdict {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #25457f;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #eaf2ff;
+  text-wrap: balance;
+}
+
+.sa-bios-foot {
+  margin-top: 5px;
+  font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #7f93b5;
+  white-space: nowrap;
+}
+
+/* ---------- 19. Literary journal quote bookmark specimen (crazy-style) ---------- */
+.sa-quote {
+  width: 230px;
+  border: 1.5px solid #18181b;
+  border-radius: 4px;
+  background: #faf7f2;
+  box-shadow: 5px 6px 0 rgba(24, 24, 27, 0.1), 0 14px 22px -16px rgba(24, 24, 27, 0.45);
+  color: #18181b;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: rotate(-1.4deg);
+  overflow: hidden;
+}
+
+.sa-quote-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px 6px 11px;
+  background: #18181b;
+  border-bottom: 3px solid #be123c;
+  color: #faf7f2;
+}
+
+.sa-quote-mast span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sa-quote-mast em {
+  font-style: normal;
+  font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: #fda4af;
+  white-space: nowrap;
+}
+
+.sa-quote-body {
+  padding: 8px 11px 9px;
+}
+
+.sa-quote-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #6b635b;
+}
+
+.sa-quote-topline > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sa-quote-emblem {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #be123c;
+}
+
+.sa-quote-emblem-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-quote-school {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #18181b;
+  white-space: nowrap;
+}
+
+.sa-quote-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: #6b635b;
+}
+
+.sa-quote-rule {
+  height: 1px;
+  margin: 6px 0 5px;
+  background: #d8cfc2;
+}
+
+.sa-quote-line {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.52;
+  color: #18181b;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sa-quote-foot {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid #d8cfc2;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #8a8178;
+  white-space: nowrap;
+}
+
+/* ---------- 20. Optical lens calibration report specimen (decision-lens) ---------- */
+.sa-lens {
+  width: 230px;
+  border: 1.5px solid #0f172a;
+  border-radius: 5px;
+  background: #f4f8fc;
+  box-shadow: 5px 6px 0 rgba(15, 23, 42, 0.12), 0 14px 22px -16px rgba(15, 23, 42, 0.55);
+  color: #0f172a;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: rotate(-1.1deg);
+  overflow: hidden;
+}
+
+.sa-lens-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px 6px 11px;
+  background: #0f172a;
+  border-bottom: 2.5px solid #0284c7;
+  color: #f4f8fc;
+}
+
+.sa-lens-head span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sa-lens-head em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: #38bdf8;
+  white-space: nowrap;
+}
+
+.sa-lens-body {
+  padding: 8px 11px 9px;
+}
+
+.sa-lens-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.sa-lens-topline > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sa-lens-emblem {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #0284c7;
+}
+
+.sa-lens-emblem-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-lens-ratio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 4px;
+  margin-top: 2px;
+  line-height: 1;
+}
+
+.sa-lens-ratio em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sa-lens-int em,
+.sa-lens-int b {
+  color: #b45309;
+}
+
+.sa-lens-rat em,
+.sa-lens-rat b {
+  color: #0369a1;
+}
+
+.sa-lens-ratio b {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.sa-lens-ratio i {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.sa-lens-dot {
+  font-size: 13px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.sa-lens-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.18;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.sa-lens-meta {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.sa-lens-scale {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.sa-lens-scale i {
+  display: block;
+  height: 100%;
+}
+
+.sa-lens-seg-int {
+  width: 50%;
+  background: #d97706;
+}
+
+.sa-lens-seg-dual {
+  width: 50%;
+  background: #0284c7;
+}
+
+.sa-lens-seg-rat {
+  width: 0;
+  background: #0f172a;
+}
+
+.sa-lens-rarity {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #b45309;
+}
+
+.sa-lens-verdict {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #dbe4ef;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #0f172a;
+  text-wrap: balance;
+}
+
+.sa-lens-foot {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #7c8a9e;
+  white-space: nowrap;
+}
+
+/* ---------- 21. Meeting seat card specimen (meeting-role) ---------- */
+.sa-seat {
+  width: 230px;
+  border: 1.5px solid #3730a3;
+  border-radius: 5px;
+  background: #fffdf6;
+  box-shadow: 5px 6px 0 rgba(55, 48, 163, 0.14), 0 14px 22px -16px rgba(30, 27, 75, 0.55);
+  color: #1e1b4b;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: rotate(1.3deg);
+  overflow: hidden;
+}
+
+.sa-seat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px 6px 11px;
+  background: #4338ca;
+  border-bottom: 3px solid #ca8a04;
+  color: #fffdf6;
+}
+
+.sa-seat-head span {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sa-seat-head em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.sa-seat-body {
+  padding: 8px 11px 9px;
+}
+
+.sa-seat-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #6b6893;
+}
+
+.sa-seat-topline > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sa-seat-emblem {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #4338ca;
+}
+
+.sa-seat-emblem-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-seat-rate {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 1px;
+  line-height: 0.95;
+}
+
+.sa-seat-rate b {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #4338ca;
+}
+
+.sa-seat-rate i {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6b6893;
+}
+
+.sa-seat-rate span {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b6893;
+}
+
+.sa-seat-title {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.18;
+  color: #1e1b4b;
+  white-space: nowrap;
+}
+
+.sa-seat-meta {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  color: #6b6893;
+}
+
+.sa-seat-badge {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 7px;
+  border: 1px solid #ca8a04;
+  border-radius: 3px;
+  background: #fef9c3;
+  color: #a16207;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.sa-seat-tip {
+  margin-top: 5px;
+  padding: 5px 7px;
+  border-left: 3px solid #ca8a04;
+  border-radius: 0 3px 3px 0;
+  background: rgba(202, 138, 4, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #1e1b4b;
+  text-wrap: pretty;
+}
+
+.sa-seat-foot {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #e2ddcc;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #857f9e;
+  white-space: nowrap;
+}

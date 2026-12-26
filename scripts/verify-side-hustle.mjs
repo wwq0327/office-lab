@@ -1,7 +1,7 @@
 /**
  * 穷举《副业搞钱体质测试》3⁶ = 729 条下班试水路径，
  * 验证 5 种副业体质全部可达、分布健康（每档 ≥ 13%）、仪表回滚与流水号规则合规；
- * 同时验证全站 16 个测试的跨测推荐轮换均匀且优先跨分类。
+ * 同时验证全站 21 个测试的跨测推荐轮换均匀且优先跨分类。
  *
  * 运行：node scripts/verify-side-hustle.mjs
  */
@@ -252,7 +252,7 @@ const trapScore = scoreSideHustle([2, 2, 2, 2, 2, 2]);
 assert.ok(trapScore.ready <= 30, `两处陷阱全踩可行度应偏低：${trapScore.ready}`);
 
 /* ---------- 跨测推荐轮换与目录校验 ---------- */
-assert.equal(SITE_CATALOG.length, 16, '目录应登记 16 个测试');
+assert.equal(SITE_CATALOG.length, 21, '目录应登记 21 个测试');
 const site = getSite('side-hustle');
 assert.ok(site, '目录应登记 side-hustle');
 assert.equal(site.title, '副业搞钱体质测试');
@@ -276,7 +276,7 @@ const categoryCounts = Object.fromEntries(
   Array.from(new Set(SITE_CATALOG.map((item) => item.category)), (category) => [category, 0]),
 );
 for (const item of SITE_CATALOG) categoryCounts[item.category] += 1;
-assert.deepEqual(categoryCounts, { 职场生存: 5, 情绪续航: 4, 天赋搞钱: 4, 社交搭子: 3 }, '四大分类应为 5 / 4 / 4 / 3');
+assert.deepEqual(categoryCounts, { 职场生存: 5, 情绪续航: 5, 天赋搞钱: 6, 社交搭子: 5 }, '四大分类应为 5 / 5 / 6 / 5');
 
 const slugs = SITE_CATALOG.map((item) => item.slug);
 const recommendHits = Object.fromEntries(slugs.map((slug) => [slug, 0]));
@@ -308,15 +308,15 @@ for (const slug of slugs) {
     `${slug} 被推荐 ${recommendHits[slug]} 次，应在 2–4 次之间`,
   );
 }
-assert.equal(pairSeen.size, 48, '全站应有 48 个不重复的推荐关系');
+assert.equal(pairSeen.size, 63, '全站应有 63 个不重复的推荐关系');
 assert.deepEqual(
   getRecommendations('side-hustle', 3).map((entry) => entry.slug),
-  ['chill-index', 'boss-decoder', 'banwei-lab'],
+  ['chill-index', 'monday-vibe', 'crazy-style'],
   'side-hustle 应顺时针推荐到 chill-index 等 3 个跨分类测试',
 );
 assert.equal(getRecommendations('unknown-slug', 3).length, 0, '未知 slug 应返回空推荐');
 
-console.log('跨测推荐：16 个测试各被推荐 2–4 次、全部跨分类、48 组推荐关系无重复。');
+console.log('跨测推荐：21 个测试各被推荐 2–4 次、全部跨分类、63 组推荐关系无重复。');
 console.log(
   `校验通过：729 条路径、5 种副业体质全部可达且分布均衡（最低 ${(minShare * 100).toFixed(1)}% / 最高 ${(maxShare * 100).toFixed(1)}%，均 ≥ 13%），仪表回滚、四维读数与免责声明合规。`,
 );

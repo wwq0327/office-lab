@@ -1,7 +1,7 @@
 /**
  * 穷举《你的工位赚钱性价比小票》4⁵ = 1024 条作答路径，
  * 验证 5 种账单结论全部可达、每档占比 ≥ 12%、文案结构与核算规则符合约定；
- * 同时验证全站 16 个测试的跨测推荐轮换均匀且优先跨分类。
+ * 同时验证全站 21 个测试的跨测推荐轮换均匀且优先跨分类。
  *
  * 运行：node scripts/verify-salary-ratio.mjs
  */
@@ -306,7 +306,7 @@ assert.equal(worst.biggestLoss, 'salary', '最差路径最大扣分项应为薪�
 assert.equal(worst.biggestLossValue, 30, '最差路径最大扣分项应为 30 分');
 
 /* ---------- 跨测推荐轮换校验 ---------- */
-assert.equal(SITE_CATALOG.length, 16, '目录应登记 16 个测试');
+assert.equal(SITE_CATALOG.length, 21, '目录应登记 21 个测试');
 const salarySite = getSite('salary-ratio');
 assert.ok(salarySite, '目录应登记 salary-ratio');
 assert.equal(salarySite.title, '你的工位赚钱性价比小票');
@@ -342,14 +342,14 @@ for (const site of SITE_CATALOG) {
   });
 }
 
-// 全站每个测试都应被推荐 2–4 次（16 × 3 = 48 个推荐位）
+// 全站每个测试都应被推荐 2–4 次（21 × 3 = 63 个推荐位）
 for (const slug of slugs) {
   assert.ok(
     recommendHits[slug] >= 2 && recommendHits[slug] <= 4,
     `${slug} 被推荐 ${recommendHits[slug]} 次，应在 2–4 次之间`,
   );
 }
-assert.equal(pairSeen.size, 48, '全站应有 48 个不重复的推荐关系');
+assert.equal(pairSeen.size, 63, '全站应有 63 个不重复的推荐关系');
 assert.deepEqual(
   getRecommendations('salary-ratio', 3).map((item) => item.slug),
   ['social-battery', 'comm-style', 'friday-escape'],
@@ -358,7 +358,7 @@ assert.deepEqual(
 assert.equal(getRecommendations('unknown-slug', 3).length, 0, '未知 slug 应返回空推荐');
 assert.equal(getRecommendations('salary-ratio', 2).length, 2, 'limit 参数应生效');
 
-console.log(`跨测推荐：16 个测试各被推荐 2–4 次、全部跨分类、48 组推荐关系无重复。`);
+console.log(`跨测推荐：21 个测试各被推荐 2–4 次、全部跨分类、63 组推荐关系无重复。`);
 console.log(
   `校验通过：1024 条路径、5 种账单结论全部可达且分布均衡（最低 ${(minShare * 100).toFixed(1)}% / 最高 ${(maxShare * 100).toFixed(1)}%，均 ≥ 12%），4 档文案与流水号唯一性合规。`,
 );

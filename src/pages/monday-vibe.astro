@@ -1,0 +1,426 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, SITE_CATALOG, getRecommendations } from '../data/catalog';
+import {
+  DIM_KEYS,
+  DIM_LABELS,
+  DISCLAIMER,
+  MONDAY_RESULT_SCIENCE,
+  MONDAY_SCIENCE_NOTE,
+  SCENES,
+  START_SCORE,
+  buddyFor,
+  dimsPercent,
+  formatRarity,
+  rarityPercent,
+  rivalFor,
+  scoreMondayVibe,
+} from '../lib/monday-vibe-core';
+import { mondayEmblemSvg } from '../lib/monday-vibe-art';
+import {
+  buildMondayCaption,
+  formatMondayDate,
+  payloadFromScore,
+  POSTER_PLATFORM_LABELS,
+} from '../lib/monday-vibe';
+import '../styles/monday-vibe.css';
+
+const recs = getRecommendations('monday-vibe', 3);
+const nextSites =
+  recs.length === 3
+    ? recs
+    : (['职场生存', '天赋搞钱', '社交搭子'] as const)
+        .flatMap((category) => {
+          const found = SITE_CATALOG.find((site) => site.category === category && site.slug !== 'monday-vibe');
+          return found ? [found] : [];
+        })
+        .slice(0, 3);
+
+const initial = payloadFromScore(scoreMondayVibe([0, 0, 0, 0, 0]), formatMondayDate(new Date()));
+const sampleVibe = initial.score.vibe;
+const sampleBuddy = buddyFor(sampleVibe.id);
+const sampleRival = rivalFor(sampleVibe.id);
+const initialDims = dimsPercent(initial.score.dims);
+const initialCaption = buildMondayCaption(initial);
+const sampleScene = SCENES[0];
+const emblemInline = mondayEmblemSvg({ className: 'mv-emblem-svg' });
+const BOOT_SEGMENTS = 20;
+const BOOT_SEGMENTS_ARR = Array.from({ length: BOOT_SEGMENTS }, (_, index) => index);
+const RARITY_LIT = Math.max(1, Math.min(5, Math.round((25 - rarityPercent(sampleVibe.id)) / 1.6)));
+const RARITY_ARR = Array.from({ length: 5 }, (_, index) => index < RARITY_LIT);
+---
+
+<BaseLayout
+  title="周一早晨开机体检 · 5 幕早高峰测你的开机速度 | 工位研究所"
+  description="5 幕周一早高峰（07:30 闹钟 / 08:15 通勤 / 09:00 工位开机 / 09:30 第一口冰美式 / 10:00 早会点名）× 4 个短促选项，顶部复古电脑开机进度条 BOOTING MONDAY 从 0% 实时走到 100%，支持返回上一题。最后领一张「复古 BIOS 开机自检单（POST Boot Screen）」：超大开机评分 + 5 种高梗开机状态 + 稀有度占比 + 本周幸运摸鱼提示 + 天选搭子 / 天敌 + 双人开机合拍。参考昼夜节律、周末社会时差（Social Jetlag）与早晨认知唤醒模型。本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。"
+  bodyClass="mv-page"
+  themeColor="#081122"
+>
+  <SiteHeader variant="quiz" label="周一早晨开机体检" meta="5 幕早高峰自检" />
+
+  <main class="mv-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="mv-view mv-view--cover" aria-label="开场">
+      <div class="mv-cover">
+        <div class="mv-cover-head">
+          <p class="mv-cover-meta">情绪续航 · 周一开机自检室 · 约 40 秒</p>
+          <h1 class="mv-cover-title">
+            周一早晨<br class="mv-cover-br" />开机体检
+          </h1>
+          <p class="mv-cover-lead">5 幕周一早高峰，测测你的大脑今天几点才能真正开机。</p>
+          <p class="mv-cover-invite" id="mv-cover-invite" hidden></p>
+        </div>
+
+        <div class="mv-cover-visual" aria-hidden="true">
+          <article class="mv-post mv-post--cover">
+            <header class="mv-post-bezel">
+              <p class="mv-post-brand"><i class="mv-led" aria-hidden="true"></i> WEIGONG BIOS v18.0</p>
+              <p class="mv-post-bezel-meta">POST BOOT SCREEN</p>
+            </header>
+            <div class="mv-post-body">
+              <div class="mv-post-topline">
+                <p class="mv-post-kicker"><span>周一开机评分</span><span class="mv-post-kicker-en"> / BOOT SCORE</span></p>
+                <span class="mv-post-badge">{sampleVibe.postCode}</span>
+              </div>
+              <div class="mv-post-hero">
+                <p class="mv-post-score"><b>{initial.score.score}</b><span>/ 100</span></p>
+                <span class="mv-post-emblem" set:html={emblemInline} />
+              </div>
+              <h2 class="mv-post-title mv-post-title--cover">{sampleVibe.title}</h2>
+              <p class="mv-post-meta">{sampleVibe.model} · {sampleVibe.en}</p>
+              <p class="mv-post-rarity">
+                <span class="mv-rarity-label">稀有度</span>
+                <b>{formatRarity(sampleVibe.id)}</b>
+                <span class="mv-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+              <div class="mv-rule" aria-hidden="true"></div>
+              <p class="mv-label">开机自检判词 <span>BIOS DIAGNOSIS</span></p>
+              <p class="mv-verdict mv-verdict--cover">{sampleVibe.verdict}</p>
+              <p class="mv-post-cover-foot">工位研究所 · 周一早晨开机体检 · 第 18 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mv-cover-cta">
+          <button id="mv-start" class="mv-btn mv-btn--primary mv-start-btn" type="button">
+            <span>开始 5 幕开机自检</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="mv-cover-note">5 幕 × 4 选项 · BOOTING MONDAY 0% → 100% · 可返回上一题</p>
+          <p class="mv-science">{MONDAY_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：5 幕周一早高峰 ==================== -->
+    <section id="view-quiz" class="mv-view mv-view--quiz" aria-label="5 幕周一早高峰开机自检" hidden>
+      <div class="mv-quiz">
+        <div class="mv-boot" id="mv-boot-panel" data-stage="idle">
+          <div class="mv-boot-top">
+            <p class="mv-boot-kicker">BOOTING MONDAY<span class="mv-boot-dots" aria-hidden="true">...</span></p>
+            <p class="mv-boot-pct"><b id="mv-val-pct">0</b><span>%</span></p>
+          </div>
+          <div
+            class="mv-boot-bar"
+            id="mv-boot-bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="周一开机进度"
+          >
+            {BOOT_SEGMENTS_ARR.map((seg) => <i data-seg={seg} />)}
+          </div>
+          <div class="mv-boot-foot">
+            <p class="mv-boot-log" id="mv-val-log">POST · 等待开机键</p>
+            <p class="mv-boot-score">实时开机评分 <b id="mv-val-score">{START_SCORE}</b><span>/100</span></p>
+          </div>
+          <p class="sr-only" id="mv-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="mv-quiz-body">
+          <div class="mv-quiz-head">
+            <p class="mv-step">第 <strong id="mv-current">1</strong> / 5 幕</p>
+            <button id="mv-quit" class="mv-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="mv-stage" id="mv-stage">
+            <p class="mv-scene-meta">
+              <span class="mv-scene-code" id="mv-scene-code">{sampleScene.code}</span>
+              <span class="mv-scene-tag" id="mv-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="mv-scene-title" id="mv-scene-title">{sampleScene.title}</h2>
+            <p class="mv-prompt" id="mv-prompt">{sampleScene.prompt}</p>
+
+            <div class="mv-options" id="mv-options" role="group" aria-labelledby="mv-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button
+                    class="mv-option"
+                    id={`mv-opt-${idx}`}
+                    data-index={idx}
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="mv-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="mv-opt-text" id={`mv-opt-text-${idx}`}>{option.text}</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="mv-feedback">
+              <p class="mv-hint" id="mv-hint">选第一反应，别想太久。</p>
+              <button class="mv-note" id="mv-fb-note" type="button" hidden>
+                <span class="mv-note-text" id="mv-fb-text"></span>
+                <span class="mv-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一幕</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mv-nav">
+            <button id="mv-back" class="mv-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="mv-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：复古 BIOS 开机自检单 POST Boot Screen ==================== -->
+    <section id="view-result" class="mv-view mv-view--result" aria-label="测试结果" hidden>
+      <div class="mv-result">
+        <div class="mv-result-head">
+          <p class="mv-result-kicker">BOOT COMPLETE · 100%</p>
+          <h2 class="mv-result-title" id="result-title" tabindex="-1">你的周一开机自检单，已生成</h2>
+          <p class="mv-result-sub">先存海报，再把合拍链接甩给最常一起犯困的那位同事。</p>
+        </div>
+
+        <div class="mv-result-layout">
+          <!-- 操作条：手机端排在自检单之前，保证首屏即见「保存海报 / 合拍链接」入口 -->
+          <div class="mv-action-bar" id="mv-action-bar">
+            <button id="mv-download" class="mv-btn mv-btn--primary" type="button">
+              <span id="mv-download-label">保存高清海报</span>
+              <span class="btn-sub">双平台</span>
+            </button>
+            <button id="mv-invite" class="mv-btn mv-btn--outline" type="button">
+              <span id="mv-invite-label">合拍链接</span>
+            </button>
+          </div>
+
+          <article
+            class="mv-post mv-post--result"
+            id="mv-card"
+            aria-label={`复古 BIOS 开机自检单：${sampleVibe.title}`}
+          >
+            <header class="mv-post-bezel">
+              <p class="mv-post-brand"><i class="mv-led" aria-hidden="true"></i> WEIGONG BIOS v18.0</p>
+              <p class="mv-post-bezel-meta">POST BOOT SCREEN · 周一早晨开机自检单</p>
+              <p class="mv-post-log">NO. <b id="mv-serial">{initial.score.serial}</b> · <span id="mv-date">{initial.date}</span></p>
+            </header>
+
+            <div class="mv-post-body">
+              <div class="mv-post-topline">
+                <p class="mv-post-kicker"><span>周一开机评分</span><span class="mv-post-kicker-en"> / BOOT SCORE</span></p>
+                <span class="mv-post-badge" id="mv-badge">{sampleVibe.postCode}</span>
+              </div>
+
+              <div class="mv-post-hero">
+                <p class="mv-post-score"><b id="mv-score">{initial.score.score}</b><span>/ 100</span></p>
+                <span class="mv-post-emblem" aria-hidden="true" set:html={emblemInline} />
+              </div>
+
+              <h3 class="mv-post-title" id="mv-vibe-title">{sampleVibe.title}</h3>
+              <p class="mv-post-meta"><span id="mv-model">{sampleVibe.model}</span> · <span id="mv-en">{sampleVibe.en}</span></p>
+              <p class="mv-post-rarity">
+                <span class="mv-rarity-label">稀有度</span>
+                <b id="mv-rarity">{formatRarity(sampleVibe.id)}</b>
+                <span class="mv-rarity-ticks" id="mv-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+
+              <div class="mv-rule" aria-hidden="true"></div>
+              <section class="mv-block" aria-labelledby="mv-dims-label">
+                <p class="mv-label" id="mv-dims-label">POST 自检读数 <span>HARDWARE CHECK</span></p>
+                <dl class="mv-dim-grid">
+                  {
+                    DIM_KEYS.map((key) => (
+                      <div class="mv-dim">
+                        <dt>{DIM_LABELS[key]}</dt>
+                        <dd id={`mv-dim-${key}`}>{initialDims[key]}</dd>
+                        <span class="mv-dim-bar" aria-hidden="true">
+                          <i id={`mv-dim-bar-${key}`} style={`width:${initialDims[key]}%`} />
+                        </span>
+                      </div>
+                    ))
+                  }
+                </dl>
+              </section>
+
+              <div class="mv-rule" aria-hidden="true"></div>
+              <section class="mv-block" aria-labelledby="mv-verdict-label">
+                <p class="mv-label" id="mv-verdict-label">开机自检判词 <span>BIOS DIAGNOSIS</span></p>
+                <p class="mv-verdict" id="mv-verdict">{sampleVibe.verdict}</p>
+              </section>
+
+              <div class="mv-rule" aria-hidden="true"></div>
+              <section class="mv-block" aria-labelledby="mv-slack-label">
+                <p class="mv-label mv-label--amber" id="mv-slack-label">本周幸运摸鱼提示 <span>LUCKY SLACK</span></p>
+                <p class="mv-slack" id="mv-slack">{sampleVibe.luckySlack}</p>
+              </section>
+
+              <div class="mv-rule" aria-hidden="true"></div>
+              <section class="mv-block" aria-labelledby="mv-buddy-label">
+                <p class="mv-label" id="mv-buddy-label">天选开机搭子 <span>BUDDY &amp; RIVAL</span></p>
+                <div class="mv-buddy-grid">
+                  <p class="mv-buddy">
+                    <span>天选开机搭子</span>
+                    <b id="mv-buddy-name">{sampleBuddy.vibe.title}</b>
+                    <em id="mv-buddy-score">合拍默契 {sampleBuddy.score}%</em>
+                  </p>
+                  <p class="mv-rival">
+                    <span>周一磨人天敌</span>
+                    <b id="mv-rival-name">{sampleRival.vibe.title}</b>
+                    <em id="mv-rival-score">默契 {sampleRival.score}%</em>
+                  </p>
+                </div>
+              </section>
+
+              <section class="mv-duo" id="mv-duo" aria-labelledby="mv-duo-label" hidden>
+                <div class="mv-rule" aria-hidden="true"></div>
+                <p class="mv-label mv-label--amber" id="mv-duo-label">双人开机合拍报告 <span>DUO BOOT</span></p>
+                <p class="mv-duo-line" id="mv-duo-line"></p>
+                <p class="mv-duo-score">
+                  <span id="mv-duo-level">天生同频 · 双人开机默契度</span>
+                  <b id="mv-duo-score">88</b><i>%</i>
+                </p>
+                <p class="mv-duo-comment" id="mv-duo-comment"></p>
+                <p class="mv-duo-tip"><b>双人开机提示</b><span id="mv-duo-tip"></span></p>
+              </section>
+
+              <div class="mv-rule" aria-hidden="true"></div>
+              <footer class="mv-post-foot">
+                <p class="mv-legal" id="mv-legal">{DISCLAIMER}</p>
+                <p class="mv-meta-foot">工位研究所 · 周一早晨开机体检 · 第 18 号</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="mv-actions">
+            <div class="mv-action-card">
+              <h3 class="mv-action-title">存下你的 POST 自检单</h3>
+              <p class="mv-action-note">
+                点保存弹出海报预览，可切换「朋友圈带码 / 小红书纯净」，手机长按图片直接存。
+              </p>
+              <div class="mv-action-stack">
+                <button id="mv-copy" class="mv-btn mv-btn--outline mv-btn--full" type="button">
+                  <span id="mv-copy-label">复制配文 · 晒我的开机速度</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="mv-toast" role="status" aria-live="polite" hidden></div>
+              <p class="mv-invite-note">
+                双人玩法：合拍链接自动带上你的开机状态，同事打开测完即解锁「双人开机合拍报告」。
+              </p>
+              <p class="caption-label">配文预览（含四维自检、摸鱼提示与天选搭子）</p>
+              <div class="caption-preview" id="mv-caption">{initialCaption}</div>
+              <div class="mv-action-secondary">
+                <button id="mv-restart" class="mv-btn mv-btn--ghost mv-btn--full" type="button">再测一次 5 幕</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="mv-result-science">{MONDAY_RESULT_SCIENCE}</p>
+
+        <section class="cross-next" aria-labelledby="cross-title-mv">
+          <h3 class="cross-title" id="cross-title-mv">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="mv-noscript">需要开启 JavaScript 才能开始 5 幕周一开机自检。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer mv-footer">
+    <span>工位研究所 · 周一早晨开机体检</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <!-- ==================== 海报预览弹窗：朋友圈带码 / 小红书纯净 双平台切换 ==================== -->
+  <div class="mv-poster-modal" id="mv-poster-modal" hidden>
+    <div class="mv-poster-backdrop" data-mv-poster-close></div>
+    <div class="mv-poster-panel" role="dialog" aria-modal="true" aria-labelledby="mv-poster-title">
+      <div class="mv-poster-head">
+        <div>
+          <h3 id="mv-poster-title">你的周一开机海报已生成</h3>
+          <p class="mv-poster-sub">已自动下载 · 手机长按图片直接存</p>
+        </div>
+        <button class="mv-poster-close" type="button" data-mv-poster-close aria-label="关闭预览">×</button>
+      </div>
+      <div class="mv-poster-tabs" role="tablist" aria-label="海报平台版本">
+        <button
+          class="mv-poster-tab is-active"
+          id="mv-tab-moments"
+          role="tab"
+          aria-selected="true"
+          data-platform="moments"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.moments}
+        </button>
+        <button
+          class="mv-poster-tab"
+          id="mv-tab-xhs"
+          role="tab"
+          aria-selected="false"
+          data-platform="xhs"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.xhs}
+        </button>
+      </div>
+      <div class="mv-poster-body">
+        <img id="mv-poster-img" alt="周一开机自检单海报" decoding="async" />
+      </div>
+      <p class="mv-poster-meta" id="mv-poster-meta" aria-live="polite"></p>
+      <div class="mv-poster-foot">
+        <a class="mv-poster-btn" id="mv-poster-download" download>下载当前版本</a>
+        <button class="mv-poster-btn mv-poster-btn--ghost" type="button" data-mv-poster-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/monday-vibe';
+  </script>
+</BaseLayout>

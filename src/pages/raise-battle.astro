@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  DIM_EN,
+  DIM_KEYS,
+  DIM_LABELS,
+  DISCLAIMER,
+  RESULT_SCIENCE,
+  SCIENCE_NOTE,
+  SCENES,
+  START_INDEX,
+  dimsPercent,
+  levelForIndex,
+  scoreRaiseBattle,
+} from '../lib/raise-battle-core';
+import { battleSealSvg, chipTicks } from '../lib/raise-battle-art';
+import {
+  buildRaiseBattleCaption,
+  buildRaiseBattleTemplates,
+  formatRaiseBattleDate,
+  payloadFromScore,
+} from '../lib/raise-battle';
+import '../styles/raise-battle.css';
+
+const nextSites = getRecommendations('raise-battle', 3);
+const initial = payloadFromScore(scoreRaiseBattle([0, 0, 0, 0, 0]), formatRaiseBattleDate(new Date()));
+const sampleScene = SCENES[0];
+const sealInline = battleSealSvg({ className: 'rb-seal-svg' });
+const initialDims = dimsPercent(initial.score.dims);
+const initialCaption = buildRaiseBattleCaption(initial);
+const initialTemplates = buildRaiseBattleTemplates(initial);
+const initialTicks = chipTicks(START_INDEX);
+const initialLevel = levelForIndex(START_INDEX);
+const VERDICT = initial.score.persona;
+---
+
+<BaseLayout
+  title="加薪与谈 Offer 气场战 · 5 回合谈薪攻防测你的谈薪气场 | 工位研究所"
+  description="5 个谈薪、谈 Offer 最容易怂的真实瞬间 × 3 个短促应对，顶部「谈薪气场与期望薪资筹码条」实时跳动，支持返回上一题。最后领一张「谈薪气场战报卡」：超大谈薪气场指数 + 5 种谈薪人设 + 一句谈薪大实话 + 可直接抄的 2 句谈薪稳场模板（支持一键复制）+ 下次谈薪千万别说的一句话。参考哈佛谈判原则 BATNA 最佳替代方案与价格锚定效应，仅供职场趣味测评与自我觉察，不作为医学或专业心理诊疗参考。"
+  bodyClass="rb-page"
+  themeColor="#F1E6D3"
+>
+  <SiteHeader variant="quiz" label="加薪与谈 Offer 气场战" meta="5 回合谈薪攻防" />
+
+  <main class="rb-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="rb-view rb-view--cover" aria-label="开场">
+      <div class="rb-cover">
+        <div class="rb-cover-head">
+          <p class="rb-cover-meta">天赋搞钱 · OFFER BATTLE 谈判桌 · 约 45 秒</p>
+          <h1 class="rb-cover-title">
+            加薪与谈 Offer<br class="rb-cover-br" />气场战
+          </h1>
+          <p class="rb-cover-lead">5 回合谈薪攻防：看看你是稳场开价，还是一被夸就签字。</p>
+        </div>
+
+        <div class="rb-cover-visual" aria-hidden="true">
+          <article class="rb-card rb-card--cover">
+            <header class="rb-card-bar">
+              <div class="rb-card-bar-copy">
+                <p class="rb-card-brand">谈薪气场战报</p>
+                <p class="rb-card-sub">OFFER BATTLE CARD · 第 17 号</p>
+              </div>
+              <span class="rb-seal" set:html={sealInline} />
+            </header>
+            <div class="rb-card-body">
+              <div class="rb-registry">
+                <p>编号 NO. <b>{initial.score.serial}</b></p>
+                <p>战报日期 <span>{initial.date}</span></p>
+              </div>
+              <div class="rb-rule" aria-hidden="true"></div>
+              <div class="rb-hero-top">
+                <p class="rb-label">谈薪气场指数 <span>RAISE AURA INDEX</span></p>
+                <p class="rb-tone">{VERDICT.tone}</p>
+              </div>
+              <p class="rb-index rb-index--cover">
+                <b>{initial.score.index}</b><span>/ 100</span>
+              </p>
+              <h2 class="rb-persona rb-persona--cover">{VERDICT.title}</h2>
+              <p class="rb-persona-meta">
+                <span>{VERDICT.model} · {VERDICT.en}</span>
+              </p>
+              <p class="rb-stance">{VERDICT.stance}</p>
+              <div class="rb-rule" aria-hidden="true"></div>
+              <p class="rb-label">一句谈薪大实话 <span>THE TRUTH</span></p>
+              <p class="rb-truth rb-truth--cover">{VERDICT.truth}</p>
+              <p class="rb-meta-foot">工位研究所 · 加薪与谈 Offer 气场战 · 第 17 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="rb-cover-cta">
+          <button id="rb-start" class="rb-btn rb-btn--primary rb-start-btn" type="button">
+            <span>开始 5 回合谈薪</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="rb-cover-note">5 回合 × 3 应对 · 筹码条实时跳动 · 可返回上一题</p>
+          <p class="rb-science">{SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：5 回合谈薪攻防战 ==================== -->
+    <section id="view-quiz" class="rb-view rb-view--quiz" aria-label="5 回合谈薪攻防战" hidden>
+      <div class="rb-quiz">
+        <div class="rb-gauge" id="rb-gauge-panel" data-level={initialLevel}>
+          <div class="rb-gauge-top">
+            <p class="rb-gauge-kicker">谈薪气场 · 期望薪资筹码</p>
+            <p class="rb-gauge-level" id="rb-val-level">{initialLevel}</p>
+          </div>
+          <div class="rb-gauge-main">
+            <p class="rb-gauge-num">
+              <b id="rb-val-index" aria-live="polite">{START_INDEX}</b><span>/100</span>
+            </p>
+            <p class="rb-gauge-delta" id="rb-val-delta">起步筹码</p>
+          </div>
+          <div class="rb-chipbar" id="rb-chipbar" aria-hidden="true">
+            <div class="rb-chipbar-track">
+              <span class="rb-chipbar-fill" id="rb-chipbar-fill" style={`width:${START_INDEX}%`}></span>
+              <span class="rb-chipbar-marker" id="rb-chipbar-marker" style={`left:${START_INDEX}%`}></span>
+            </div>
+            <div class="rb-chipbar-ticks" id="rb-chipbar-ticks">
+              {initialTicks.map((on) => <i class:list={[on && 'is-on']} />)}
+            </div>
+          </div>
+          <div class="rb-gauge-progress" id="rb-progress" aria-hidden="true">
+            {SCENES.map((_, idx) => <i data-step={idx}><b /></i>)}
+          </div>
+          <p class="sr-only" id="rb-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="rb-quiz-body">
+          <div class="rb-quiz-head">
+            <p class="rb-step">第 <strong id="rb-current">1</strong> / 5 回合</p>
+            <button id="rb-quit" class="rb-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="rb-stage" id="rb-stage">
+            <p class="rb-scene-meta">
+              <span class="rb-scene-code" id="rb-scene-code">{sampleScene.code}</span>
+              <span class="rb-scene-tag" id="rb-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="rb-scene-title" id="rb-scene-title">{sampleScene.title}</h2>
+            <p class="rb-prompt" id="rb-prompt">{sampleScene.prompt}</p>
+
+            <div class="rb-options" id="rb-options" role="group" aria-labelledby="rb-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button
+                    class="rb-option"
+                    id={`rb-opt-${idx}`}
+                    data-index={idx}
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="rb-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="rb-opt-text" id={`rb-opt-text-${idx}`}>{option.text}</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="rb-feedback">
+              <p class="rb-hint" id="rb-hint">选一个最像你会做的。</p>
+              <button class="rb-note" id="rb-fb-note" type="button" hidden>
+                <span class="rb-note-text" id="rb-fb-text"></span>
+                <span class="rb-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一回合</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rb-nav">
+            <button id="rb-back" class="rb-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="rb-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：谈薪气场战报卡 ==================== -->
+    <section id="view-result" class="rb-view rb-view--result" aria-label="测试结果" hidden>
+      <div class="rb-result">
+        <div class="rb-result-head">
+          <h2 class="rb-result-title" id="result-title" tabindex="-1">
+            <span class="rb-result-line">你的谈薪气场战报卡，</span><span class="rb-result-line">已落槌定音</span>
+          </h2>
+          <p class="rb-result-sub">先存下这张战报卡，下次开口前照着念两句。</p>
+          <p class="rb-result-science">{RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="rb-result-layout">
+          <article
+            class="rb-card rb-card--result"
+            id="rb-card"
+            aria-label={`谈薪气场战报卡：${VERDICT.title}`}
+          >
+            <header class="rb-card-bar">
+              <div class="rb-card-bar-copy">
+                <p class="rb-card-brand">谈薪气场战报</p>
+                <p class="rb-card-sub">OFFER BATTLE CARD · 第 17 号</p>
+              </div>
+              <span class="rb-seal" id="rb-seal" set:html={sealInline} />
+            </header>
+            <div class="rb-card-body">
+              <div class="rb-registry">
+                <p>编号 NO. <b id="rb-serial">{initial.score.serial}</b></p>
+                <p>战报日期 <span id="rb-date">{initial.date}</span></p>
+              </div>
+              <div class="rb-rule" aria-hidden="true"></div>
+
+              <section class="rb-hero" aria-label="谈薪气场与人设">
+                <div class="rb-hero-top">
+                  <p class="rb-label">谈薪气场指数 <span>RAISE AURA INDEX</span></p>
+                  <p class="rb-tone" id="rb-tone">{VERDICT.tone}</p>
+                </div>
+                <p class="rb-index">
+                  <b id="rb-index">{initial.score.index}</b><span>/ 100</span>
+                </p>
+                <h3 class="rb-persona" id="rb-title">{VERDICT.title}</h3>
+                <p class="rb-persona-meta">
+                  <span id="rb-model">{VERDICT.model}</span> · <span id="rb-en">{VERDICT.en}</span>
+                </p>
+                <p class="rb-stance" id="rb-stance">{VERDICT.stance}</p>
+              </section>
+
+              <div class="rb-rule" aria-hidden="true"></div>
+              <section class="rb-dims" aria-labelledby="rb-dims-label">
+                <p class="rb-label" id="rb-dims-label">三维气场读数 <span>AURA READING</span></p>
+                <dl class="rb-dim-grid">
+                  {
+                    DIM_KEYS.map((key) => (
+                      <div class="rb-dim">
+                        <dt>
+                          {DIM_LABELS[key]}
+                          <span>{DIM_EN[key]}</span>
+                        </dt>
+                        <dd id={`rb-dim-${key}`}>{initialDims[key]}</dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+              </section>
+
+              <div class="rb-rule" aria-hidden="true"></div>
+              <section class="rb-block" aria-labelledby="rb-truth-label">
+                <p class="rb-label" id="rb-truth-label">一句谈薪大实话 <span>THE TRUTH</span></p>
+                <p class="rb-truth" id="rb-truth">{VERDICT.truth}</p>
+              </section>
+
+              <div class="rb-rule" aria-hidden="true"></div>
+              <section class="rb-block rb-block--scripts" aria-labelledby="rb-scripts-label">
+                <p class="rb-label" id="rb-scripts-label">
+                  可直接抄的 2 句谈薪稳场模板 <span>COPY-PASTE LINES</span>
+                </p>
+                <ol class="rb-scripts">
+                  <li class="rb-script">
+                    <span class="rb-script-no" aria-hidden="true">01</span>
+                    <p class="rb-script-text" id="rb-script-0">{VERDICT.scripts[0]}</p>
+                  </li>
+                  <li class="rb-script">
+                    <span class="rb-script-no" aria-hidden="true">02</span>
+                    <p class="rb-script-text" id="rb-script-1">{VERDICT.scripts[1]}</p>
+                  </li>
+                </ol>
+              </section>
+
+              <div class="rb-rule" aria-hidden="true"></div>
+              <section class="rb-block rb-block--never" aria-labelledby="rb-never-label">
+                <p class="rb-label rb-label--never" id="rb-never-label">
+                  下次谈薪千万别说的一句话 <span>NEVER SAY THIS</span>
+                </p>
+                <p class="rb-never" id="rb-never">{VERDICT.never}</p>
+              </section>
+
+              <div class="rb-rule" aria-hidden="true"></div>
+              <footer class="rb-card-foot">
+                <p class="rb-legal" id="rb-legal">{DISCLAIMER}</p>
+                <p class="rb-meta-foot">工位研究所 · 加薪与谈 Offer 气场战 · 第 17 号</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="rb-actions">
+            <div class="rb-action-card">
+              <h3 class="rb-action-title">存下你的谈薪气场战报卡</h3>
+              <p class="rb-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="rb-action-stack">
+                <button id="rb-download" class="rb-btn rb-btn--primary rb-btn--full" type="button">
+                  <span id="rb-download-label">保存战报卡 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="rb-copy" class="rb-btn rb-btn--outline rb-btn--full" type="button">
+                  <span id="rb-copy-label">复制配文 · 晒我的谈薪气场</span>
+                </button>
+                <button id="rb-copy-scripts" class="rb-btn rb-btn--template rb-btn--full" type="button">
+                  <span id="rb-copy-scripts-label">复制 2 句谈薪稳场模板</span>
+                  <span class="btn-sub">可直接粘贴</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="rb-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带 2 句模板与避坑提醒）</p>
+              <div class="caption-preview" id="rb-caption">{initialCaption}</div>
+              <div class="rb-action-secondary">
+                <button id="rb-restart" class="rb-btn rb-btn--ghost rb-btn--full" type="button">
+                  再战 5 回合
+                </button>
+              </div>
+              <div class="rb-templates" hidden>
+                <p id="rb-templates-raw">{initialTemplates}</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-rb">
+          <h3 class="cross-title" id="cross-title-rb">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="rb-noscript">需要开启 JavaScript 才能开始 5 回合谈薪攻防战。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer rb-footer">
+    <span>工位研究所 · 加薪与谈 Offer 气场战</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/raise-battle';
+  </script>
+</BaseLayout>

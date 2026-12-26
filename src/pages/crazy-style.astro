@@ -1,0 +1,398 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, SITE_CATALOG, getRecommendations } from '../data/catalog';
+import {
+  CRAZY_RESULT_SCIENCE,
+  CRAZY_SCIENCE_NOTE,
+  DISCLAIMER,
+  SCENES,
+  START_SCORE,
+  buddyFor,
+  gradeForScore,
+  rarityPercent,
+  rivalFor,
+  scoreCrazyStyle,
+} from '../lib/crazy-style-core';
+import { crazyEmblemSvg } from '../lib/crazy-style-art';
+import { buildCrazyCaption, formatCrazyDate, payloadFromScore, POSTER_PLATFORM_LABELS } from '../lib/crazy-style';
+import '../styles/crazy-style.css';
+
+const recs = getRecommendations('crazy-style', 3);
+const nextSites =
+  recs.length === 3
+    ? recs
+    : (['职场生存', '天赋搞钱', '情绪续航'] as const)
+        .flatMap((category) => {
+          const found = SITE_CATALOG.find((site) => site.category === category && site.slug !== 'crazy-style');
+          return found ? [found] : [];
+        })
+        .slice(0, 3);
+
+const initial = payloadFromScore(scoreCrazyStyle([0, 0, 0, 0, 0]), formatCrazyDate(new Date()));
+const sample = initial.score;
+const sampleBuddy = buddyFor(sample.schoolId);
+const sampleRival = rivalFor(sample.schoolId);
+const initialCaption = buildCrazyCaption(initial);
+const sampleScene = SCENES[0];
+const emblemInline = crazyEmblemSvg({ className: 'cs-emblem-svg' });
+const STAGE_ARR = Array.from({ length: 5 }, (_, index) => index);
+const RARITY_LIT = Math.max(1, Math.min(5, Math.round((25 - rarityPercent(sample.schoolId)) / 1.6)));
+const RARITY_ARR = Array.from({ length: 5 }, (_, index) => index < RARITY_LIT);
+const sampleGrade = gradeForScore(sample.score);
+---
+
+<BaseLayout
+  title="职场发疯文学体质鉴定 · 5 幕离谱职场瞬间测你的发疯流派 | 工位研究所"
+  description="5 幕离谱职场瞬间（周末被 @ 全体 / 领导夸你“能者多劳” / 需求第 8 次改回第 1 版 / 当众被问“这锅是你吧” / 深夜想起周报没写）× 4 个「表面礼貌回复 + 括号内心发疯弹幕」双层选项，顶部实时发疯文学浓度条，选完闪现文学批注（可跳过），支持返回上一题。最后领一张「独立文学刊物 · 职场发疯语录书签卡」：5 种文学流派（礼貌阴阳派大儒 / 赛博木鱼禅宗派 / 微笑已读荒诞派 / 深夜草稿辞职派 / 纯爱摸鱼抒情派）+ 稀有度占比 + 1 句可直接复制发朋友圈的礼貌发疯金句 + 最佳发疯搭子与 ?from= 双人合拍。参考积极心理学幽默应对机制（Humor Coping）。本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。"
+  bodyClass="cs-page"
+  themeColor="#FAF7F2"
+>
+  <SiteHeader variant="quiz" label="职场发疯文学体质鉴定" meta="5 幕离谱职场瞬间" />
+
+  <main class="cs-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="cs-view cs-view--cover" aria-label="开场">
+      <div class="cs-cover">
+        <div class="cs-cover-head">
+          <p class="cs-cover-meta">社交搭子 · 发疯文学编辑部 · 约 40 秒</p>
+          <h1 class="cs-cover-title">职场发疯文学<br class="cs-cover-br" />体质鉴定</h1>
+          <p class="cs-cover-lead">5 幕离谱职场瞬间，测测你表面礼貌的背后，住着哪种发疯文学流派。</p>
+          <p class="cs-cover-invite" id="cs-cover-invite" hidden></p>
+        </div>
+
+        <div class="cs-cover-visual" aria-hidden="true">
+          <article class="cs-card cs-card--cover">
+            <header class="cs-card-mast">
+              <p class="cs-card-brand">独立文学刊物 · 职场发疯语录</p>
+              <p class="cs-card-mast-meta">ISSUE 19 · 发疯语录书签卡</p>
+            </header>
+            <div class="cs-card-body">
+              <div class="cs-card-topline">
+                <p class="cs-card-kicker">发疯文学浓度 / CRAZY INDEX</p>
+                <span class="cs-card-badge">{sampleGrade}</span>
+              </div>
+              <div class="cs-card-hero">
+                <p class="cs-card-score"><b>{sample.score}</b><span>/ 100</span></p>
+                <span class="cs-card-emblem" set:html={emblemInline} />
+              </div>
+              <h2 class="cs-card-title cs-card-title--cover">深夜草稿辞职派</h2>
+              <p class="cs-card-meta">CS-19-04 · 深夜文学 · 草稿箱独白体</p>
+              <p class="cs-card-rarity">
+                <span class="cs-rarity-label">稀有度</span>
+                <b>约 19.9% 同类</b>
+                <span class="cs-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+              <div class="cs-rule" aria-hidden="true" />
+              <p class="cs-label cs-label--accent">礼貌发疯金句 <span>QUOTE OF THE ISSUE</span></p>
+              <p class="cs-quote cs-quote--cover">“辞职信写到第 9 稿了，明天先交周报，后天再交它。”</p>
+              <p class="cs-card-cover-foot">工位研究所 · 职场发疯文学体质鉴定 · 第 19 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="cs-cover-cta">
+          <button id="cs-start" class="cs-btn cs-btn--primary cs-start-btn" type="button">
+            <span>开始 5 幕发疯鉴定</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="cs-cover-note">5 幕 × 4 选项 · 表面礼貌 + 括号弹幕 · 可返回上一题</p>
+          <p class="cs-science">{CRAZY_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：5 幕离谱职场瞬间 ==================== -->
+    <section id="view-quiz" class="cs-view cs-view--quiz" aria-label="5 幕离谱职场瞬间" hidden>
+      <div class="cs-quiz">
+        <div class="cs-live" id="cs-live-panel" data-stage="idle">
+          <div class="cs-live-top">
+            <p class="cs-live-kicker">发疯文学正在连载<span class="cs-live-dots" aria-hidden="true">...</span></p>
+            <p class="cs-live-pct"><b id="cs-val-pct">0</b><span>%</span></p>
+          </div>
+          <div
+            class="cs-live-bar"
+            id="cs-live-bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="发疯文学连载进度"
+          >
+            {STAGE_ARR.map((seg) => <i data-seg={seg} />)}
+          </div>
+          <div class="cs-live-foot">
+            <p class="cs-live-log" id="cs-val-log">连载 · 等待第一幕</p>
+            <p class="cs-live-score">发疯浓度 <b id="cs-val-score">{START_SCORE}</b><span>/100</span></p>
+          </div>
+          <p class="sr-only" id="cs-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="cs-quiz-body">
+          <div class="cs-quiz-head">
+            <p class="cs-step">第 <strong id="cs-current">1</strong> / 5 幕</p>
+            <button id="cs-quit" class="cs-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="cs-stage" id="cs-stage">
+            <p class="cs-scene-meta">
+              <span class="cs-scene-code" id="cs-scene-code">{sampleScene.code}</span>
+              <span class="cs-scene-tag" id="cs-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="cs-scene-title" id="cs-scene-title">{sampleScene.title}</h2>
+            <p class="cs-prompt" id="cs-prompt">{sampleScene.prompt}</p>
+
+            <div class="cs-options" id="cs-options" role="group" aria-labelledby="cs-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button class="cs-option" id={`cs-opt-${idx}`} data-index={idx} type="button" aria-pressed="false">
+                    <span class="cs-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="cs-opt-lines">
+                      <span class="cs-opt-surface" id={`cs-opt-surface-${idx}`}>{option.surface}</span>
+                      <span class="cs-opt-vent" id={`cs-opt-vent-${idx}`}>（{option.vent}）</span>
+                    </span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="cs-feedback">
+              <p class="cs-hint" id="cs-hint">选第一反应，别替自己圆场。</p>
+              <button class="cs-note" id="cs-fb-note" type="button" hidden>
+                <span class="cs-note-tag" aria-hidden="true">文学批注</span>
+                <span class="cs-note-text" id="cs-fb-text"></span>
+                <span class="cs-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一幕</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cs-nav">
+            <button id="cs-back" class="cs-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="cs-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：独立文学刊物 · 职场发疯语录书签卡 ==================== -->
+    <section id="view-result" class="cs-view cs-view--result" aria-label="测试结果" hidden>
+      <div class="cs-result">
+        <div class="cs-result-head">
+          <p class="cs-result-kicker">ISSUE 19 · 已定稿</p>
+          <h2 class="cs-result-title" id="result-title" tabindex="-1">你的发疯文学流派，已定稿</h2>
+          <p class="cs-result-sub">先存书签卡，再把合拍链接甩给最懂你发疯的那位同事。</p>
+        </div>
+
+        <div class="cs-result-layout">
+          <!-- 操作条：手机端排在书签卡之前，保证首屏即见「保存书签卡 / 合拍链接」入口 -->
+          <div class="cs-action-bar" id="cs-action-bar">
+            <button id="cs-download" class="cs-btn cs-btn--primary" type="button">
+              <span id="cs-download-label">保存高清书签卡</span>
+              <span class="btn-sub">双平台</span>
+            </button>
+            <button id="cs-invite" class="cs-btn cs-btn--outline" type="button">
+              <span id="cs-invite-label">合拍链接</span>
+            </button>
+          </div>
+
+          <article class="cs-card cs-card--result" id="cs-card" aria-label="职场发疯语录书签卡">
+            <header class="cs-card-mast">
+              <p class="cs-card-brand">独立文学刊物 · 职场发疯语录</p>
+              <p class="cs-card-mast-meta">ISSUE 19 · 发疯语录书签卡</p>
+              <p class="cs-card-log">NO. <b id="cs-serial">{sample.serial}</b> · <span id="cs-date">{initial.date}</span></p>
+            </header>
+
+            <div class="cs-card-body">
+              <div class="cs-card-topline">
+                <p class="cs-card-kicker">发疯文学浓度 / CRAZY INDEX</p>
+                <span class="cs-card-badge" id="cs-badge">试笔级发疯</span>
+              </div>
+
+              <div class="cs-card-hero">
+                <p class="cs-card-score"><b id="cs-score">{sample.score}</b><span>/ 100</span></p>
+                <span class="cs-card-emblem" aria-hidden="true" set:html={emblemInline} />
+              </div>
+
+              <h3 class="cs-card-title" id="cs-school-title">深夜草稿辞职派</h3>
+              <p class="cs-card-meta"><span id="cs-model">CS-19-04</span> · <span id="cs-school-label">深夜文学 · 草稿箱独白体</span></p>
+              <p class="cs-card-rarity">
+                <span class="cs-rarity-label">稀有度</span>
+                <b id="cs-rarity">约 19.9% 同类</b>
+                <span class="cs-rarity-ticks" id="cs-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+
+              <div class="cs-rule" aria-hidden="true" />
+              <section class="cs-block" aria-labelledby="cs-verdict-label">
+                <p class="cs-label" id="cs-verdict-label">文学批注 <span>CRITIC'S NOTE</span></p>
+                <p class="cs-verdict" id="cs-verdict">你的辞职信草稿箱比周报还厚，文笔也比周报好得多。但每天九点，你依然准时出现，一边打卡一边续写下一章。</p>
+              </section>
+
+              <div class="cs-rule" aria-hidden="true" />
+              <section class="cs-block" aria-labelledby="cs-quote-label">
+                <p class="cs-label cs-label--accent" id="cs-quote-label">礼貌发疯金句 · 直接抄去发朋友圈 <span>QUOTE OF THE ISSUE</span></p>
+                <blockquote class="cs-quote-box">
+                  <p class="cs-quote" id="cs-quote">“辞职信写到第 9 稿了，明天先交周报，后天再交它。”</p>
+                  <p class="cs-quote-attr" id="cs-quote-attr">—— 深夜草稿辞职派 · 口头禅“第 9 稿了。”</p>
+                  <p class="cs-quote-scene" id="cs-quote-scene">适合场景：周日晚上睡不着时，仅自己可见后改公开</p>
+                </blockquote>
+                <button class="cs-btn cs-btn--quote cs-btn--full" id="cs-copy-quote" type="button">
+                  <span id="cs-copy-quote-label">一键复制这句发疯金句</span>
+                </button>
+              </section>
+
+              <div class="cs-rule" aria-hidden="true" />
+              <section class="cs-block" aria-labelledby="cs-buddy-label">
+                <p class="cs-label" id="cs-buddy-label">发疯搭子 &amp; 静音天敌 <span>BUDDY &amp; RIVAL</span></p>
+                <div class="cs-buddy-grid">
+                  <p class="cs-buddy">
+                    <span>天选发疯搭子</span>
+                    <b id="cs-buddy-name">{sampleBuddy.school.title}</b>
+                    <em id="cs-buddy-score">合拍 {sampleBuddy.score}% · {sampleBuddy.label}</em>
+                  </p>
+                  <p class="cs-rival">
+                    <span>职场静音天敌</span>
+                    <b id="cs-rival-name">{sampleRival.school.title}</b>
+                    <em id="cs-rival-score">默契 {sampleRival.score}% · {sampleRival.label}</em>
+                  </p>
+                </div>
+              </section>
+
+              <section class="cs-duo" id="cs-duo" aria-labelledby="cs-duo-label" hidden>
+                <div class="cs-rule" aria-hidden="true" />
+                <p class="cs-label cs-label--accent" id="cs-duo-label">双人发疯合拍报告 <span>DUO ISSUE</span></p>
+                <p class="cs-duo-line" id="cs-duo-line"></p>
+                <p class="cs-duo-score">
+                  <span id="cs-duo-level">天生同频 · 双人发疯默契度</span>
+                  <b id="cs-duo-score">88</b><i>%</i>
+                </p>
+                <p class="cs-duo-comment" id="cs-duo-comment"></p>
+                <p class="cs-duo-tip"><b>双人发疯提示</b><span id="cs-duo-tip"></span></p>
+              </section>
+
+              <div class="cs-rule" aria-hidden="true" />
+              <footer class="cs-card-foot">
+                <p class="cs-legal" id="cs-legal">{DISCLAIMER}</p>
+                <p class="cs-meta-foot">工位研究所 · 职场发疯文学体质鉴定 · 第 19 号</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="cs-actions">
+            <div class="cs-action-card">
+              <h3 class="cs-action-title">存下你的发疯语录书签卡</h3>
+              <p class="cs-action-note">
+                点保存弹出海报预览，可切换「朋友圈带码 / 小红书纯净」，手机长按图片直接存。
+              </p>
+              <div class="cs-action-stack">
+                <button id="cs-copy" class="cs-btn cs-btn--outline cs-btn--full" type="button">
+                  <span id="cs-copy-label">复制配文 · 晒我的发疯流派</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="cs-toast" role="status" aria-live="polite" hidden></div>
+              <p class="cs-invite-note">
+                双人玩法：合拍链接自动带上你的发疯流派，同事打开测完即解锁「双人发疯合拍报告」。
+              </p>
+              <p class="caption-label">配文预览（含金句、文学批注与发疯搭子）</p>
+              <div class="caption-preview" id="cs-caption">{initialCaption}</div>
+              <div class="cs-action-secondary">
+                <button id="cs-restart" class="cs-btn cs-btn--ghost cs-btn--full" type="button">再测一次 5 幕</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="cs-result-science">{CRAZY_RESULT_SCIENCE}</p>
+
+        <section class="cross-next" aria-labelledby="cross-title-cs">
+          <h3 class="cross-title" id="cross-title-cs">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="cs-noscript">需要开启 JavaScript 才能开始 5 幕发疯文学鉴定。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer cs-footer">
+    <span>工位研究所 · 职场发疯文学体质鉴定</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <!-- ==================== 海报预览弹窗：朋友圈带码 / 小红书纯净 双平台切换 ==================== -->
+  <div class="cs-poster-modal" id="cs-poster-modal" hidden>
+    <div class="cs-poster-backdrop" data-cs-poster-close></div>
+    <div class="cs-poster-panel" role="dialog" aria-modal="true" aria-labelledby="cs-poster-title">
+      <div class="cs-poster-head">
+        <div>
+          <h3 id="cs-poster-title">你的发疯书签卡已生成</h3>
+          <p class="cs-poster-sub">已自动下载 · 手机长按图片直接存</p>
+        </div>
+        <button class="cs-poster-close" type="button" data-cs-poster-close aria-label="关闭预览">×</button>
+      </div>
+      <div class="cs-poster-tabs" role="tablist" aria-label="海报平台版本">
+        <button
+          class="cs-poster-tab is-active"
+          id="cs-tab-moments"
+          role="tab"
+          aria-selected="true"
+          data-platform="moments"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.moments}
+        </button>
+        <button
+          class="cs-poster-tab"
+          id="cs-tab-xhs"
+          role="tab"
+          aria-selected="false"
+          data-platform="xhs"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.xhs}
+        </button>
+      </div>
+      <div class="cs-poster-body">
+        <img id="cs-poster-img" alt="职场发疯语录书签卡海报" decoding="async" />
+      </div>
+      <p class="cs-poster-meta" id="cs-poster-meta" aria-live="polite"></p>
+      <div class="cs-poster-foot">
+        <a class="cs-poster-btn" id="cs-poster-download" download>下载当前版本</a>
+        <button class="cs-poster-btn cs-poster-btn--ghost" type="button" data-cs-poster-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/crazy-style';
+  </script>
+</BaseLayout>

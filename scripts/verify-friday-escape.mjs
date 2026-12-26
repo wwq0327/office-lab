@@ -1,7 +1,7 @@
 /**
  * 穷举《周五 17:55 逃生模拟器》3⁵ = 243 条作答路径，
  * 验证 5 种逃生结局全部可达、分布健康、17:58 提前被抓彩蛋与状态回滚规则合规；
- * 同时验证全站 16 个测试的跨测推荐轮换均匀且优先跨分类。
+ * 同时验证全站 21 个测试的跨测推荐轮换均匀且优先跨分类。
  *
  * 运行：node scripts/verify-friday-escape.mjs
  */
@@ -246,7 +246,7 @@ for (const result of RESULTS) {
 assert.equal(Object.values(counts).reduce((sum, value) => sum + value, 0), TOTAL, '分布总数应等于 243');
 
 /* ---------- 跨测推荐轮换与目录校验 ---------- */
-assert.equal(SITE_CATALOG.length, 16, '目录应登记 16 个测试');
+assert.equal(SITE_CATALOG.length, 21, '目录应登记 21 个测试');
 const escapeSite = getSite('friday-escape');
 assert.ok(escapeSite, '目录应登记 friday-escape');
 assert.equal(escapeSite.title, '周五 17:55 逃生模拟器');
@@ -261,7 +261,7 @@ const categoryCounts = Object.fromEntries(
   Array.from(new Set(SITE_CATALOG.map((site) => site.category)), (category) => [category, 0]),
 );
 for (const site of SITE_CATALOG) categoryCounts[site.category] += 1;
-assert.deepEqual(categoryCounts, { 职场生存: 5, 情绪续航: 4, 天赋搞钱: 4, 社交搭子: 3 }, '四大分类应为 5 / 4 / 4 / 3');
+assert.deepEqual(categoryCounts, { 职场生存: 5, 情绪续航: 5, 天赋搞钱: 6, 社交搭子: 5 }, '四大分类应为 5 / 5 / 6 / 5');
 
 const slugs = SITE_CATALOG.map((site) => site.slug);
 const recommendHits = Object.fromEntries(slugs.map((slug) => [slug, 0]));
@@ -293,15 +293,15 @@ for (const slug of slugs) {
     `${slug} 被推荐 ${recommendHits[slug]} 次，应在 2–4 次之间`,
   );
 }
-assert.equal(pairSeen.size, 48, '全站应有 48 个不重复的推荐关系');
+assert.equal(pairSeen.size, 63, '全站应有 63 个不重复的推荐关系');
 assert.deepEqual(
   getRecommendations('friday-escape', 3).map((item) => item.slug),
-  ['side-hustle', 'chill-index', 'company-fit'],
-  'friday-escape 应顺时针推荐 3 个跨分类测试',
+  ['side-hustle', 'chill-index', 'raise-battle'],
+  'friday-escape 应顺时针推荐到 raise-battle 等 3 个跨分类测试',
 );
 assert.equal(getRecommendations('unknown-slug', 3).length, 0, '未知 slug 应返回空推荐');
 
-console.log('跨测推荐：16 个测试各被推荐 2–4 次、全部跨分类、48 组推荐关系无重复。');
+console.log('跨测推荐：21 个测试各被推荐 2–4 次、全部跨分类、63 组推荐关系无重复。');
 console.log(
   `校验通过：243 条路径、5 种逃生结局全部可达且分布均衡（最低 ${(minShare * 100).toFixed(1)}% / 最高 ${(maxShare * 100).toFixed(1)}%，均 ≥ 10%），17:58 提前被抓彩蛋与回滚规则合规。`,
 );

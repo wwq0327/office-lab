@@ -1,0 +1,455 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, SITE_CATALOG, getRecommendations } from '../data/catalog';
+import {
+  DECISION_BRAND_LINE,
+  DECISION_RESULT_SCIENCE,
+  DECISION_SCIENCE_NOTE,
+  DISCLAIMER,
+  SCALE_LABELS,
+  SCENES,
+  SCENE_COUNT,
+  buddyFor,
+  formatRarity,
+  rarityPercent,
+  rivalFor,
+  scoreDecisionLens,
+} from '../lib/decision-lens-core';
+import { decisionEmblemSvg } from '../lib/decision-lens-art';
+import {
+  buildDecisionCaption,
+  formatDecisionDate,
+  payloadFromScore,
+  POSTER_PLATFORM_LABELS,
+} from '../lib/decision-lens';
+import '../styles/decision-lens.css';
+
+const recs = getRecommendations('decision-lens', 3);
+const nextSites =
+  recs.length === 3
+    ? recs
+    : (['职场生存', '情绪续航', '社交搭子'] as const)
+        .flatMap((category) => {
+          const found = SITE_CATALOG.find((site) => site.category === category && site.slug !== 'decision-lens');
+          return found ? [found] : [];
+        })
+        .slice(0, 3);
+
+const sampleScore = scoreDecisionLens([0, 0, 0, 1, 1, 1]);
+const initial = payloadFromScore(sampleScore, formatDecisionDate(new Date()));
+const sampleType = sampleScore.type;
+const sampleBuddy = buddyFor(sampleType.id);
+const sampleRival = rivalFor(sampleType.id);
+const initialCaption = buildDecisionCaption(initial);
+const sampleScene = SCENES[0];
+const emblemInline = decisionEmblemSvg({ className: 'dl-emblem-svg' });
+const calEmblemInline = decisionEmblemSvg({ className: 'dl-cal-svg' });
+const RARITY_LIT = Math.max(1, Math.min(5, Math.round((25 - rarityPercent(sampleType.id)) / 1.6)));
+const RARITY_ARR = Array.from({ length: 5 }, (_, index) => index < RARITY_LIT);
+const sampleIntSeg = (sampleScore.counts.intuition / SCENE_COUNT) * 100;
+const sampleDualSeg = (sampleScore.counts.dual / SCENE_COUNT) * 100;
+const sampleRatSeg = (sampleScore.counts.rational / SCENE_COUNT) * 100;
+---
+
+<BaseLayout
+  title="职场决策：直觉 vs 理性天平 · 6 组关键抉择测你的决策人格 | 工位研究所"
+  description="6 组 20+ 职场关键抉择（裸辞 vs 骑驴找马 / 高风险新项目 / 方向错了止损还是死磕 / 买效率装备 / 选好老板还是高薪 / 跳槽看眼前还是看赛道）× 3 档刻度选项（直觉拍板 ↔ 双核权衡 ↔ 理性拆解），顶部原创实时光学焦距校准仪随选择动态偏转，支持返回上一题。最后领一张「光学镜片校准报告卡（DECISION LENS SPEC）」：超大直觉/理性配比 + 5 种决策人格（雷达直觉狙击手 / 冷血表格精算师 / 双核动态切换侠 / 反复横跳纠结体 / 先干再说实验家）+ 稀有度占比 + 1 条防认知偏差决策清单 + ?from= 双人决策搭档合拍。参考卡尼曼双系统思维理论与职场认知偏差（沉没成本 / 损失厌恶 / 锚定效应）。本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。"
+  bodyClass="dl-page"
+  themeColor="#0F172A"
+>
+  <SiteHeader variant="quiz" label="职场决策：直觉 vs 理性天平" meta="6 组关键抉择" />
+
+  <main class="dl-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="dl-view dl-view--cover" aria-label="开场">
+      <div class="dl-cover">
+        <div class="dl-cover-head">
+          <p class="dl-cover-meta">天赋搞钱 · 决策光学实验室 · 约 45 秒</p>
+          <h1 class="dl-cover-title">
+            职场决策<br class="dl-cover-br" />直觉 vs 理性天平
+          </h1>
+          <p class="dl-cover-lead">6 组 20+ 职场关键抉择，测测你的大脑习惯用直觉拍板，还是用表格算账。</p>
+          <p class="dl-cover-invite" id="dl-cover-invite" hidden></p>
+        </div>
+
+        <div class="dl-cover-visual" aria-hidden="true">
+          <article class="dl-spec dl-spec--cover">
+            <header class="dl-spec-head">
+              <p class="dl-spec-brand"><i class="dl-head-dot" aria-hidden="true"></i> 光学镜片校准报告卡</p>
+              <p class="dl-spec-head-meta">DECISION LENS SPEC · 第 20 号</p>
+            </header>
+            <div class="dl-spec-body">
+              <div class="dl-spec-topline">
+                <p class="dl-spec-kicker">直觉 / 理性配比 <span>RATIO</span></p>
+                <span class="dl-spec-badge" data-focus="intuition">{sampleScore.focus}</span>
+              </div>
+              <div class="dl-spec-hero">
+                <p class="dl-spec-ratio">
+                  <span class="dl-ratio-int"><em>直觉</em> <b>{sampleScore.intuitionPct}</b><i>%</i></span>
+                  <span class="dl-ratio-dot" aria-hidden="true">·</span>
+                  <span class="dl-ratio-rat"><em>理性</em> <b>{sampleScore.rationalPct}</b><i>%</i></span>
+                </p>
+                <span class="dl-spec-emblem" set:html={emblemInline} />
+              </div>
+              <h2 class="dl-spec-title dl-spec-title--cover">{sampleType.title}</h2>
+              <p class="dl-spec-meta">{sampleType.model} · {sampleType.en}</p>
+              <p class="dl-spec-rarity">
+                <span class="dl-rarity-label">稀有度</span>
+                <b>{formatRarity(sampleType.id)}</b>
+                <span class="dl-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+              <div class="dl-rule" aria-hidden="true"></div>
+              <p class="dl-label">镜片校准判词 <span>LENS VERDICT</span></p>
+              <p class="dl-verdict dl-verdict--cover">{sampleType.verdict}</p>
+              <p class="dl-spec-cover-foot">工位研究所 · 职场决策：直觉 vs 理性天平 · 第 20 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="dl-cover-cta">
+          <button id="dl-start" class="dl-btn dl-btn--primary dl-start-btn" type="button">
+            <span>开始 6 组决策校准</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="dl-cover-note">6 幕 × 3 档刻度 · 直觉拍板 ↔ 双核权衡 ↔ 理性拆解 · 可返回上一题</p>
+          <p class="dl-science">{DECISION_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：6 组职场关键抉择 ==================== -->
+    <section id="view-quiz" class="dl-view dl-view--quiz" aria-label="6 组职场关键抉择" hidden>
+      <div class="dl-quiz">
+        <div class="dl-calibrator" id="dl-calibrator" data-stage="idle" data-focus="waiting">
+          <div class="dl-cal-top">
+            <p class="dl-cal-kicker">光学焦距校准仪 <span>FOCUS CALIBRATOR</span></p>
+            <p class="dl-cal-tag">SYSTEM 1 × SYSTEM 2</p>
+          </div>
+          <div class="dl-cal-body">
+            <div class="dl-cal-dial" aria-hidden="true">
+              <span class="dl-cal-emblem" set:html={calEmblemInline} />
+              <span class="dl-cal-needle" id="dl-cal-needle" />
+              <span class="dl-cal-pivot" />
+            </div>
+            <div class="dl-cal-read">
+              <p class="dl-cal-ratio">
+                <span class="dl-cal-int"><em>直觉</em><b id="dl-val-intuition">50</b><i>%</i></span>
+                <span class="dl-cal-dot" aria-hidden="true">·</span>
+                <span class="dl-cal-rat"><em>理性</em><b id="dl-val-rational">50</b><i>%</i></span>
+              </p>
+              <div class="dl-cal-bar" aria-hidden="true">
+                <i class="dl-cal-bar-int" id="dl-cal-bar-intuition" />
+                <i class="dl-cal-bar-rat" id="dl-cal-bar-rational" />
+              </div>
+              <div class="dl-cal-scale" aria-hidden="true">
+                <span>直觉</span>
+                <span>双核</span>
+                <span>理性</span>
+              </div>
+              <p class="dl-cal-focus" id="dl-val-focus">双核对焦 · 等待第一幕</p>
+            </div>
+          </div>
+          <p class="sr-only" id="dl-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="dl-quiz-body">
+          <div class="dl-quiz-head">
+            <p class="dl-step">第 <strong id="dl-current">1</strong> / 6 幕</p>
+            <button id="dl-quit" class="dl-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="dl-stage" id="dl-stage">
+            <p class="dl-scene-meta">
+              <span class="dl-scene-code" id="dl-scene-code">{sampleScene.code}</span>
+              <span class="dl-scene-tag" id="dl-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="dl-scene-title" id="dl-scene-title">{sampleScene.title}</h2>
+            <p class="dl-prompt" id="dl-prompt">{sampleScene.prompt}</p>
+
+            <div class="dl-options" id="dl-options" role="group" aria-labelledby="dl-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button
+                    class="dl-option"
+                    id={`dl-opt-${idx}`}
+                    data-index={idx}
+                    data-level={option.level}
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="dl-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="dl-opt-main">
+                      <span class="dl-opt-scale" id={`dl-opt-scale-${idx}`}>
+                        {SCALE_LABELS[option.level]}
+                      </span>
+                      <span class="dl-opt-text" id={`dl-opt-text-${idx}`}>
+                        {option.text}
+                      </span>
+                    </span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="dl-feedback">
+              <p class="dl-hint" id="dl-hint">选第一反应，别想太久。</p>
+              <button class="dl-note" id="dl-fb-note" type="button" hidden>
+                <span class="dl-note-text" id="dl-fb-text"></span>
+                <span class="dl-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一幕</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dl-nav">
+            <button id="dl-back" class="dl-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="dl-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：光学镜片校准报告卡 Decision Lens Spec ==================== -->
+    <section id="view-result" class="dl-view dl-view--result" aria-label="测试结果" hidden>
+      <div class="dl-result">
+        <div class="dl-result-head">
+          <p class="dl-result-kicker">LENS CALIBRATED · 6 / 6</p>
+          <h2 class="dl-result-title" id="result-title" tabindex="-1">你的光学镜片校准报告卡，已生成</h2>
+          <p class="dl-result-sub">先存海报，再把合拍链接甩给最常一起纠结的那位同事。</p>
+        </div>
+
+        <div class="dl-result-layout">
+          <!-- 操作条：手机端排在报告卡之前，保证首屏即见「保存海报 / 合拍链接」入口 -->
+          <div class="dl-action-bar" id="dl-action-bar">
+            <button id="dl-download" class="dl-btn dl-btn--primary" type="button">
+              <span id="dl-download-label">保存高清海报</span>
+              <span class="btn-sub">双平台</span>
+            </button>
+            <button id="dl-invite" class="dl-btn dl-btn--outline" type="button">
+              <span id="dl-invite-label">合拍链接</span>
+            </button>
+          </div>
+
+          <article
+            class="dl-spec dl-spec--result"
+            id="dl-card"
+            aria-label={`光学镜片校准报告卡：${sampleType.title}`}
+          >
+            <header class="dl-spec-head">
+              <p class="dl-spec-brand"><i class="dl-head-dot" aria-hidden="true"></i> 光学镜片校准报告卡</p>
+              <p class="dl-spec-head-meta">DECISION LENS SPEC · 第 20 号</p>
+              <p class="dl-spec-log">NO. <b id="dl-serial">{initial.score.serial}</b> · <span id="dl-date">{initial.date}</span></p>
+            </header>
+
+            <div class="dl-spec-body">
+              <div class="dl-spec-topline">
+                <p class="dl-spec-kicker">直觉 / 理性配比 <span>RATIO</span></p>
+                <span class="dl-spec-badge" id="dl-focus-badge" data-focus="intuition">{sampleScore.focus}</span>
+              </div>
+
+              <div class="dl-spec-hero">
+                <p class="dl-spec-ratio">
+                  <span class="dl-ratio-int">
+                    <em>直觉</em> <b id="dl-ratio-intuition">{sampleScore.intuitionPct}</b><i>%</i>
+                  </span>
+                  <span class="dl-ratio-dot" aria-hidden="true">·</span>
+                  <span class="dl-ratio-rat">
+                    <em>理性</em> <b id="dl-ratio-rational">{sampleScore.rationalPct}</b><i>%</i>
+                  </span>
+                </p>
+                <span class="dl-spec-emblem" aria-hidden="true" set:html={emblemInline} />
+              </div>
+
+              <h3 class="dl-spec-title" id="dl-type-title">{sampleType.title}</h3>
+              <p class="dl-spec-meta"><span id="dl-model">{sampleType.model}</span> · <span id="dl-en">{sampleType.en}</span></p>
+              <p class="dl-spec-rarity">
+                <span class="dl-rarity-label">稀有度</span>
+                <b id="dl-rarity">{formatRarity(sampleType.id)}</b>
+                <span class="dl-rarity-ticks" id="dl-rarity-ticks" aria-hidden="true">
+                  {RARITY_ARR.map((on) => <i class:list={[on && 'is-on']} />)}
+                </span>
+              </p>
+              <p class="dl-spec-code">镜片规格 <b id="dl-lens-code">{sampleType.lensCode}</b></p>
+
+              <div class="dl-rule" aria-hidden="true"></div>
+              <section class="dl-block" aria-labelledby="dl-scale-label">
+                <p class="dl-label" id="dl-scale-label">刻度分布 <span>SCALE BREAKDOWN</span></p>
+                <div class="dl-scale-bar" aria-hidden="true">
+                  <i class="dl-scale-seg dl-scale-seg--int" id="dl-seg-intuition" style={`width:${sampleIntSeg}%`} />
+                  <i class="dl-scale-seg dl-scale-seg--dual" id="dl-seg-dual" style={`width:${sampleDualSeg}%`} />
+                  <i class="dl-scale-seg dl-scale-seg--rat" id="dl-seg-rational" style={`width:${sampleRatSeg}%`} />
+                </div>
+                <ul class="dl-scale-legend">
+                  <li><i class="dl-legend-int" aria-hidden="true" />直觉拍板 <b id="dl-count-intuition">{sampleScore.counts.intuition} 次</b></li>
+                  <li><i class="dl-legend-dual" aria-hidden="true" />双核权衡 <b id="dl-count-dual">{sampleScore.counts.dual} 次</b></li>
+                  <li><i class="dl-legend-rat" aria-hidden="true" />理性拆解 <b id="dl-count-rational">{sampleScore.counts.rational} 次</b></li>
+                </ul>
+              </section>
+
+              <div class="dl-rule" aria-hidden="true"></div>
+              <section class="dl-block" aria-labelledby="dl-verdict-label">
+                <p class="dl-label" id="dl-verdict-label">镜片校准判词 <span>LENS VERDICT</span></p>
+                <p class="dl-verdict" id="dl-verdict">{sampleType.verdict}</p>
+              </section>
+
+              <div class="dl-rule" aria-hidden="true"></div>
+              <section class="dl-block" aria-labelledby="dl-bias-label">
+                <p class="dl-label dl-label--amber" id="dl-bias-label">盲区预警 · 防偏差清单 <span>BIAS CHECK</span></p>
+                <p class="dl-bias">盲区：<b id="dl-blindspot">{sampleType.blindSpot}</b></p>
+                <p class="dl-checklist" id="dl-checklist">{sampleType.checklist}</p>
+              </section>
+
+              <div class="dl-rule" aria-hidden="true"></div>
+              <section class="dl-block" aria-labelledby="dl-buddy-label">
+                <p class="dl-label" id="dl-buddy-label">天选决策搭子 <span>BUDDY &amp; RIVAL</span></p>
+                <div class="dl-buddy-grid">
+                  <p class="dl-buddy">
+                    <span>天选决策搭子</span>
+                    <b id="dl-buddy-name">{sampleBuddy.type.title}</b>
+                    <em id="dl-buddy-score">默契 {sampleBuddy.score}% · {sampleBuddy.label}</em>
+                  </p>
+                  <p class="dl-rival">
+                    <span>决策天敌</span>
+                    <b id="dl-rival-name">{sampleRival.type.title}</b>
+                    <em id="dl-rival-score">默契 {sampleRival.score}% · {sampleRival.label}</em>
+                  </p>
+                </div>
+              </section>
+
+              <section class="dl-duo" id="dl-duo" aria-labelledby="dl-duo-label" hidden>
+                <div class="dl-rule" aria-hidden="true"></div>
+                <p class="dl-label dl-label--amber" id="dl-duo-label">双人决策搭档合拍 <span>DUO LENS</span></p>
+                <p class="dl-duo-line" id="dl-duo-line"></p>
+                <p class="dl-duo-score">
+                  <span id="dl-duo-level">天生同频 · 双人决策默契度</span>
+                  <b id="dl-duo-score">88</b><i>%</i>
+                </p>
+                <p class="dl-duo-comment" id="dl-duo-comment"></p>
+                <p class="dl-duo-tip"><b>双人搭档提示</b><span id="dl-duo-tip"></span></p>
+              </section>
+
+              <div class="dl-rule" aria-hidden="true"></div>
+              <footer class="dl-spec-foot">
+                <p class="dl-legal" id="dl-legal">{DISCLAIMER}</p>
+                <p class="dl-meta-foot">{DECISION_BRAND_LINE}</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="dl-actions">
+            <div class="dl-action-card">
+              <h3 class="dl-action-title">存下你的光学镜片校准报告卡</h3>
+              <p class="dl-action-note">
+                点保存弹出海报预览，可切换「朋友圈带码 / 小红书纯净」，手机长按图片直接存。
+              </p>
+              <div class="dl-action-stack">
+                <button id="dl-copy" class="dl-btn dl-btn--outline dl-btn--full" type="button">
+                  <span id="dl-copy-label">复制配文 · 晒我的决策人格</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="dl-toast" role="status" aria-live="polite" hidden></div>
+              <p class="dl-invite-note">
+                双人玩法：合拍链接自动带上你的决策人格，同事打开测完即解锁「双人决策搭档合拍」。
+              </p>
+              <p class="caption-label">配文预览（含直觉/理性配比、防偏差清单与决策搭子）</p>
+              <div class="caption-preview" id="dl-caption">{initialCaption}</div>
+              <div class="dl-action-secondary">
+                <button id="dl-restart" class="dl-btn dl-btn--ghost dl-btn--full" type="button">再测一次 6 组</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <p class="dl-result-science">{DECISION_RESULT_SCIENCE}</p>
+
+        <section class="cross-next" aria-labelledby="cross-title-dl">
+          <h3 class="cross-title" id="cross-title-dl">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="dl-noscript">需要开启 JavaScript 才能开始 6 组决策校准。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer dl-footer">
+    <span>工位研究所 · 职场决策：直觉 vs 理性天平</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <!-- ==================== 海报预览弹窗：朋友圈带码 / 小红书纯净 双平台切换 ==================== -->
+  <div class="dl-poster-modal" id="dl-poster-modal" hidden>
+    <div class="dl-poster-backdrop" data-dl-poster-close></div>
+    <div class="dl-poster-panel" role="dialog" aria-modal="true" aria-labelledby="dl-poster-title">
+      <div class="dl-poster-head">
+        <div>
+          <h3 id="dl-poster-title">你的光学镜片校准报告卡已生成</h3>
+          <p class="dl-poster-sub">已自动下载 · 手机长按图片直接存</p>
+        </div>
+        <button class="dl-poster-close" type="button" data-dl-poster-close aria-label="关闭预览">×</button>
+      </div>
+      <div class="dl-poster-tabs" role="tablist" aria-label="海报平台版本">
+        <button
+          class="dl-poster-tab is-active"
+          id="dl-tab-moments"
+          role="tab"
+          aria-selected="true"
+          data-platform="moments"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.moments}
+        </button>
+        <button
+          class="dl-poster-tab"
+          id="dl-tab-xhs"
+          role="tab"
+          aria-selected="false"
+          data-platform="xhs"
+          type="button"
+        >
+          {POSTER_PLATFORM_LABELS.xhs}
+        </button>
+      </div>
+      <div class="dl-poster-body">
+        <img id="dl-poster-img" alt="光学镜片校准报告卡海报" decoding="async" />
+      </div>
+      <p class="dl-poster-meta" id="dl-poster-meta" aria-live="polite"></p>
+      <div class="dl-poster-foot">
+        <a class="dl-poster-btn" id="dl-poster-download" download>下载当前版本</a>
+        <button class="dl-poster-btn dl-poster-btn--ghost" type="button" data-dl-poster-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/decision-lens';
+  </script>
+</BaseLayout>

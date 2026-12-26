@@ -11,6 +11,11 @@ import { tkiSvg } from '../lib/comm-style-art';
 import { exitManSvg } from '../lib/friday-escape-art';
 import { permitSealSvg } from '../lib/side-hustle-art';
 import { chillSealSvg } from '../lib/chill-index-art';
+import { battleSealSvg } from '../lib/raise-battle-art';
+import { mondayEmblemSvg } from '../lib/monday-vibe-art';
+import { crazyEmblemSvg } from '../lib/crazy-style-art';
+import { decisionEmblemSvg } from '../lib/decision-lens-art';
+import { seatEmblemSvg } from '../lib/meeting-role-art';
 import '../styles/specimen-art.css';
 
 interface Props {
@@ -30,7 +35,12 @@ interface Props {
     | 'manual'
     | 'exitpass'
     | 'permit'
-    | 'chillpass';
+    | 'chillpass'
+    | 'battlecard'
+    | 'bios'
+    | 'quote'
+    | 'lens'
+    | 'seat';
   accent: string;
   accentInk: string;
   accentSoft: string;
@@ -61,6 +71,12 @@ const manualPlot = tkiSvg({ assert: 88, coop: 86, className: 'sa-manual-plot-svg
 const exitMan = exitManSvg({ className: 'sa-exitpass-man-svg' });
 const permitSeal = permitSealSvg({ className: 'sa-permit-seal-svg' });
 const chillSeal = chillSealSvg({ className: 'sa-chillpass-seal-svg' });
+const battleSeal = battleSealSvg({ className: 'sa-battlecard-seal-svg' });
+const mondayEmblem = mondayEmblemSvg({ className: 'sa-bios-emblem-svg' });
+const crazyEmblem = crazyEmblemSvg({ className: 'sa-quote-emblem-svg' });
+const lensEmblem = decisionEmblemSvg({ className: 'sa-lens-emblem-svg' });
+const seatEmblem = seatEmblemSvg({ className: 'sa-seat-emblem-svg' });
+const biosOnSegs = Array.from({ length: 20 }, (_, index) => index < 16);
 ---
 
 <div
@@ -476,6 +492,144 @@ const chillSeal = chillSealSvg({ className: 'sa-chillpass-seal-svg' });
         <p class="sa-chillpass-title">自带柔光云朵体</p>
         <div class="sa-chillpass-rule" />
         <p class="sa-chillpass-verdict">把日子过成自己的节奏。</p>
+      </div>
+    )
+  }
+
+  {
+    kind === 'battlecard' && (
+      <div class="sa-battlecard">
+        <div class="sa-battlecard-bar">
+          <div class="sa-battlecard-bar-copy">
+            <span>谈薪气场战报</span>
+            <span>OFFER BATTLE CARD</span>
+          </div>
+          <span class="sa-battlecard-seal" set:html={battleSeal} />
+        </div>
+        <div class="sa-battlecard-body">
+          <div class="sa-battlecard-registry">
+            <span>NO. RB17-0001</span>
+            <span>第 17 号</span>
+          </div>
+          <div class="sa-battlecard-hero">
+            <strong>85</strong>
+            <small>/ 100</small>
+            <em>敢开价 · 稳得住</em>
+          </div>
+          <p class="sa-battlecard-title">锚定稳场谈判官</p>
+          <div class="sa-battlecard-rule" />
+          <p class="sa-battlecard-truth">你不是不会谈，你是敢先开价，还接得住沉默。</p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'bios' && (
+      <div class="sa-bios">
+        <div class="sa-bios-bezel">
+          <p class="sa-bios-brand">
+            <i class="sa-bios-led" aria-hidden="true" />
+            WEIGONG BIOS v18.0
+          </p>
+          <p class="sa-bios-bezel-meta">POST BOOT SCREEN</p>
+        </div>
+        <div class="sa-bios-screen">
+          <div class="sa-bios-topline">
+            <span>周一开机评分 / BOOT SCORE</span>
+            <em>POST OK · 3s BOOT</em>
+          </div>
+          <div class="sa-bios-hero">
+            <strong>82</strong>
+            <small>/ 100</small>
+            <span class="sa-bios-emblem" set:html={mondayEmblem} />
+          </div>
+          <p class="sa-bios-title">3 秒秒开固态人</p>
+          <p class="sa-bios-model">MV-18-01 · SSD IN 3 SEC</p>
+          <div class="sa-bios-bar" aria-hidden="true">
+            {biosOnSegs.map((on) => <i class:list={[on && 'is-on']} />)}
+          </div>
+          <p class="sa-bios-rarity">稀有度 · 约 20.3% 同类</p>
+          <p class="sa-bios-verdict">闹钟没响第二遍，你已经开完机。</p>
+          <p class="sa-bios-foot">第 18 号 · 周一早晨开机体检</p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'quote' && (
+      <div class="sa-quote">
+        <div class="sa-quote-mast">
+          <span>独立文学刊物</span>
+          <em>ISSUE 19</em>
+        </div>
+        <div class="sa-quote-body">
+          <div class="sa-quote-topline">
+            <span>CS-19-01 · 发疯文学浓度 60/100</span>
+            <span class="sa-quote-emblem" set:html={crazyEmblem} />
+          </div>
+          <p class="sa-quote-school">礼貌阴阳派大儒</p>
+          <p class="sa-quote-sub">儒林外史 · 礼尚往来体</p>
+          <div class="sa-quote-rule" />
+          <p class="sa-quote-line">“好的，辛苦您周末亲自盯群，这份敬业我记在小本本上了。”</p>
+          <p class="sa-quote-foot">第 19 号 · 职场发疯文学体质鉴定</p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'lens' && (
+      <div class="sa-lens">
+        <div class="sa-lens-head">
+          <span>光学镜片校准报告卡</span>
+          <em>ISSUE 20</em>
+        </div>
+        <div class="sa-lens-body">
+          <div class="sa-lens-topline">
+            <span>DL-20-01 · 直觉 / 理性配比</span>
+            <span class="sa-lens-emblem" set:html={lensEmblem} />
+          </div>
+          <p class="sa-lens-ratio">
+            <span class="sa-lens-int"><em>直觉</em><b>75</b><i>%</i></span>
+            <span class="sa-lens-dot" aria-hidden="true">·</span>
+            <span class="sa-lens-rat"><em>理性</em><b>25</b><i>%</i></span>
+          </p>
+          <p class="sa-lens-title">雷达直觉狙击手</p>
+          <p class="sa-lens-meta">RADAR INTUITION SNIPER</p>
+          <div class="sa-lens-scale" aria-hidden="true">
+            <i class="sa-lens-seg-int" />
+            <i class="sa-lens-seg-dual" />
+            <i class="sa-lens-seg-rat" />
+          </div>
+          <p class="sa-lens-rarity">稀有度 · 约 23.0% 同类</p>
+          <p class="sa-lens-verdict">别人还在列 Excel，你的第一反应已经瞄准答案。</p>
+          <p class="sa-lens-foot">第 20 号 · 职场决策：直觉 vs 理性天平</p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'seat' && (
+      <div class="sa-seat">
+        <div class="sa-seat-head">
+          <span>会议纪要席位卡</span>
+          <em>ISSUE 21</em>
+        </div>
+        <div class="sa-seat-body">
+          <div class="sa-seat-topline">
+            <span>MR-21-03 · 00:45:00</span>
+            <span class="sa-seat-emblem" set:html={seatEmblem} />
+          </div>
+          <p class="sa-seat-rate"><b>88</b><i>%</i><span>会议存活率</span></p>
+          <p class="sa-seat-title">隐形纪要速记师</p>
+          <p class="sa-seat-meta">INVISIBLE MINUTE-TAKER</p>
+          <p class="sa-seat-badge">体面存活 · 稀有度约 20.8%</p>
+          <p class="sa-seat-tip">拉齐会防困小锦囊：换只手写字，记住散会后谁负责什么。</p>
+          <p class="sa-seat-foot">第 21 号 · 会议室存活角色图鉴</p>
+        </div>
       </div>
     )
   }

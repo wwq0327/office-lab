@@ -2,7 +2,7 @@
  * 穷举《20+ 人生松弛感指数》4⁶ = 4096 条紧绷瞬间路径，
  * 验证 5 种松弛感人设全部可达、分布健康（每档 ≥ 13%）、晴雨表回滚与流水号规则合规；
  * 校验原创清风云朵印章、呼吸波纹条 SVG、配文与 DOM / CSS 关键接线；
- * 同时验证全站 16 个测试的跨测推荐轮换均匀且优先跨分类。
+ * 同时验证全站 21 个测试的跨测推荐轮换均匀且优先跨分类。
  *
  * 运行：node scripts/verify-chill-index.mjs
  */
@@ -361,7 +361,7 @@ assert.equal(caption.split('\n').length, 5, '配文应为 5 行，方便一键�
 assert.ok(caption.includes(DIM_LABELS.detach) && caption.includes(DIM_LABELS.presence));
 
 /* ---------- 目录登记与配色区隔 ---------- */
-assert.equal(SITE_CATALOG.length, 16, '目录应登记 16 个测试');
+assert.equal(SITE_CATALOG.length, 21, '目录应登记 21 个测试');
 const chillSite = getSite('chill-index');
 assert.ok(chillSite, '目录应登记 chill-index');
 assert.equal(chillSite.title, '20+ 人生松弛感指数');
@@ -387,10 +387,10 @@ const categoryCounts = Object.fromEntries(
   Array.from(new Set(SITE_CATALOG.map((item) => item.category)), (category) => [category, 0]),
 );
 for (const item of SITE_CATALOG) categoryCounts[item.category] += 1;
-assert.deepEqual(categoryCounts, { 职场生存: 5, 情绪续航: 4, 天赋搞钱: 4, 社交搭子: 3 }, '四大分类应为 5 / 4 / 4 / 3');
-assert.equal(SITE_CATALOG.filter((item) => item.category === '情绪续航').length, 4, '情绪续航应共有 4 场测试');
+assert.deepEqual(categoryCounts, { 职场生存: 5, 情绪续航: 5, 天赋搞钱: 6, 社交搭子: 5 }, '四大分类应为 5 / 5 / 6 / 5');
+assert.equal(SITE_CATALOG.filter((item) => item.category === '情绪续航').length, 5, '情绪续航应共有 5 场测试');
 
-/* ---------- 16 测跨测推荐轮换 ---------- */
+/* ---------- 21 测跨测推荐轮换 ---------- */
 const slugs = SITE_CATALOG.map((item) => item.slug);
 const recommendHits = Object.fromEntries(slugs.map((slug) => [slug, 0]));
 const pairSeen = new Set();
@@ -418,17 +418,17 @@ for (const item of SITE_CATALOG) {
 for (const slug of slugs) {
   assert.ok(recommendHits[slug] >= 2 && recommendHits[slug] <= 4, `${slug} 被推荐 ${recommendHits[slug]} 次，应在 2–4 次之间`);
 }
-assert.equal(Object.values(recommendHits).reduce((sum, value) => sum + value, 0), 48, '16 个测试共 48 个推荐位');
-assert.equal(pairSeen.size, 48, '全站应有 48 个不重复的推荐关系');
+assert.equal(Object.values(recommendHits).reduce((sum, value) => sum + value, 0), 63, '21 个测试共 63 个推荐位');
+assert.equal(pairSeen.size, 63, '全站应有 63 个不重复的推荐关系');
 assert.equal(recommendHits['chill-index'], 3, 'chill-index 应被推荐 3 次');
 assert.deepEqual(
   getRecommendations('chill-index', 3).map((entry) => entry.slug),
-  ['boss-decoder', 'company-fit', 'work-badge'],
-  'chill-index 应顺时针推荐 3 个跨分类测试',
+  ['raise-battle', 'crazy-style', 'decision-lens'],
+  'chill-index 应顺时针推荐到 raise-battle、crazy-style、decision-lens 等 3 个跨分类测试',
 );
 assert.deepEqual(
   getRecommendations('side-hustle', 3).map((entry) => entry.slug),
-  ['chill-index', 'boss-decoder', 'banwei-lab'],
+  ['chill-index', 'monday-vibe', 'crazy-style'],
   'side-hustle 应顺时针推荐到 chill-index',
 );
 assert.equal(getRecommendations('unknown-slug', 3).length, 0, '未知 slug 应返回空推荐');
@@ -531,7 +531,7 @@ assert.ok(libSource.includes('DISCLAIMER') && libSource.includes('legalLines'), 
 assert.ok(libSource.includes('drawSeal') && libSource.includes('SEAL_GEOMETRY'), 'Canvas 导出应使用同源印章几何');
 assert.ok(libSource.includes('await document.fonts.ready'), '导出前应等待字体就绪');
 
-console.log('跨测推荐：16 个测试各被推荐 2–4 次、全部跨分类、48 组推荐关系无重复。');
+console.log('跨测推荐：21 个测试各被推荐 2–4 次、全部跨分类、63 组推荐关系无重复。');
 console.log(
   `校验通过：4096 条路径、5 种松弛感人设全部可达且分布均衡（最低 ${(minShare * 100).toFixed(1)}% / 最高 ${(maxShare * 100).toFixed(1)}%，均 ≥ 13%），晴雨表回滚、清风云朵印章、呼吸波纹条与免责声明合规。`,
 );

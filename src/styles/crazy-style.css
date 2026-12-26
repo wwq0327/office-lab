@@ -1,0 +1,1698 @@
+/* ==========================================================================
+   《职场发疯文学体质鉴定》· 第 19 号 · 社交搭子
+   主题：独立文学刊物 · 职场发疯语录书签卡
+   配色：刊物绯红 #BE123C + 暖象牙白 #FAF7F2 + 墨黑 #18181B
+   ========================================================================== */
+
+.cs-page {
+  --cs-bg: #efe8dd;
+  --cs-paper: #faf7f2;
+  --cs-paper-alt: #f3ede3;
+  --cs-ink: #18181b;
+  --cs-ink-soft: #3f3f46;
+  --cs-muted: #6b635b;
+  --cs-muted-soft: #8a8178;
+  --cs-accent: #be123c;
+  --cs-accent-bright: #e11d48;
+  --cs-accent-ink: #9f1239;
+  --cs-accent-soft: #fce8eb;
+  --cs-rule: #d8cfc2;
+  --cs-rule-soft: #e7dfd3;
+  --cs-rose: #fda4af;
+  --cs-mono: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+
+  --topbar-bg: rgba(250, 247, 242, 0.94);
+  --topbar-line: #d8cfc2;
+  --topbar-ink: #18181b;
+  --topbar-muted: #6b635b;
+  --topbar-accent: #be123c;
+  --focus: #be123c;
+  --selection: #be123c;
+  --page-bg: #efe8dd;
+  --page-ink: #18181b;
+  --footer-line: #d8cfc2;
+  --footer-muted: #6b635b;
+  --footer-ink: #18181b;
+  --cross-line: #d8cfc2;
+  --cross-ink: #18181b;
+  --cross-muted: #6b635b;
+  --cross-card-line: #d8cfc2;
+
+  min-height: 100dvh;
+  background-color: var(--cs-bg);
+  background-image: radial-gradient(820px 380px at 50% -160px, rgba(190, 18, 60, 0.1), transparent 72%),
+    linear-gradient(180deg, rgba(250, 247, 242, 0.55), transparent 420px);
+  color: var(--cs-ink);
+  overflow-x: clip;
+}
+
+.cs-main {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px calc(16px + var(--safe-bottom, 0px));
+}
+
+/* ---------- 视图切换 ---------- */
+.cs-view {
+  animation: cs-fade 0.26s var(--ease-out) both;
+}
+
+/* ==========================================================================
+   通用按钮
+   ========================================================================== */
+.cs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 5px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.cs-btn:active {
+  transform: scale(0.985);
+}
+
+.cs-btn--primary {
+  background: var(--cs-accent);
+  color: #fff7f8;
+  border-color: var(--cs-accent);
+  box-shadow: 0 12px 24px -14px rgba(190, 18, 60, 0.7);
+}
+
+.cs-btn--outline {
+  background: var(--cs-paper);
+  color: var(--cs-ink);
+  border-color: var(--cs-ink);
+}
+
+.cs-btn--quote {
+  margin-top: 10px;
+  background: #ffffff;
+  color: var(--cs-accent-ink);
+  border-color: var(--cs-accent);
+  font-size: 0.9375rem;
+}
+
+.cs-btn--ghost {
+  background: transparent;
+  color: rgba(250, 247, 242, 0.78);
+  border-color: rgba(250, 247, 242, 0.26);
+}
+
+.cs-btn--full {
+  width: 100%;
+}
+
+.cs-btn:disabled {
+  opacity: 0.66;
+  cursor: progress;
+}
+
+.btn-sub {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.85;
+  letter-spacing: 0.02em;
+}
+
+@media (hover: hover) {
+  .cs-btn--primary:hover {
+    background: #cf1742;
+    border-color: #cf1742;
+  }
+
+  .cs-btn--outline:hover {
+    border-color: var(--cs-accent);
+    color: var(--cs-accent-ink);
+  }
+
+  .cs-btn--quote:hover {
+    background: var(--cs-accent-soft);
+  }
+
+  .cs-btn--ghost:hover {
+    border-color: rgba(250, 247, 242, 0.6);
+    color: #ffffff;
+  }
+}
+
+/* ==========================================================================
+   职场发疯语录书签卡（DOM 与 Canvas 同构：刊头墨黑条 + 象牙纸 + 绯红点缀）
+   ========================================================================== */
+.cs-card {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--cs-paper);
+  color: var(--cs-ink);
+  border: 1.5px solid var(--cs-ink);
+  border-radius: 6px;
+  box-shadow: 7px 8px 0 rgba(24, 24, 27, 0.1), 0 24px 46px -30px rgba(24, 24, 27, 0.55);
+}
+
+.cs-card-mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 11px 16px 10px;
+  background: var(--cs-ink);
+  border-bottom: 3px solid var(--cs-accent);
+  color: var(--cs-paper);
+}
+
+.cs-card-brand {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  color: var(--cs-paper);
+  white-space: nowrap;
+}
+
+.cs-card-mast-meta {
+  margin-left: auto;
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--cs-rose);
+  white-space: nowrap;
+}
+
+.cs-card-log {
+  flex-basis: 100%;
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: #a1a1aa;
+}
+
+.cs-card-log b {
+  color: var(--cs-paper);
+  font-weight: 700;
+}
+
+.cs-card-body {
+  padding: 15px 16px 14px;
+  background: var(--cs-paper);
+}
+
+.cs-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-card-kicker {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  color: var(--cs-accent-ink);
+}
+
+.cs-card-badge {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--cs-accent);
+  border-radius: 2px;
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cs-card-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.cs-card-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cs-card-score b {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 18vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--cs-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-card-score span {
+  font-family: var(--cs-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cs-muted);
+  white-space: nowrap;
+}
+
+.cs-card-emblem {
+  display: block;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  color: var(--cs-accent);
+}
+
+.cs-emblem-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-card-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8.2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: 0.005em;
+  color: var(--cs-ink);
+}
+
+.cs-card-title--cover {
+  font-size: clamp(1.5rem, 6.6vw, 1.875rem);
+}
+
+.cs-card-meta {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  color: var(--cs-muted);
+}
+
+.cs-card-rarity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--cs-muted);
+}
+
+.cs-rarity-label {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+
+.cs-card-rarity b {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cs-accent-ink);
+}
+
+.cs-rarity-ticks {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.cs-rarity-ticks i {
+  display: block;
+  width: 16px;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(24, 24, 27, 0.14);
+}
+
+.cs-rarity-ticks i.is-on {
+  background: var(--cs-accent);
+}
+
+.cs-rule {
+  height: 1px;
+  margin: 12px 0;
+  background: var(--cs-rule);
+}
+
+.cs-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--cs-ink);
+}
+
+.cs-label span {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--cs-muted-soft);
+}
+
+.cs-label--accent {
+  color: var(--cs-accent-ink);
+}
+
+.cs-label--accent span {
+  color: var(--cs-muted-soft);
+}
+
+.cs-verdict {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.68;
+  color: #27272a;
+}
+
+/* 礼貌发疯金句引用块 */
+.cs-quote-box {
+  margin: 8px 0 0;
+  padding: 11px 12px 10px 13px;
+  border-left: 3px solid var(--cs-accent);
+  border-radius: 0 4px 4px 0;
+  background: var(--cs-accent-soft);
+}
+
+.cs-quote {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.62;
+  color: var(--cs-ink);
+  text-wrap: pretty;
+}
+
+.cs-quote--cover {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cs-accent);
+  border-radius: 0 4px 4px 0;
+  background: var(--cs-accent-soft);
+  font-size: 1rem;
+}
+
+.cs-quote-attr {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cs-accent-ink);
+}
+
+.cs-quote-scene {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--cs-muted);
+}
+
+/* 发疯搭子 / 静音天敌 */
+.cs-buddy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cs-buddy,
+.cs-rival {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border-radius: 3px;
+  background: #ffffff;
+  border: 1px solid var(--cs-rule);
+}
+
+.cs-buddy {
+  border-top: 3px solid var(--cs-accent);
+}
+
+.cs-rival {
+  border-top: 3px solid var(--cs-ink);
+}
+
+.cs-buddy span,
+.cs-rival span {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--cs-muted);
+}
+
+.cs-buddy b,
+.cs-rival b {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.32;
+  color: var(--cs-ink);
+}
+
+.cs-buddy em,
+.cs-rival em {
+  font-style: normal;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cs-buddy em {
+  color: var(--cs-accent-ink);
+}
+
+.cs-rival em {
+  color: var(--cs-ink-soft);
+}
+
+/* 双人发疯合拍报告 */
+.cs-duo {
+  margin-top: 2px;
+}
+
+.cs-duo .cs-rule {
+  margin-top: 12px;
+}
+
+.cs-duo-line {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #27272a;
+}
+
+.cs-duo-score {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+
+.cs-duo-score span {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--cs-accent-ink);
+}
+
+.cs-duo-score b {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cs-accent);
+}
+
+.cs-duo-score i {
+  font-style: normal;
+  font-family: var(--cs-mono);
+  font-size: 0.875rem;
+  color: var(--cs-muted);
+}
+
+.cs-duo-comment {
+  margin-top: 4px;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: #27272a;
+}
+
+.cs-duo-tip {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--cs-ink);
+  border-radius: 0 4px 4px 0;
+  background: var(--cs-paper-alt);
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  color: var(--cs-ink-soft);
+}
+
+.cs-duo-tip b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--cs-ink);
+}
+
+.cs-card-foot {
+  margin-top: 2px;
+}
+
+.cs-legal {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--cs-muted);
+}
+
+.cs-meta-foot {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  color: var(--cs-muted-soft);
+}
+
+.cs-card-cover-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cs-rule);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  color: var(--cs-muted-soft);
+}
+
+/* ==========================================================================
+   封面
+   ========================================================================== */
+.cs-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.cs-cover-meta {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  color: var(--cs-accent);
+}
+
+.cs-cover-title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 11.5vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  color: var(--cs-ink);
+  text-wrap: balance;
+}
+
+.cs-cover-lead {
+  margin-top: 10px;
+  max-width: 30em;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--cs-ink-soft);
+}
+
+.cs-cover-invite {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cs-accent);
+  border-radius: 0 4px 4px 0;
+  background: var(--cs-accent-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--cs-accent-ink);
+}
+
+.cs-cover-visual {
+  width: 100%;
+  max-width: 430px;
+}
+
+.cs-cover-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-start-btn {
+  width: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 0 18px 0 20px;
+  font-size: 1.0625rem;
+}
+
+.cs-cover-note {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--cs-muted);
+}
+
+.cs-science {
+  font-size: 0.8125rem;
+  line-height: 1.68;
+  color: var(--cs-muted);
+}
+
+/* ==========================================================================
+   测试：顶部「发疯文学正在连载」实时浓度条 + 5 幕双层选项
+   ========================================================================== */
+.cs-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.cs-live {
+  position: relative;
+  padding: 12px 14px 11px;
+  border: 1px solid var(--cs-ink);
+  border-radius: 6px;
+  background: var(--cs-ink);
+  color: var(--cs-paper);
+  box-shadow: 0 18px 34px -26px rgba(24, 24, 27, 0.7);
+}
+
+.cs-live[data-stage='done'] {
+  border-color: var(--cs-accent-bright);
+  box-shadow: 0 0 26px -12px rgba(225, 29, 72, 0.75);
+}
+
+.cs-live.is-tick {
+  animation: cs-live-tick 0.34s var(--ease-out);
+}
+
+.cs-live-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-live-kicker {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: var(--cs-rose);
+}
+
+.cs-live-dots {
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  animation: cs-blink 1.2s steps(4, end) infinite;
+}
+
+.cs-live-pct {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--cs-mono);
+  color: var(--cs-paper);
+  white-space: nowrap;
+}
+
+.cs-live-pct b {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-live-pct span {
+  font-size: 0.8125rem;
+  color: #a1a1aa;
+}
+
+.cs-live-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  height: 16px;
+  margin: 10px 0 9px;
+}
+
+.cs-live-bar i {
+  display: block;
+  border-radius: 2px;
+  background: rgba(250, 247, 242, 0.16);
+  transition: background-color 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+}
+
+.cs-live-bar i.is-on {
+  background: var(--cs-accent-bright);
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.7);
+}
+
+.cs-live-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 12px;
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #a1a1aa;
+}
+
+.cs-live-log {
+  min-width: 0;
+}
+
+.cs-live-score {
+  white-space: nowrap;
+}
+
+.cs-live-score b {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cs-rose);
+}
+
+.cs-quiz-body {
+  padding: 14px 14px 14px;
+  border: 1px solid var(--cs-rule);
+  border-radius: 8px;
+  background: var(--cs-paper);
+  color: var(--cs-ink);
+  box-shadow: 0 24px 46px -32px rgba(24, 24, 27, 0.55);
+}
+
+.cs-quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -4px;
+}
+
+.cs-step {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--cs-muted);
+}
+
+.cs-step strong {
+  font-family: var(--cs-mono);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--cs-accent);
+}
+
+.cs-text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cs-accent-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cs-stage {
+  margin-top: 4px;
+}
+
+.cs-stage.is-entering {
+  animation: cs-enter 0.22s var(--ease-out) both;
+}
+
+.cs-scene-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.cs-scene-code {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: var(--cs-accent-ink);
+}
+
+.cs-scene-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--cs-ink);
+  border-radius: 2px;
+  color: var(--cs-ink);
+  background: var(--cs-paper-alt);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cs-scene-title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6.4vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.24;
+  color: var(--cs-ink);
+  text-wrap: balance;
+}
+
+.cs-prompt {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.62;
+  color: var(--cs-ink-soft);
+}
+
+.cs-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cs-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 13px 10px 10px;
+  border: 1.5px solid #d9cfc3;
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--cs-ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast);
+}
+
+.cs-option:disabled {
+  cursor: default;
+}
+
+.cs-opt-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border: 1.2px solid var(--cs-ink);
+  border-radius: 3px;
+  background: var(--cs-paper);
+  color: var(--cs-ink);
+  font-family: var(--cs-mono);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.cs-opt-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cs-opt-surface {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--cs-ink);
+  overflow-wrap: anywhere;
+}
+
+.cs-opt-vent {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--cs-accent);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .cs-option:not(:disabled):hover {
+    border-color: var(--cs-accent);
+    background: #fff8f8;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px -14px rgba(190, 18, 60, 0.55);
+  }
+}
+
+.cs-option.is-prev {
+  border-color: var(--cs-accent);
+  background: #fff3f4;
+  box-shadow: inset 0 0 0 1px var(--cs-accent);
+}
+
+.cs-option.is-prev .cs-opt-key {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #ffffff;
+}
+
+.cs-option.is-picked {
+  border-color: var(--cs-ink);
+  background: #f6f0e6;
+  box-shadow: inset 0 0 0 1px var(--cs-ink);
+}
+
+.cs-option.is-picked .cs-opt-key {
+  background: var(--cs-ink);
+  border-color: var(--cs-ink);
+  color: var(--cs-paper);
+}
+
+.cs-option.is-out {
+  opacity: 0.46;
+}
+
+.cs-feedback {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-top: 10px;
+}
+
+.cs-hint {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--cs-muted);
+}
+
+.cs-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--cs-ink);
+  border-left: 3px solid var(--cs-accent-bright);
+  border-radius: 4px;
+  background: var(--cs-ink);
+  color: var(--cs-paper);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cs-note.is-show {
+  animation: cs-note-in 0.2s var(--ease-out) both;
+}
+
+.cs-note-tag {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--cs-accent);
+  color: #fff7f8;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.cs-note-text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cs-note-skip {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--cs-rose);
+  white-space: nowrap;
+}
+
+.cs-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 2px;
+}
+
+.cs-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--cs-ink);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--cs-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), opacity var(--dur-fast);
+}
+
+.cs-back:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .cs-back:not(:disabled):hover {
+    border-color: var(--cs-accent);
+    color: var(--cs-accent-ink);
+    background: #fff3f4;
+  }
+}
+
+.cs-nav-tip {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: right;
+  color: var(--cs-muted);
+}
+
+.cs-noscript {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--cs-ink);
+}
+
+/* ==========================================================================
+   结果页
+   ========================================================================== */
+.cs-result-head {
+  margin-bottom: 10px;
+}
+
+.cs-result-kicker {
+  font-family: var(--cs-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+  color: var(--cs-accent);
+}
+
+.cs-result-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 7vw, 2.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--cs-ink);
+}
+
+.cs-result-sub {
+  display: none;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--cs-muted);
+}
+
+.cs-result-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'bar'
+    'card'
+    'rest';
+  gap: 12px;
+  align-items: start;
+}
+
+.cs-action-bar {
+  grid-area: bar;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cs-action-bar .cs-btn {
+  min-height: 52px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+}
+
+.cs-action-bar .cs-btn--primary {
+  flex: 1.35;
+  min-width: 0;
+}
+
+.cs-action-bar .cs-btn--outline {
+  flex: 1;
+  min-width: 0;
+}
+
+.cs-card--result {
+  grid-area: card;
+}
+
+.cs-actions {
+  grid-area: rest;
+  min-width: 0;
+}
+
+.cs-action-card {
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--cs-ink);
+  color: var(--cs-paper);
+}
+
+.cs-action-card .cs-btn--outline {
+  background: rgba(250, 247, 242, 0.06);
+  color: var(--cs-paper);
+  border-color: rgba(250, 247, 242, 0.4);
+}
+
+.cs-action-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--cs-paper);
+}
+
+.cs-action-note {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: #a1a1aa;
+}
+
+.cs-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cs-action-secondary {
+  margin-top: 12px;
+}
+
+.copy-toast {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--cs-accent-bright);
+  border-radius: 0 4px 4px 0;
+  background: rgba(225, 29, 72, 0.22);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #fecdd3;
+}
+
+.cs-invite-note {
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.62;
+  color: #a1a1aa;
+}
+
+.caption-label {
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #a1a1aa;
+}
+
+.caption-preview {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid rgba(250, 247, 242, 0.16);
+  border-radius: 4px;
+  background: rgba(250, 247, 242, 0.06);
+  font-size: 0.875rem;
+  line-height: 1.72;
+  color: #e4e4e7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cs-result-science {
+  margin-top: 16px;
+  font-size: 0.8125rem;
+  line-height: 1.68;
+  color: var(--cs-muted);
+}
+
+.cs-page .cross-next {
+  margin-top: 4px;
+}
+
+.cs-page .test-disclaimer {
+  padding-bottom: 8px;
+  color: var(--cs-muted);
+}
+
+.cs-footer {
+  max-width: 1120px;
+  padding-right: 16px;
+  padding-left: 16px;
+}
+
+/* ==========================================================================
+   双平台海报预览弹窗（朋友圈带码 / 小红书纯净）
+   ========================================================================== */
+.cs-poster-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.cs-poster-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.8);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.cs-poster-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 24px);
+  padding: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--cs-ink);
+  border-radius: 10px;
+  background: var(--cs-paper);
+  color: var(--cs-ink);
+  box-shadow: 0 34px 70px -24px rgba(24, 24, 27, 0.85);
+  animation: cs-pop 0.2s var(--ease-out) both;
+}
+
+.cs-poster-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-poster-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--cs-ink);
+}
+
+.cs-poster-sub {
+  margin-top: 3px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--cs-muted);
+}
+
+.cs-poster-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cs-muted);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cs-poster-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px;
+  border: 1px solid var(--cs-rule);
+  border-radius: 6px;
+  background: var(--cs-paper-alt);
+}
+
+.cs-poster-tab {
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cs-muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.cs-poster-tab.is-active {
+  background: var(--cs-ink);
+  color: var(--cs-paper);
+}
+
+.cs-poster-body {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 0;
+  margin-top: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--cs-rule);
+  border-radius: 6px;
+  background: #e9e1d4;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cs-poster-body img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(56dvh, 560px);
+  object-fit: contain;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+
+.cs-poster-meta {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--cs-muted);
+}
+
+.cs-poster-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cs-poster-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--cs-accent);
+  border-radius: 5px;
+  background: var(--cs-accent);
+  color: #fff7f8;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cs-poster-btn--ghost {
+  background: transparent;
+  border-color: var(--cs-ink);
+  color: var(--cs-ink);
+}
+
+/* ==========================================================================
+   动效
+   ========================================================================== */
+@keyframes cs-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cs-enter {
+  from {
+    opacity: 0.35;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cs-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cs-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cs-live-tick {
+  0% {
+    box-shadow: 0 18px 34px -26px rgba(24, 24, 27, 0.7);
+  }
+  40% {
+    box-shadow: 0 0 26px -8px rgba(225, 29, 72, 0.8);
+  }
+  100% {
+    box-shadow: 0 18px 34px -26px rgba(24, 24, 27, 0.7);
+  }
+}
+
+@keyframes cs-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   桌面端
+   ========================================================================== */
+@media (min-width: 700px) {
+  .cs-main {
+    padding: 28px 24px calc(20px + var(--safe-bottom, 0px));
+  }
+
+  .cs-page .topbar-inner {
+    padding: 0 24px;
+  }
+
+  .cs-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px 36px;
+    align-items: center;
+  }
+
+  .cs-cover-head {
+    grid-column: 1;
+    align-self: end;
+  }
+
+  .cs-cover-cta {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .cs-cover-visual {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .cs-result-head {
+    margin-bottom: 16px;
+  }
+
+  .cs-result-sub {
+    display: block;
+  }
+
+  .cs-result-layout {
+    grid-template-columns: minmax(0, 1.02fr) minmax(300px, 0.98fr);
+    grid-template-areas:
+      'card bar'
+      'card rest';
+    gap: 14px 24px;
+  }
+
+  .cs-card-log {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+
+  .cs-card-mast-meta {
+    margin-left: 0;
+  }
+
+  .cs-card--cover .cs-card-mast-meta {
+    margin-left: auto;
+  }
+
+  .cs-card-body {
+    padding: 18px 20px 16px;
+  }
+
+  .cs-card-mast {
+    padding: 12px 20px 11px;
+  }
+
+  .cs-card-emblem {
+    width: 76px;
+    height: 76px;
+  }
+
+  .cs-action-bar .cs-btn {
+    min-height: 54px;
+    font-size: 1rem;
+  }
+
+  .cs-footer {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cs-result-layout {
+    grid-template-columns: minmax(0, 1.04fr) minmax(330px, 0.96fr);
+    gap: 20px 36px;
+  }
+
+  .cs-card-body {
+    padding: 20px 24px 18px;
+  }
+
+  .cs-card-mast {
+    padding: 13px 24px 12px;
+  }
+
+  .cs-card-score b {
+    font-size: 5.5rem;
+  }
+
+  .cs-card-title {
+    font-size: 2.5rem;
+  }
+
+  .cs-cover-title {
+    font-size: 4rem;
+  }
+
+  .cs-card--cover .cs-card-score b {
+    font-size: 4.5rem;
+  }
+
+  .cs-card--cover .cs-card-title {
+    font-size: 2rem;
+  }
+
+  .cs-cover-visual {
+    max-width: 440px;
+  }
+}
+
+/* ==========================================================================
+   减少动态效果
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .cs-view,
+  .cs-stage.is-entering,
+  .cs-note.is-show,
+  .cs-live.is-tick,
+  .cs-poster-panel,
+  .cs-live-dots {
+    animation: none;
+  }
+
+  .cs-live-bar i,
+  .cs-btn,
+  .cs-option,
+  .cs-poster-tab {
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 /**
  * 穷举《社交电量残余检测》3⁶ = 729 条作答路径，
  * 验证 5 种电池人设全部可达、每档占比 ≥ 12%、电量结算 / 元凶 / 三维读数规则符合约定；
- * 同时验证全站 16 个测试的跨测推荐轮换均匀且优先跨分类。
+ * 同时验证全站 21 个测试的跨测推荐轮换均匀且优先跨分类。
  *
  * 运行：node scripts/verify-social-battery.mjs
  */
@@ -380,7 +380,7 @@ assert.equal(sample.topDrainText, '电梯与领导独处 30 秒 · 硬聊一路�
 assert.equal(sample.serial, 'SB12-0609');
 
 /* ---------- 跨测推荐轮换与目录校验 ---------- */
-assert.equal(SITE_CATALOG.length, 16, '目录应登记 16 个测试');
+assert.equal(SITE_CATALOG.length, 21, '目录应登记 21 个测试');
 const batterySite = getSite('social-battery');
 assert.ok(batterySite, '目录应登记 social-battery');
 assert.equal(batterySite.title, '社交电量残余检测');
@@ -420,15 +420,15 @@ for (const slug of slugs) {
     `${slug} 被推荐 ${recommendHits[slug]} 次，应在 2–4 次之间`,
   );
 }
-assert.equal(pairSeen.size, 48, '全站应有 48 个不重复的推荐关系');
+assert.equal(pairSeen.size, 63, '全站应有 63 个不重复的推荐关系');
 assert.deepEqual(
   getRecommendations('social-battery', 3).map((item) => item.slug),
   ['comm-style', 'friday-escape', 'side-hustle'],
   'social-battery 应顺时针推荐 3 个跨分类测试',
 );
-assert.equal(SITE_CATALOG.filter((site) => site.category === '情绪续航').length, 4, '情绪续航应共有 4 场测试');
+assert.equal(SITE_CATALOG.filter((site) => site.category === '情绪续航').length, 5, '情绪续航应共有 5 场测试');
 
-console.log('跨测推荐：16 个测试各被推荐 2–4 次、全部跨分类、48 组推荐关系无重复。');
+console.log('跨测推荐：21 个测试各被推荐 2–4 次、全部跨分类、63 组推荐关系无重复。');
 console.log(
   `校验通过：729 条路径、5 种电池人设全部可达且分布均衡（最低 ${(minShare * 100).toFixed(1)}% / 最高 ${(maxShare * 100).toFixed(1)}%，均 ≥ 12%），电量回滚与三维读数合规。`,
 );
