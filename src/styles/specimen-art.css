@@ -620,3 +620,710 @@
   );
   opacity: 0.75;
 }
+
+/* ---------- 7. Brain CT film report (overthink-ct) ---------- */
+.sa-ct {
+  width: 226px;
+  border: 1px solid #b9d2da;
+  border-radius: 4px 4px 8px 8px;
+  background: #ffffff;
+  box-shadow: 5px 6px 0 rgba(14, 116, 144, 0.18), 0 14px 22px -16px rgba(4, 36, 44, 0.5);
+  color: #0b2027;
+  transform: rotate(-1.6deg);
+  overflow: hidden;
+}
+
+.sa-ct-film {
+  position: relative;
+  padding: 6px 9px 7px;
+  background: linear-gradient(135deg, #04242c 0%, #0b4352 100%);
+  color: #e8fbff;
+  overflow: hidden;
+}
+
+.sa-ct-film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 5px);
+  pointer-events: none;
+}
+
+.sa-ct-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(103, 232, 249, 0.28);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #dff6fa;
+  white-space: nowrap;
+}
+
+.sa-ct-top span:last-child {
+  color: #67e8f9;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-ct-window {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+}
+
+.sa-ct-scan {
+  position: absolute;
+  right: -20px;
+  top: -6px;
+  width: 74px;
+  height: 74px;
+  color: #67e8f9;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.sa-ct-scan-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-ct-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #a9e7f0;
+  white-space: nowrap;
+}
+
+.sa-ct-memory {
+  margin-top: 1px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-ct-memory small {
+  margin-left: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #67e8f9;
+}
+
+.sa-ct-mood {
+  margin-top: 2px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #a9e7f0;
+  white-space: nowrap;
+}
+
+.sa-ct-report {
+  padding: 4px 9px 6px;
+  background: #ffffff;
+}
+
+.sa-ct-report-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1.2px solid #0b2027;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #4d6a75;
+  white-space: nowrap;
+}
+
+.sa-ct-report-head span:last-child {
+  color: #0b5c70;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-ct-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #34515b;
+  white-space: nowrap;
+}
+
+.sa-ct-bar i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #dcebee;
+  overflow: hidden;
+}
+
+.sa-ct-bar b {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0b5c70, #22a7c4);
+}
+
+.sa-ct-bar em {
+  width: 18px;
+  font-style: normal;
+  font-weight: 700;
+  text-align: right;
+  color: #0b5c70;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 8. Talent constellation card (hidden-talent) ---------- */
+.sa-talent {
+  width: 222px;
+  padding: 7px 11px 7px;
+  border: 1px solid rgba(229, 181, 92, 0.36);
+  border-radius: 10px;
+  background-color: #111827;
+  background-image: radial-gradient(circle at 84% 8%, rgba(229, 181, 92, 0.2), transparent 46%),
+    radial-gradient(rgba(234, 217, 180, 0.26) 0.7px, transparent 0.9px),
+    linear-gradient(158deg, #0b1020 0%, #111827 52%, #1b2439 100%);
+  background-size: auto, 26px 26px, auto;
+  box-shadow: 5px 6px 0 rgba(180, 83, 9, 0.16), 0 14px 22px -16px rgba(11, 16, 32, 0.72);
+  color: #ead9b4;
+  transform: rotate(-1.4deg);
+}
+
+.sa-talent-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(229, 181, 92, 0.28);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ead9b4;
+  white-space: nowrap;
+}
+
+.sa-talent-top span:last-child {
+  color: #f6d68f;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-talent-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0 2px;
+}
+
+.sa-talent-art {
+  flex: none;
+  display: block;
+  width: 86px;
+  height: 86px;
+}
+
+.sa-talent-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-talent-info {
+  min-width: 0;
+}
+
+.sa-talent-title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.sa-talent-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #b9a67e;
+  white-space: nowrap;
+}
+
+.sa-talent-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(229, 181, 92, 0.22);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #e5b55c;
+  white-space: nowrap;
+}
+
+/* ---------- 9. Buddy wanted flyer (work-buddy) ---------- */
+.sa-flyer {
+  width: 222px;
+  padding: 5px 8px 0;
+  border: 1.5px solid #1b1416;
+  border-top: 5px solid var(--sa-accent);
+  border-radius: 3px;
+  background-color: #fcf6ea;
+  background-image: radial-gradient(rgba(120, 92, 64, 0.1) 0.6px, transparent 0.8px);
+  background-size: 13px 13px;
+  box-shadow: 5px 6px 0 rgba(225, 29, 72, 0.16), 0 14px 22px -16px rgba(27, 20, 22, 0.6);
+  color: #1b1416;
+  transform: rotate(-1.5deg);
+}
+
+.sa-flyer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid #1b1416;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sa-flyer-brand {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.sa-flyer-no {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-flyer-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 0 2px;
+}
+
+.sa-flyer-copy {
+  min-width: 0;
+}
+
+.sa-flyer-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--sa-ink);
+  white-space: nowrap;
+}
+
+.sa-flyer-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.sa-flyer-sub {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #6b5a5e;
+  white-space: nowrap;
+}
+
+.sa-flyer-stamp {
+  flex: none;
+  display: block;
+  width: 48px;
+  margin: -2px -2px -2px 0;
+  color: var(--sa-accent);
+  transform: rotate(-5deg);
+}
+
+.sa-flyer-stamp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sa-flyer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-bottom: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #45383b;
+  white-space: nowrap;
+}
+
+.sa-flyer-tear {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1.3px dashed #c8b59b;
+}
+
+.sa-flyer-tear span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 33px;
+  border-left: 1px dashed #c8b59b;
+}
+
+.sa-flyer-tear span:first-child {
+  border-left: 0;
+}
+
+.sa-flyer-tear b {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: #1b1416;
+  white-space: nowrap;
+}
+
+/* ---------- 10. Boundary defense card (boundary-shield) ---------- */
+.sa-shield {
+  width: 222px;
+  padding: 4px 8px;
+  border: 1.5px solid #1e1633;
+  border-top: 6px solid var(--sa-accent);
+  border-radius: 3px;
+  background-color: #fcfbff;
+  background-image: radial-gradient(rgba(109, 40, 217, 0.14) 0.6px, transparent 0.8px);
+  background-size: 12px 12px;
+  box-shadow: 5px 6px 0 rgba(109, 40, 217, 0.14), 0 14px 22px -16px rgba(30, 22, 51, 0.6);
+  color: #1e1633;
+  transform: rotate(-1.4deg);
+}
+
+.sa-shield-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 2px;
+  border-bottom: 1.8px solid #1e1633;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sa-shield-brand {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.sa-shield-no {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-shield-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.sa-shield-copy {
+  min-width: 0;
+}
+
+.sa-shield-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--sa-ink);
+  white-space: nowrap;
+}
+
+.sa-shield-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.sa-shield-sub {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #655c7c;
+  white-space: nowrap;
+}
+
+.sa-shield-badge {
+  flex: none;
+  display: block;
+  width: 42px;
+  margin: -2px -1px -2px 0;
+  color: var(--sa-accent);
+}
+
+.sa-shield-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sa-shield-dims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 0 4px;
+  border-top: 1px solid #c4badf;
+  border-bottom: 1.2px dashed #c4badf;
+}
+
+.sa-shield-dim {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #3f3556;
+  white-space: nowrap;
+}
+
+.sa-shield-dim i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sa-soft);
+  overflow: hidden;
+}
+
+.sa-shield-dim b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--sa-accent);
+}
+
+.sa-shield-foot {
+  padding-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--sa-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- 10. Value receipt (salary-ratio) ---------- */
+.sa-receipt {
+  position: relative;
+  width: 236px;
+  padding: 8px 12px;
+  border-left: 1px solid #e7e2d6;
+  border-right: 1px solid #e7e2d6;
+  background: #fffdf7;
+  box-shadow: 5px 7px 0 rgba(15, 118, 110, 0.15), 0 14px 22px -16px rgba(24, 24, 27, 0.55);
+  color: #18181b;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  transform: rotate(-1.4deg);
+}
+
+.sa-receipt::before,
+.sa-receipt::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  height: 8px;
+  background-image: linear-gradient(45deg, transparent 50%, #fffdf7 50%),
+    linear-gradient(-45deg, transparent 50%, #fffdf7 50%);
+  background-size: 14px 8px;
+  background-repeat: repeat-x;
+}
+
+.sa-receipt::before {
+  top: -8px;
+}
+
+.sa-receipt::after {
+  bottom: -8px;
+  transform: scaleY(-1);
+}
+
+.sa-receipt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid #18181b;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sa-receipt-store {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.sa-receipt-no {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sa-ink);
+}
+
+.sa-receipt-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.sa-receipt-row i {
+  flex: 1;
+  min-width: 8px;
+  border-bottom: 1px dotted #c7c2b5;
+  transform: translateY(-3px);
+}
+
+.sa-receipt-row b {
+  font-weight: 800;
+}
+
+.sa-receipt-row--reward b {
+  color: var(--sa-ink);
+}
+
+.sa-receipt-rule {
+  height: 0;
+  border-top: 1.5px dashed #a8a29e;
+  margin: 4px 0;
+}
+
+.sa-receipt-verdict {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 0 2px;
+  white-space: nowrap;
+}
+
+.sa-receipt-verdict span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #57534e;
+}
+
+.sa-receipt-verdict strong {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  box-shadow: inset 0 -0.16em 0 var(--sa-soft);
+}
+
+.sa-receipt-verdict small {
+  margin-left: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #57534e;
+}
+
+.sa-receipt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 5px;
+  white-space: nowrap;
+}
+
+.sa-receipt-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.sa-receipt-stamp {
+  padding: 0 4px;
+  border: 1.5px solid #16a34a;
+  border-radius: 3px;
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  transform: rotate(-4deg) translateY(-1px);
+}
+
+.sa-receipt-barcode {
+  height: 13px;
+  margin: 2px 0 3px;
+  color: #18181b;
+  overflow: hidden;
+}
+
+.sa-receipt-barcode-svg {
+  display: block;
+  width: 100%;
+  height: 13px;
+}
+
+.sa-receipt-caption {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #57534e;
+  text-align: center;
+  white-space: nowrap;
+}

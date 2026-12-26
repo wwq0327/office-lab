@@ -1,0 +1,332 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  ACE_ACT,
+  DIMENSIONS,
+  SCENES,
+  TALENT_RESULT_SCIENCE,
+  TALENT_SCIENCE_NOTE,
+} from '../lib/hidden-talent-core';
+import { starSvg } from '../lib/hidden-talent-art';
+import '../styles/hidden-talent.css';
+
+const nextSites = getRecommendations('hidden-talent', 3);
+const FLOOR_VALUES = { execution: 18, influence: 18, relationship: 18, strategic: 18 };
+const coverStar = starSvg({
+  className: 'ht-star-svg ht-cover-star',
+  values: { strategic: 90, influence: 44, execution: 72, relationship: 30 },
+  showLabels: false,
+  decorative: true,
+});
+const liveStar = starSvg({
+  className: 'ht-star-svg ht-live-svg',
+  values: FLOOR_VALUES,
+  showLabels: false,
+  decorative: true,
+});
+const resultStar = starSvg({
+  className: 'ht-star-svg ht-result-svg',
+  values: FLOOR_VALUES,
+});
+const totalActs = SCENES.length + 1;
+---
+
+<BaseLayout
+  title="你的隐藏职场天赋 · 盖洛普轻量版 · 6 幕直觉选择测高光人设 | 工位研究所"
+  description="6 幕职场高光瞬间直觉选择 + 终极底牌，45 秒点亮你的四维天赋星图：拆弹架构师、破局点金手、静默定海针、局势预言家、跨界催化师、人间翻译官。参考盖洛普四大优势领域，领一张职场隐藏天赋星图卡。"
+  bodyClass="ht-page"
+  themeColor="#F3EFE6"
+>
+  <SiteHeader variant="quiz" label="你的隐藏职场天赋" meta="6 幕直觉选择" />
+
+  <main class="ht-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="ht-view ht-view--cover" aria-label="开场">
+      <div class="ht-cover">
+        <div class="ht-cover-head">
+          <p class="ht-cover-meta">天赋搞钱 · 直觉选择 · 约 45 秒</p>
+          <h1 class="ht-cover-title">你的隐藏职场天赋</h1>
+          <p class="ht-cover-lead">6 幕直觉选择，看看你一直被低估的闪光点。</p>
+        </div>
+
+        <div class="ht-cover-visual" aria-hidden="true">
+          <div class="cover-constellation">
+            <div class="cover-con-head">
+              <span>工位研究所 · 天赋星图卡</span>
+              <span>HT-08</span>
+            </div>
+            <div class="cover-con-art"><Fragment set:html={coverStar} /></div>
+            <div class="cover-con-readout">
+              <span>战略 90</span>
+              <span>影响 44</span>
+              <span>执行 72</span>
+              <span>关系 30</span>
+            </div>
+            <div class="cover-con-name">隐藏天赋 · 待点亮</div>
+            <div class="cover-con-foot">
+              <span>5 幕选择 + 1 幕终极底牌</span>
+              <span>6 种高光人设</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ht-cover-cta">
+          <button id="ht-start" class="ht-btn ht-btn--primary ht-start-btn" type="button">
+            <span>开始点亮天赋星图</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="ht-cover-note">每题都没有坏选项 · 选最不费力的那个 · 可返回上一题</p>
+          <p class="ht-science">{TALENT_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：5 幕直觉选择 + 第 6 幕终极底牌 ==================== -->
+    <section id="view-quiz" class="ht-view ht-view--quiz" aria-label="隐藏天赋测试" hidden>
+      <div class="ht-quiz">
+        <header class="ht-quiz-head">
+          <div class="ht-quiz-row">
+            <span class="ht-step">第 <strong id="ht-current">1</strong> / {totalActs} 幕</span>
+            <button id="ht-quit" class="ht-text-btn" type="button">退出重测</button>
+          </div>
+          <div
+            class="ht-progress"
+            id="ht-progress"
+            role="progressbar"
+            aria-label="测试进度"
+            aria-valuemin="0"
+            aria-valuemax={totalActs}
+            aria-valuenow="0"
+          >
+            {Array.from({ length: totalActs }).map((_, index) => <i data-seg={index} />)}
+          </div>
+
+          <div class="ht-live" aria-label="四维天赋星图实时预览">
+            <div class="ht-live-art" id="ht-live-art" aria-hidden="true">
+              <Fragment set:html={liveStar} />
+            </div>
+            <div class="ht-live-side">
+              <p class="ht-live-head">
+                <span>星图 · 实时点亮</span>
+                <em id="ht-live-tag">待选择</em>
+              </p>
+              <div class="ht-live-grid">
+                {
+                  DIMENSIONS.map((dim) => (
+                    <div class="ht-live-item" data-live-dim={dim.key}>
+                      <span>{dim.label}</span>
+                      <strong id={`ht-live-${dim.key}`}>18</strong>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="ht-stage" id="ht-stage">
+          <p class="ht-scene-meta">
+            <span class="ht-scene-code" id="ht-scene-code">{SCENES[0].code}</span>
+            <span class="ht-scene-sep" aria-hidden="true">/</span>
+            <span class="ht-scene-title" id="ht-scene-title">{SCENES[0].title}</span>
+          </p>
+          <h2 class="ht-prompt" id="ht-prompt">{SCENES[0].prompt}</h2>
+
+          <!-- 幕 1–5：两难直觉二选一 -->
+          <div class="ht-options" id="ht-options" role="group" aria-labelledby="ht-prompt">
+            {
+              ['A', 'B'].map((letter, index) => (
+                <button
+                  class="ht-option"
+                  id={`ht-opt-${index}`}
+                  data-choice={index}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="ht-opt-tag" aria-hidden="true">{letter}</span>
+                  <span class="ht-opt-text" id={`ht-opt-text-${index}`} />
+                </button>
+              ))
+            }
+          </div>
+
+          <!-- 幕 6：终极底牌，1–2 项顺手绝活 -->
+          <div class="ht-aces" id="ht-aces" hidden>
+            <div class="ht-ace-grid" id="ht-ace-grid" role="group" aria-label="勾选 1 到 2 项最拿手的绝活">
+              {
+                DIMENSIONS.map((dim) => (
+                  <button class="ht-ace" type="button" data-ace={dim.key} aria-pressed="false">
+                    <span class="ht-ace-top">
+                      <span class="ht-ace-domain">{dim.label}</span>
+                      <span class="ht-ace-order" aria-hidden="true" />
+                    </span>
+                    <strong class="ht-ace-name">{dim.ace}</strong>
+                    <span class="ht-ace-text">{dim.aceText}</span>
+                  </button>
+                ))
+              }
+            </div>
+            <p class="ht-aces-count" id="ht-ace-count">已选 0 / 2 · 先点的算主底牌</p>
+          </div>
+
+          <div class="ht-feedback">
+            <p class="ht-hint" id="ht-hint">选最顺手的那一个，自动翻到下一幕。</p>
+            <div class="ht-note" id="ht-note" role="status" aria-live="polite" hidden>
+              <span class="ht-note-label">你的顺手反应</span>
+              <p class="ht-note-text" id="ht-note-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ht-nav">
+          <button id="ht-back" class="ht-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <button id="ht-confirm" class="ht-btn ht-btn--primary ht-confirm" type="button" hidden disabled>
+            <span>点亮星图，看天赋</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="ht-tip">{ACE_ACT.hint}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：职场隐藏天赋星图卡 ==================== -->
+    <section id="view-result" class="ht-view ht-view--result" aria-label="测试结果" hidden>
+      <div class="ht-result">
+        <div class="ht-result-head">
+          <h2 class="ht-result-title" id="result-title" tabindex="-1">你的隐藏天赋星图，已点亮</h2>
+          <p class="ht-result-sub">存下这张星图卡，@ 那个和你互补的同事。</p>
+          <p class="ht-result-science">{TALENT_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="ht-result-layout">
+          <article class="ht-card" id="ht-card" aria-label="职场隐藏天赋星图卡">
+            <!-- 深靛夜空区 -->
+            <div class="ht-sky">
+              <div class="ht-sky-top">
+                <span class="ht-sky-brand">工位研究所 · 隐藏天赋星图卡</span>
+                <span class="ht-sky-no">NO. <b id="ht-no">HT-08-01</b></span>
+              </div>
+              <div class="ht-sky-main">
+                <div class="ht-sky-art" id="ht-result-star">
+                  <Fragment set:html={resultStar} />
+                </div>
+                <div class="ht-sky-titles">
+                  <p class="ht-sky-kicker">你的主天赋</p>
+                  <h3 class="ht-sky-name" id="ht-name">拆弹架构师</h3>
+                  <p class="ht-sky-combo" id="ht-combo">执行力 × 战略力</p>
+                  <p class="ht-sky-role" id="ht-role"></p>
+                  <p class="ht-sky-en" id="ht-en"></p>
+                </div>
+              </div>
+              <div class="ht-sky-foot">
+                <span>5 幕选择 + 1 幕底牌</span>
+                <span id="ht-date">STAR MAP</span>
+              </div>
+            </div>
+
+            <!-- 象牙白纸面区 -->
+            <div class="ht-paper">
+              <section class="ht-block ht-block--verdict">
+                <p class="ht-kicker">一句高光判词</p>
+                <p class="ht-verdict" id="ht-verdict"></p>
+              </section>
+
+              <section class="ht-block ht-block--resume">
+                <div class="ht-resume-head">
+                  <p class="ht-kicker">简历 / 年终总结可以直接抄</p>
+                  <button id="ht-copy-resume" class="ht-mini-btn" type="button">复制这句</button>
+                </div>
+                <p class="ht-resume" id="ht-resume"></p>
+              </section>
+
+              <div class="ht-pair">
+                <section class="ht-pair-item">
+                  <p class="ht-kicker">最容易被你忽略的天赋场景</p>
+                  <p class="ht-pair-text" id="ht-scene"></p>
+                </section>
+                <section class="ht-pair-item">
+                  <p class="ht-kicker">最佳互补合伙人</p>
+                  <p class="ht-partner-name" id="ht-partner"></p>
+                  <p class="ht-pair-text" id="ht-partner-note"></p>
+                </section>
+              </div>
+
+              <div class="ht-card-foot">
+                <span id="ht-meta">HT-08-01 · STAR MAP</span>
+                <span>天赋搞钱 · 盖洛普轻量版</span>
+              </div>
+              <p class="ht-legal">{LEGAL_DISCLAIMER}</p>
+            </div>
+          </article>
+
+          <aside class="ht-actions">
+            <div class="ht-action-card">
+              <h3 class="ht-action-title">保存这张天赋星图卡</h3>
+              <p class="ht-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="ht-action-stack">
+                <button id="ht-download" class="ht-btn ht-btn--primary ht-btn--full" type="button">
+                  <span id="ht-download-label">保存星图卡 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="ht-copy" class="ht-btn ht-btn--outline ht-btn--full" type="button">
+                  <span id="ht-copy-label">复制配文</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="ht-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（含简历金句）</p>
+              <div class="caption-preview" id="ht-caption"></div>
+              <div class="ht-action-secondary">
+                <button id="ht-restart" class="ht-btn ht-btn--ghost ht-btn--full" type="button">
+                  重新点亮一次
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-ht">
+          <h3 class="cross-title" id="cross-title-ht">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="ht-noscript">需要开启 JavaScript 才能点亮天赋星图。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer ht-footer">
+    <span>工位研究所 · 你的隐藏职场天赋</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/hidden-talent';
+  </script>
+</BaseLayout>

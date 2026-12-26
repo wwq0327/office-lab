@@ -72,7 +72,7 @@
 .filter-btn {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 2px;
   border: 0;
   border-radius: 8px;
@@ -413,9 +413,9 @@
   }
 
   .site-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    padding-bottom: 36px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding-bottom: 40px;
   }
 
   .site-stage {
@@ -426,12 +426,12 @@
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-    min-height: 252px;
+    min-height: 264px;
   }
 
   .site-card--featured .site-stage {
     height: 100%;
-    min-height: 252px;
+    min-height: 264px;
   }
 
   .site-card--featured .specimen-art {
@@ -474,50 +474,6 @@
     justify-content: space-between;
     gap: 20px;
     padding: 18px 40px calc(26px + var(--safe-bottom));
-  }
-}
-
-/* ---------- Wide desktop: 5 sibling tests fit one clean 5-across row under featured ---------- */
-@media (min-width: 1280px) {
-  .site-title-br {
-    display: initial;
-  }
-
-  .site-board {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .site-card:not(.site-card--featured) .site-stage {
-    height: 204px;
-  }
-
-  .site-card:not(.site-card--featured) .site-stage .specimen-art {
-    padding: 30px 8px 22px;
-    transform: scale(0.86);
-  }
-
-  .site-card:not(.site-card--featured) .site-stage .specimen-art--guide {
-    padding: 24px 6px 18px;
-    transform: scale(0.9);
-  }
-
-  .site-card:not(.site-card--featured) .site-body {
-    padding: 12px 12px 10px;
-  }
-
-  .site-card:not(.site-card--featured) .site-title {
-    font-size: 1.25rem;
-  }
-
-  .site-card:not(.site-card--featured) .site-foot {
-    flex-wrap: wrap;
-    gap: 2px 6px;
-  }
-
-  .site-card:not(.site-card--featured) .site-cta {
-    font-size: var(--fs-sm);
-    white-space: nowrap;
   }
 }
 

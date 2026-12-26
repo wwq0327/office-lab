@@ -1,0 +1,1599 @@
+/* ==========================================================================
+   Zone 9: 你的天选职场搭子寻人启事
+   Retro street bulletin board · Buddy Wanted tear-off flyer
+   Cream paper + ink frame + notice-rose #E11D48 · 5 scenes × 4 choices.
+   ========================================================================== */
+.wb-page {
+  --wb-bg: #f1e9da;
+  --wb-paper: #fcf6ea;
+  --wb-paper-deep: #f6eddd;
+  --wb-ink: #1b1416;
+  --wb-soft: #45383b;
+  --wb-muted: #6b5a5e;
+  --wb-line: #e2d4be;
+  --wb-line-strong: #c8b59b;
+  --wb-accent: #e11d48;
+  --wb-accent-ink: #be123c;
+  --wb-accent-deep: #9f1239;
+  --wb-accent-soft: #fde7ec;
+  --wb-tint: #fbf1e8;
+
+  --topbar-bg: rgba(241, 233, 218, 0.94);
+  --topbar-line: #ded0b9;
+  --topbar-ink: #1b1416;
+  --topbar-muted: #6b5a5e;
+  --topbar-accent: #be123c;
+
+  --focus: #be123c;
+  --selection: #e11d48;
+  --page-bg: var(--wb-bg);
+  --page-ink: var(--wb-ink);
+
+  --footer-line: #ded0b9;
+  --footer-ink: #1b1416;
+  --footer-muted: #6b5a5e;
+
+  --cross-line: #ded0b9;
+  --cross-ink: #1b1416;
+  --cross-muted: #6b5a5e;
+
+  display: flex;
+  flex-direction: column;
+  background-color: var(--wb-bg);
+  background-image: radial-gradient(rgba(190, 18, 60, 0.1) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  color: var(--wb-ink);
+}
+
+.wb-main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-view {
+  width: 100%;
+}
+
+.wb-view--cover,
+.wb-view--quiz {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - 48px);
+  padding: 18px 16px 26px;
+}
+
+.wb-footer {
+  flex: none;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.wb-page .poster-modal-close {
+  width: 48px;
+  height: 48px;
+  margin: -8px -8px 0 0;
+}
+
+.wb-noscript {
+  margin: 40px auto;
+  padding: 20px;
+  font-size: var(--fs-body);
+  color: var(--wb-muted);
+  text-align: center;
+}
+
+/* Tabular numerals on numeric readouts */
+.wb-step strong,
+.wb-scene-code,
+.wb-radar-count b,
+.wb-flyer-issue,
+.wb-flyer-meta,
+.cover-flyer-sub {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* ---------- Shared controls ---------- */
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out),
+    color 180ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+
+.wb-btn--primary {
+  background: var(--wb-accent-ink);
+  color: #fff8f3;
+  box-shadow: 0 12px 24px -14px rgba(159, 18, 57, 0.85);
+}
+
+.wb-btn--outline {
+  border-color: var(--wb-ink);
+  background: var(--wb-paper);
+  color: var(--wb-ink);
+}
+
+.wb-btn--ghost {
+  color: var(--wb-muted);
+}
+
+.wb-btn--full {
+  width: 100%;
+}
+
+.wb-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-sub {
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 248, 243, 0.5);
+  border-radius: 5px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (hover: hover) {
+  .wb-btn--primary:hover:not(:disabled) {
+    background: var(--wb-accent-deep);
+    transform: translateY(-2px);
+  }
+
+  .wb-btn--outline:hover:not(:disabled) {
+    background: var(--wb-accent-soft);
+    transform: translateY(-2px);
+  }
+
+  .wb-btn--ghost:hover:not(:disabled) {
+    background: rgba(27, 20, 22, 0.06);
+    color: var(--wb-ink);
+  }
+}
+
+.wb-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.wb-text-btn {
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--wb-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.wb-text-btn:hover {
+  color: var(--wb-ink);
+}
+
+.wb-stamp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   Cover
+   ========================================================================== */
+.wb-cover {
+  display: grid;
+  grid-template-areas:
+    'head'
+    'visual'
+    'cta';
+  gap: 16px;
+  width: min(1040px, 100%);
+}
+
+.wb-cover-head {
+  grid-area: head;
+}
+
+.wb-cover-visual {
+  grid-area: visual;
+  display: grid;
+  place-items: center;
+}
+
+.wb-cover-cta {
+  grid-area: cta;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.wb-cover-meta {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: var(--wb-accent-ink);
+}
+
+.wb-cover-title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8.4vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: var(--wb-ink);
+}
+
+.wb-cover-lead {
+  margin-top: 10px;
+  max-width: 460px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--wb-soft);
+}
+
+.wb-cover-note {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--wb-muted);
+  text-align: center;
+}
+
+.wb-science {
+  max-width: 560px;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--wb-muted);
+  text-align: center;
+}
+
+.wb-start-btn {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* Cover flyer preview */
+.cover-flyer {
+  width: min(330px, 100%);
+  padding: 10px 12px 10px;
+  border: 1.5px solid var(--wb-ink);
+  border-top: 8px solid var(--wb-accent);
+  border-radius: 4px;
+  background-color: var(--wb-paper);
+  background-image: radial-gradient(rgba(120, 92, 64, 0.08) 0.6px, transparent 0.8px);
+  background-size: 16px 16px;
+  box-shadow: 8px 10px 0 rgba(190, 18, 60, 0.14), 0 22px 36px -26px rgba(27, 20, 22, 0.6);
+  color: var(--wb-ink);
+  transform: rotate(-1.5deg);
+}
+
+.cover-flyer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2.5px solid var(--wb-ink);
+}
+
+.cover-flyer-brand {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.cover-flyer-en {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  color: var(--wb-accent-ink);
+  white-space: nowrap;
+}
+
+.cover-flyer-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0 7px;
+}
+
+.cover-flyer-copy {
+  min-width: 0;
+}
+
+.cover-flyer-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  color: var(--wb-accent-ink);
+}
+
+.cover-flyer-title {
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  color: var(--wb-ink);
+}
+
+.cover-flyer-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--wb-muted);
+}
+
+.cover-flyer-stamp {
+  flex: none;
+  width: 92px;
+  margin: -4px -6px -4px 0;
+  color: var(--wb-accent);
+  opacity: 0.92;
+  transform: rotate(-5deg);
+}
+
+.cover-flyer-lines {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 0;
+  border-top: 1px solid var(--wb-line-strong);
+  border-bottom: 1.5px dashed var(--wb-line-strong);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--wb-soft);
+}
+
+.cover-flyer-lines span::before {
+  content: '—';
+  margin-right: 4px;
+  color: var(--wb-accent);
+}
+
+.cover-flyer-tear {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 7px;
+}
+
+.cover-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 78px;
+  border-left: 1px dashed var(--wb-line-strong);
+}
+
+.cover-tab:first-child {
+  border-left: 0;
+}
+
+.cover-tab i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border: 1.5px solid var(--wb-accent);
+  transform: rotate(45deg);
+}
+
+.cover-tab b {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--wb-ink);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Quiz
+   ========================================================================== */
+.wb-quiz {
+  width: min(880px, 100%);
+}
+
+.wb-quiz-head {
+  margin-bottom: 14px;
+}
+
+.wb-quiz-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wb-step {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--wb-muted);
+}
+
+.wb-step strong {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  color: var(--wb-ink);
+}
+
+/* 搭子雷达 */
+.wb-radar {
+  margin-top: 12px;
+  padding: 12px 14px 11px;
+  border-radius: 10px;
+  background-color: #1b1416;
+  background-image: radial-gradient(circle at 86% -20%, rgba(225, 29, 72, 0.34), transparent 56%),
+    radial-gradient(rgba(246, 232, 216, 0.16) 0.8px, transparent 1px),
+    linear-gradient(180deg, #1b1416 0%, #2a1a1f 100%);
+  background-size: auto, 22px 22px, auto;
+  box-shadow: 0 18px 34px -26px rgba(27, 20, 22, 0.8);
+  color: #f6e8d8;
+}
+
+.wb-radar-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(251, 113, 133, 0.25);
+}
+
+.wb-radar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  color: #ffe9d6;
+  white-space: nowrap;
+}
+
+.wb-radar-ping {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fb7185;
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.22);
+}
+
+.wb-radar-count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #d8c4b2;
+  white-space: nowrap;
+}
+
+.wb-radar-count b {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #fff1e4;
+}
+
+.wb-radar-bars {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.wb-radar-bars i {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(246, 232, 216, 0.16);
+  overflow: hidden;
+  transition: background-color 200ms var(--ease-out);
+}
+
+.wb-radar-bars i b {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  transition: width 240ms var(--ease-out);
+}
+
+.wb-radar-bars i.is-done b {
+  width: 100%;
+}
+
+.wb-radar-bars i.is-current {
+  background: rgba(251, 113, 133, 0.3);
+}
+
+.wb-radar-bars i.is-hit {
+  animation: wb-radar-hit 420ms var(--ease-out);
+}
+
+@keyframes wb-radar-hit {
+  0% {
+    box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgba(251, 113, 133, 0);
+  }
+}
+
+.wb-radar-msg {
+  margin-top: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #d8c4b2;
+}
+
+/* Stage */
+.wb-stage {
+  padding: 16px 0 2px;
+  border-top: 1px solid var(--wb-line);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+.wb-stage.is-entering {
+  animation: wb-stage-in 240ms var(--ease-out) both;
+}
+
+@keyframes wb-stage-in {
+  from {
+    opacity: 0.45;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wb-scene-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--wb-muted);
+}
+
+.wb-scene-code {
+  color: var(--wb-accent-ink);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wb-scene-sep {
+  opacity: 0.45;
+}
+
+.wb-scene-title {
+  color: var(--wb-soft);
+  font-weight: 650;
+}
+
+.wb-prompt {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4375rem, 6.2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.36;
+  letter-spacing: -0.01em;
+  color: var(--wb-ink);
+  text-wrap: pretty;
+}
+
+.wb-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.wb-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--wb-line-strong);
+  border-radius: 10px;
+  background: var(--wb-paper);
+  color: var(--wb-ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 12px 22px -22px rgba(27, 20, 22, 0.55);
+  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+.wb-opt-tag {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  border: 1.5px solid var(--wb-accent);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--wb-accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  line-height: 1;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.wb-opt-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--wb-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .wb-option:hover:not(:disabled) {
+    border-color: var(--wb-accent);
+    background: #fffbf4;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 26px -22px rgba(159, 18, 57, 0.55);
+  }
+}
+
+.wb-option:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.wb-option:focus-visible {
+  outline-offset: 2px;
+}
+
+.wb-option:disabled {
+  cursor: default;
+}
+
+.wb-option.is-prev {
+  border-color: var(--wb-accent);
+  border-style: dashed;
+  background: #fbedf0;
+}
+
+.wb-option.is-prev .wb-opt-tag {
+  background: var(--wb-accent-soft);
+}
+
+.wb-option.is-picked {
+  border-color: var(--wb-accent-ink);
+  border-style: solid;
+  background: var(--wb-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--wb-accent-ink), 0 14px 24px -22px rgba(159, 18, 57, 0.6);
+}
+
+.wb-option.is-picked .wb-opt-tag {
+  border-color: var(--wb-accent-ink);
+  background: var(--wb-accent-ink);
+  color: #fff8f3;
+}
+
+.wb-option.is-out {
+  opacity: 0.4;
+}
+
+/* Feedback */
+.wb-feedback {
+  margin-top: 12px;
+  min-height: 58px;
+}
+
+.wb-hint {
+  padding-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--wb-muted);
+}
+
+.wb-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 2px 11px;
+  border-left: 3px solid var(--wb-accent);
+}
+
+.wb-note.is-show {
+  animation: wb-note-in 220ms var(--ease-out) both;
+}
+
+@keyframes wb-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wb-note-label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--wb-accent-ink);
+}
+
+.wb-note-text {
+  font-size: var(--fs-body);
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--wb-ink);
+}
+
+.wb-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.wb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--wb-soft);
+  font-size: var(--fs-body);
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.wb-back:hover:not(:disabled) {
+  color: var(--wb-accent-ink);
+}
+
+.wb-back:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.wb-tip {
+  display: none;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--wb-muted);
+  text-align: right;
+}
+
+/* ==========================================================================
+   Result: Buddy Wanted flyer
+   ========================================================================== */
+.wb-view--result {
+  padding: 18px 16px 0;
+}
+
+.wb-result {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.wb-result-head {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.wb-result-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 6.4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--wb-ink);
+}
+
+.wb-result-title:focus {
+  outline: none;
+}
+
+.wb-result-title:focus-visible {
+  outline: 2.5px solid var(--wb-accent);
+  outline-offset: 4px;
+}
+
+.wb-result-sub {
+  margin-top: 7px;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--wb-soft);
+}
+
+.wb-result-science {
+  max-width: 620px;
+  margin: 7px auto 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--wb-muted);
+}
+
+.wb-result-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* ---------- Flyer card (mirrors Canvas export) ---------- */
+.wb-flyer {
+  position: relative;
+  width: 100%;
+  max-width: 690px;
+  margin: 0 auto;
+  padding: 12px 14px 12px;
+  border: 1.5px solid var(--wb-ink);
+  border-top: 8px solid var(--wb-accent);
+  border-bottom: 6px solid var(--wb-accent);
+  border-radius: 4px;
+  background-color: var(--wb-paper);
+  background-image: radial-gradient(rgba(120, 92, 64, 0.09) 0.6px, transparent 0.8px),
+    linear-gradient(180deg, #fdf8ee 0%, #fbf4e6 100%);
+  background-size: 16px 16px, auto;
+  box-shadow: 8px 10px 0 rgba(190, 18, 60, 0.14), 0 26px 46px -30px rgba(27, 20, 22, 0.55);
+  color: var(--wb-ink);
+  overflow: hidden;
+}
+
+/* Thick double-frame notice header */
+.wb-flyer-head {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 8px 8px;
+  border: 2.5px solid var(--wb-ink);
+}
+
+.wb-flyer-head::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--wb-ink);
+  pointer-events: none;
+}
+
+.wb-flyer-brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 2px 10px 2px 6px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.wb-flyer-head-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  margin: -4px 0;
+  padding: 4px 0 4px 10px;
+  border-left: 1.5px solid var(--wb-ink);
+}
+
+.wb-flyer-en {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  color: var(--wb-ink);
+  white-space: nowrap;
+}
+
+.wb-flyer-issue {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--wb-accent-deep);
+}
+
+.wb-flyer-issue b {
+  font-weight: 800;
+}
+
+.wb-issue-date,
+.wb-nowrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Hero: wanted title + two-person stamp */
+.wb-flyer-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  column-gap: 8px;
+  align-items: start;
+  padding: 12px 2px 10px;
+}
+
+.wb-hero-copy {
+  min-width: 0;
+}
+
+.wb-wanted {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: var(--wb-accent-ink);
+  white-space: nowrap;
+}
+
+.wb-buddy-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 0;
+  margin-top: 3px;
+  font-family: var(--font-display);
+  color: var(--wb-ink);
+}
+
+.wb-buddy-style {
+  font-size: clamp(1.5rem, 6.4vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.wb-buddy-dot {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--wb-accent);
+}
+
+.wb-buddy-job {
+  font-size: clamp(2.25rem, 9.6vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+  color: var(--wb-accent-ink);
+  white-space: nowrap;
+  padding-bottom: 0.08em;
+  background-image: linear-gradient(var(--wb-accent), var(--wb-accent));
+  background-repeat: no-repeat;
+  background-size: 100% 0.16em;
+  background-position: 0 94%;
+}
+
+.wb-buddy-tagline {
+  margin-top: 7px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.52;
+  color: var(--wb-soft);
+  text-wrap: pretty;
+}
+
+.wb-support {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--wb-muted);
+}
+
+.wb-support b {
+  font-weight: 800;
+  color: var(--wb-accent-ink);
+}
+
+.wb-stamp {
+  align-self: start;
+  width: 92px;
+  color: var(--wb-accent);
+  opacity: 0.92;
+  transform: rotate(-6deg);
+  transform-origin: center;
+  margin-top: 2px;
+}
+
+/* Sections: thin solid / dashed rules, no nested boxes */
+.wb-sec {
+  padding: 12px 2px;
+}
+
+.wb-kicker {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--wb-accent-ink);
+}
+
+.wb-kicker span {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  color: var(--wb-muted);
+}
+
+.wb-sec--signs {
+  border-top: 1.2px solid var(--wb-line-strong);
+  padding-top: 13px;
+}
+
+.wb-signs {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-signs li {
+  position: relative;
+  padding-left: 23px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--wb-ink);
+  overflow-wrap: anywhere;
+}
+
+.wb-signs li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.72em;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--wb-accent);
+}
+
+.wb-sec--give {
+  margin-top: 2px;
+  padding-top: 13px;
+  border-top: 1px solid var(--wb-line);
+}
+
+.wb-give {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 4px solid var(--wb-accent);
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 5.1vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--wb-ink);
+  text-wrap: pretty;
+}
+
+.wb-sec--decline {
+  margin-top: 2px;
+  padding-top: 13px;
+  padding-bottom: 14px;
+  border-top: 1.2px dashed var(--wb-line-strong);
+}
+
+.wb-decline {
+  margin-top: 6px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--wb-soft);
+  text-wrap: pretty;
+}
+
+/* Tear-off application strips */
+.wb-tear {
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--wb-accent);
+}
+
+.wb-tear-note {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--wb-muted);
+  text-align: center;
+}
+
+.wb-tear-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 8px;
+  border-top: 1.3px dashed var(--wb-line-strong);
+  border-bottom: 1.3px dashed var(--wb-line-strong);
+}
+
+.wb-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 150px;
+  padding: 10px 2px 12px;
+  border-left: 1.3px dashed var(--wb-line-strong);
+}
+
+.wb-tab:first-child {
+  border-left: 0;
+}
+
+.wb-tab-mark {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 2px solid var(--wb-accent);
+  transform: rotate(45deg);
+}
+
+.wb-tab b {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 3px;
+  color: var(--wb-ink);
+  white-space: nowrap;
+}
+
+.wb-flyer-legal {
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--wb-muted);
+  text-align: center;
+}
+
+.wb-flyer-meta {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #7a676a;
+  text-align: center;
+}
+
+/* ---------- Actions panel ---------- */
+.wb-actions {
+  width: 100%;
+  max-width: 690px;
+  margin: 0 auto;
+}
+
+.wb-action-card {
+  padding: 18px 16px 16px;
+  border: 1px solid var(--wb-line-strong);
+  border-top: 4px solid var(--wb-accent);
+  border-radius: 6px;
+  background: var(--wb-paper);
+  box-shadow: 0 20px 40px -34px rgba(27, 20, 22, 0.5);
+}
+
+.wb-action-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--wb-ink);
+}
+
+.wb-action-note {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--wb-muted);
+}
+
+.wb-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.copy-toast {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent-deep);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.caption-label {
+  margin-top: 14px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--wb-muted);
+}
+
+.caption-preview {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--wb-accent);
+  background: var(--wb-tint);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--wb-soft);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.wb-action-secondary {
+  margin-top: 10px;
+}
+
+/* ---------- Cross-test & footer ---------- */
+.wb-result .cross-next {
+  margin-top: 26px;
+  padding: 24px 0 10px;
+  border-top-color: var(--wb-line);
+}
+
+.wb-result .test-disclaimer {
+  padding: 8px 0 34px;
+}
+
+.wb-page .cross-card {
+  --cross-card-line: var(--wb-line);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (min-width: 600px) {
+  .wb-flyer {
+    padding: 16px 22px 14px;
+  }
+
+  .wb-flyer-head {
+    gap: 14px;
+    padding: 10px 12px;
+  }
+
+  .wb-flyer-brand {
+    padding: 4px 14px 4px 8px;
+    font-size: 1.7rem;
+  }
+
+  .wb-flyer-head-right {
+    padding-left: 14px;
+  }
+
+  .wb-flyer-en {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .wb-flyer-issue {
+    font-size: 14px;
+  }
+
+  .wb-flyer-hero {
+    grid-template-columns: minmax(0, 1fr) 148px;
+    column-gap: 14px;
+    padding: 18px 2px 14px;
+  }
+
+  .wb-stamp {
+    width: 148px;
+    margin-top: 4px;
+  }
+
+  .wb-buddy-style {
+    font-size: 1.75rem;
+  }
+
+  .wb-buddy-job {
+    font-size: 3rem;
+  }
+
+  .wb-buddy-tagline {
+    font-size: var(--fs-lead);
+  }
+
+  .wb-sec {
+    padding: 15px 2px;
+  }
+
+  .wb-sec--signs {
+    padding-top: 16px;
+  }
+
+  .wb-signs {
+    gap: 10px;
+    margin-top: 9px;
+  }
+
+  .wb-signs li {
+    font-size: 1.1875rem;
+  }
+
+  .wb-sec--give {
+    padding-top: 16px;
+  }
+
+  .wb-give {
+    margin-top: 9px;
+    padding-left: 15px;
+    border-left-width: 5px;
+    font-size: 1.5rem;
+  }
+
+  .wb-sec--decline {
+    padding-top: 16px;
+    padding-bottom: 18px;
+  }
+
+  .wb-decline {
+    font-size: 1.0625rem;
+  }
+
+  .wb-tear {
+    padding-top: 13px;
+  }
+
+  .wb-tab {
+    min-height: 160px;
+    gap: 8px;
+    padding: 12px 2px 14px;
+  }
+
+  .wb-tab b {
+    font-size: 1.125rem;
+    letter-spacing: 4px;
+  }
+
+  .wb-flyer-legal {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
+
+@media (min-width: 700px) {
+  .wb-view--cover,
+  .wb-view--quiz {
+    padding: 32px 32px 44px;
+  }
+
+  .wb-cover-lead {
+    font-size: var(--fs-lead);
+  }
+
+  .wb-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .wb-option {
+    min-height: 84px;
+    padding: 15px 16px;
+  }
+
+  .wb-radar {
+    padding: 14px 18px 13px;
+  }
+
+  .wb-radar-bars i {
+    height: 9px;
+  }
+
+  .wb-stage {
+    padding-top: 20px;
+  }
+
+  .wb-prompt {
+    margin-top: 12px;
+  }
+
+  .wb-options {
+    margin-top: 20px;
+  }
+
+  .wb-tip {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) {
+  .wb-cover {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    grid-template-areas:
+      'head visual'
+      'cta visual';
+    column-gap: 56px;
+    row-gap: 24px;
+    align-items: center;
+  }
+
+  .wb-cover-head {
+    align-self: end;
+  }
+
+  .wb-cover-cta {
+    align-self: start;
+    align-items: flex-start;
+  }
+
+  .wb-cover-visual {
+    align-self: center;
+  }
+
+  .wb-cover-title {
+    font-size: clamp(2.6rem, 4.2vw, 3.5rem);
+  }
+
+  .wb-cover-note,
+  .wb-science {
+    text-align: left;
+  }
+
+  .wb-start-btn {
+    width: auto;
+    min-width: 300px;
+  }
+
+  .wb-cover-lead {
+    max-width: 420px;
+  }
+
+  .cover-flyer {
+    width: min(372px, 100%);
+  }
+
+  .cover-flyer-stamp {
+    width: 112px;
+  }
+
+  .wb-quiz {
+    width: min(840px, 100%);
+  }
+}
+
+@media (min-width: 960px) {
+  .wb-view--result {
+    padding: 32px 40px 0;
+  }
+
+  .wb-result-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 26px;
+  }
+
+  .wb-flyer {
+    max-width: none;
+    margin: 0;
+  }
+
+  .wb-actions {
+    position: sticky;
+    top: 68px;
+    margin: 0;
+    max-width: none;
+  }
+
+  .wb-footer {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wb-view--result {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .wb-flyer {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .wb-flyer-brand {
+    padding-right: 7px;
+    padding-left: 3px;
+    font-size: 1.28rem;
+  }
+
+  .wb-flyer-hero {
+    grid-template-columns: minmax(0, 1fr) 82px;
+  }
+
+  .wb-stamp {
+    width: 82px;
+  }
+
+  .wb-option {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .wb-tab b {
+    letter-spacing: 2px;
+  }
+}

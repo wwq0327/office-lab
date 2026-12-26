@@ -4,7 +4,18 @@ export type EngineId = 'im';
 
 export type ResultCardStyle = 'editorial';
 
-export type SpecimenKind = 'badge' | 'lab' | 'clap' | 'chat' | 'pass' | 'guide';
+export type SpecimenKind =
+  | 'badge'
+  | 'lab'
+  | 'clap'
+  | 'chat'
+  | 'pass'
+  | 'guide'
+  | 'ct'
+  | 'talent'
+  | 'flyer'
+  | 'shield'
+  | 'receipt';
 
 export interface SiteEntry {
   slug: string;
@@ -125,6 +136,86 @@ export const SITE_CATALOG: SiteEntry[] = [
     zoneLabel: '隔壁 · 标本馆',
     isNew: true,
   },
+  {
+    slug: 'overthink-ct',
+    title: '精神内耗 CT 报告',
+    hook: '5 幕扫描，测你的内耗分型',
+    category: '情绪续航',
+    accent: '#0E7490',
+    accentInk: '#0B5C70',
+    accentSoft: '#DFF3F7',
+    mechanicLabel: '脑内扫描',
+    duration: '约 45 秒',
+    specimen: 'ct',
+    featured: false,
+    cta: '去扫脑内耗',
+    zoneLabel: '隔壁 · 影像科',
+    isNew: true,
+  },
+  {
+    slug: 'hidden-talent',
+    title: '你的隐藏职场天赋',
+    hook: '6 幕直觉选择，测隐藏天赋',
+    category: '天赋搞钱',
+    accent: '#B45309',
+    accentInk: '#8A3F07',
+    accentSoft: '#F5E6CF',
+    mechanicLabel: '直觉选择',
+    duration: '约 45 秒',
+    specimen: 'talent',
+    featured: false,
+    cta: '去点亮天赋',
+    zoneLabel: '隔壁 · 天赋室',
+    isNew: true,
+  },
+  {
+    slug: 'work-buddy',
+    title: '你的天选职场搭子寻人启事',
+    hook: '5 幕快选，贴榜找天选搭子',
+    category: '社交搭子',
+    accent: '#E11D48',
+    accentInk: '#BE123C',
+    accentSoft: '#FDE7EC',
+    mechanicLabel: '情景快选',
+    duration: '约 40 秒',
+    specimen: 'flyer',
+    featured: false,
+    cta: '去贴寻人启事',
+    zoneLabel: '隔壁 · 布告栏',
+    isNew: true,
+  },
+  {
+    slug: 'boundary-shield',
+    title: '职场边界感防御测试',
+    hook: '6 幕越界现场，测边界防线',
+    category: '职场生存',
+    accent: '#6D28D9',
+    accentInk: '#5B21B6',
+    accentSoft: '#EDE9FE',
+    mechanicLabel: '情景防御',
+    duration: '约 45 秒',
+    specimen: 'shield',
+    featured: false,
+    cta: '去测边界防线',
+    zoneLabel: '隔壁 · 防线站',
+    isNew: true,
+  },
+  {
+    slug: 'salary-ratio',
+    title: '你的工位赚钱性价比小票',
+    hook: '5 项扫码，打印回本小票',
+    category: '天赋搞钱',
+    accent: '#0F766E',
+    accentInk: '#115E59',
+    accentSoft: '#DDF4EF',
+    mechanicLabel: '扫码核算',
+    duration: '约 45 秒',
+    specimen: 'receipt',
+    featured: false,
+    cta: '去打印小票',
+    zoneLabel: '隔壁 · 收银台',
+    isNew: true,
+  },
 ];
 
 export const LEGAL_DISCLAIMER =
@@ -139,9 +230,46 @@ export function getActiveCategories(): Category[] {
   return CATEGORIES.filter((category) => SITE_CATALOG.some((site) => site.category === category));
 }
 
-/** 跨测导流：优先推新上线测试，再补其他站，始终避开当前测试 */
+/**
+ * 跨测推荐轮换环：按分类错位排布，让每个测试都能均匀被推荐到。
+ * 后续新增测试未列入此环时会按目录顺序自动补到环尾。
+ */
+const RECOMMEND_RING = [
+  'boss-decoder',
+  'overthink-ct',
+  'work-badge',
+  'work-buddy',
+  'office-animal',
+  'hidden-talent',
+  'boundary-shield',
+  'survive-ep',
+  'banwei-lab',
+  'company-fit',
+  'salary-ratio',
+];
+
+/**
+ * 跨测导流：根据当前 slug 沿轮换环顺时针取推荐，优先跨分类；
+ * 同一当前测试的结果完全确定，全站 11 个测试彼此各被推荐 3 次。
+ */
 export function getRecommendations(slug: string, limit = 3): SiteEntry[] {
-  const fresh = SITE_CATALOG.filter((site) => site.slug !== slug && site.isNew);
-  const rest = SITE_CATALOG.filter((site) => site.slug !== slug && !site.isNew);
-  return [...fresh, ...rest].slice(0, limit);
+  const current = getSite(slug);
+  if (!current || limit <= 0) return [];
+  const ring = RECOMMEND_RING.filter((item) => Boolean(getSite(item)));
+  for (const site of SITE_CATALOG) {
+    if (!ring.includes(site.slug)) ring.push(site.slug);
+  }
+  const start = ring.indexOf(slug);
+  const picked: SiteEntry[] = [];
+  const take = (crossOnly: boolean) => {
+    for (let step = 1; step < ring.length && picked.length < limit; step += 1) {
+      const site = getSite(ring[(start + step) % ring.length]);
+      if (!site || site.slug === slug || picked.some((item) => item.slug === site.slug)) continue;
+      if (crossOnly && site.category === current.category) continue;
+      picked.push(site);
+    }
+  };
+  take(true);
+  if (picked.length < limit) take(false);
+  return picked;
 }

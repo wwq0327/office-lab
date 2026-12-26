@@ -1,10 +1,15 @@
 ---
 import { emblemSvg } from '../lib/emblems';
 import { animalSvg } from '../lib/office-animal-art';
+import { scanSvg } from '../lib/overthink-ct-art';
+import { starSvg } from '../lib/hidden-talent-art';
+import { stampSvg } from '../lib/work-buddy-art';
+import { shieldSvg } from '../lib/boundary-shield-art';
+import { barcodeSvg } from '../lib/salary-ratio-art';
 import '../styles/specimen-art.css';
 
 interface Props {
-  kind: 'badge' | 'lab' | 'clap' | 'chat' | 'pass' | 'guide';
+  kind: 'badge' | 'lab' | 'clap' | 'chat' | 'pass' | 'guide' | 'ct' | 'talent' | 'flyer' | 'shield' | 'receipt';
   accent: string;
   accentInk: string;
   accentSoft: string;
@@ -20,6 +25,16 @@ const guidePlates = [
   animalSvg('sloth'),
   animalSvg('raccoon'),
 ];
+const ctScan = scanSvg({ className: 'sa-ct-scan-svg' });
+const talentStar = starSvg({
+  className: 'sa-talent-svg',
+  values: { strategic: 88, influence: 64, execution: 72, relationship: 46 },
+  showLabels: false,
+  decorative: true,
+});
+const buddyStamp = stampSvg('unknown', { className: 'sa-flyer-stamp-svg' });
+const boundaryShield = shieldSvg({ score: 72, className: 'sa-shield-svg' });
+const receiptBarcode = barcodeSvg({ seed: 'SR11-0327', className: 'sa-receipt-barcode-svg' });
 ---
 
 <div
@@ -167,6 +182,164 @@ const guidePlates = [
             <span>6 种动物</span>
           </div>
         </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'ct' && (
+      <div class="sa-ct">
+        <div class="sa-ct-film">
+          <div class="sa-ct-top">
+            <span>脑内影像科 · 胶片</span>
+            <span>CT-07</span>
+          </div>
+          <div class="sa-ct-window">
+            <span class="sa-ct-scan" set:html={ctScan} />
+            <span class="sa-ct-label">大脑内存占用率</span>
+            <strong class="sa-ct-memory">
+              86<small>%</small>
+            </strong>
+            <em class="sa-ct-mood">内耗分型 · 待扫描</em>
+          </div>
+        </div>
+        <div class="sa-ct-report">
+          <div class="sa-ct-report-head">
+            <span>CT 扫描报告</span>
+            <span>CT-07</span>
+          </div>
+          <div class="sa-ct-bar">
+            <span>回放度</span>
+            <i><b style="width:82%" /></i>
+            <em>82</em>
+          </div>
+          <div class="sa-ct-bar">
+            <span>读心术</span>
+            <i><b style="width:57%" /></i>
+            <em>57</em>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'talent' && (
+      <div class="sa-talent">
+        <div class="sa-talent-top">
+          <span>天赋星图卡</span>
+          <span>HT-08</span>
+        </div>
+        <div class="sa-talent-main">
+          <span class="sa-talent-art" set:html={talentStar} />
+          <div class="sa-talent-info">
+            <p class="sa-talent-title">隐藏职场天赋</p>
+            <p class="sa-talent-sub">6 幕点亮星图</p>
+            <p class="sa-talent-sub">6 种高光人设</p>
+          </div>
+        </div>
+        <div class="sa-talent-foot">
+          <span>执行力</span>
+          <span>影响力</span>
+          <span>关系力</span>
+          <span>战略力</span>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'flyer' && (
+      <div class="sa-flyer">
+        <div class="sa-flyer-head">
+          <span class="sa-flyer-brand">寻搭启事</span>
+          <span class="sa-flyer-no">WB-09</span>
+        </div>
+        <div class="sa-flyer-main">
+          <div class="sa-flyer-copy">
+            <p class="sa-flyer-kicker">BUDDY WANTED</p>
+            <p class="sa-flyer-title">天选搭子</p>
+            <p class="sa-flyer-sub">5 幕快选 · 5 种搭子</p>
+          </div>
+          <span class="sa-flyer-stamp" set:html={buddyStamp} />
+        </div>
+        <div class="sa-flyer-meta">
+          <span>认人暗号</span>
+          <span>我能回馈</span>
+          <span>礼貌婉拒</span>
+        </div>
+        <div class="sa-flyer-tear">
+          <span><b>转发</b></span>
+          <span><b>上岗</b></span>
+          <span><b>有效</b></span>
+          <span><b>入座</b></span>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'shield' && (
+      <div class="sa-shield">
+        <div class="sa-shield-head">
+          <span class="sa-shield-brand">职场边界防御说明书</span>
+          <span class="sa-shield-no">BS-10</span>
+        </div>
+        <div class="sa-shield-main">
+          <div class="sa-shield-copy">
+            <p class="sa-shield-kicker">BOUNDARY DEFENSE</p>
+            <p class="sa-shield-title">边界防线</p>
+            <p class="sa-shield-sub">6 幕越界现场 · 3 档应对</p>
+          </div>
+          <span class="sa-shield-badge" set:html={boundaryShield} />
+        </div>
+        <div class="sa-shield-dims">
+          <div class="sa-shield-dim">
+            <span>时间</span>
+            <i><b style="width:75%" /></i>
+          </div>
+          <div class="sa-shield-dim">
+            <span>职责</span>
+            <i><b style="width:50%" /></i>
+          </div>
+          <div class="sa-shield-dim">
+            <span>情绪</span>
+            <i><b style="width:75%" /></i>
+          </div>
+        </div>
+        <p class="sa-shield-foot">3 句高情商拒绝话术</p>
+      </div>
+    )
+  }
+
+  {
+    kind === 'receipt' && (
+      <div class="sa-receipt">
+        <div class="sa-receipt-head">
+          <span class="sa-receipt-store">工位研究所 · 性价比核算处</span>
+          <span class="sa-receipt-no">SR-11</span>
+        </div>
+        <div class="sa-receipt-row">
+          <span>通勤耗能</span>
+          <i />
+          <b>−5</b>
+        </div>
+        <div class="sa-receipt-row sa-receipt-row--reward">
+          <span>薪资福利</span>
+          <i />
+          <b>+20</b>
+        </div>
+        <div class="sa-receipt-rule" />
+        <div class="sa-receipt-verdict">
+          <span>综合性价比</span>
+          <strong>61<small>分</small></strong>
+        </div>
+        <div class="sa-receipt-foot">
+          <span class="sa-receipt-title">稳健回本打工人</span>
+          <span class="sa-receipt-stamp">回本达标</span>
+        </div>
+        <div class="sa-receipt-barcode" set:html={receiptBarcode} />
+        <p class="sa-receipt-caption">第 11 号 · 工位性价比小票</p>
       </div>
     )
   }

@@ -1,0 +1,334 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  DIMENSIONS,
+  OVERTHINK_RESULT_SCIENCE,
+  OVERTHINK_SCIENCE_NOTE,
+  SLIDER_ACTS,
+} from '../lib/overthink-ct-core';
+import { scanSvg } from '../lib/overthink-ct-art';
+import '../styles/overthink-ct.css';
+
+const nextSites = getRecommendations('overthink-ct', 3);
+const scanMarkup = scanSvg();
+---
+
+<BaseLayout
+  title="精神内耗 CT 报告 · 5 幕脑内扫描测内耗分型 | 工位研究所"
+  description="5 幕脑内扫描：3 幕循环频率拉杆 + 2 幕深夜脑内弹幕，45 秒测出你的内耗分型：深夜考古学家、标点符号破译员、预演灾难总导演、高敏细节捕手、温柔防弹云朵。领一张脑内 CT 扫描胶片报告卡。"
+  bodyClass="ct-page"
+  themeColor="#EDF5F7"
+>
+  <SiteHeader variant="quiz" label="精神内耗 CT 报告" meta="5 幕扫描" />
+
+  <main class="ct-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="ct-view ct-view--cover" aria-label="开场">
+      <div class="ct-cover">
+        <div class="ct-cover-head">
+          <p class="ct-cover-meta">情绪续航 · 脑内扫描 · 约 45 秒</p>
+          <h1 class="ct-cover-title">精神内耗 CT 报告</h1>
+          <p class="ct-cover-lead">5 幕脑内扫描，看看你的大脑内存被什么占满了。</p>
+        </div>
+
+        <div class="ct-cover-visual" aria-hidden="true">
+          <div class="cover-film">
+            <div class="cover-film-top">
+              <span>工位研究所 · 脑内影像科</span>
+              <span>CT-07</span>
+            </div>
+            <div class="cover-film-body">
+              <div class="cover-film-scan" set:html={scanMarkup} />
+              <div class="cover-film-readout">
+                <span class="cover-film-label">大脑内存占用率</span>
+                <strong class="cover-film-memory">86<small>%</small></strong>
+                <em class="cover-film-mood">深夜模式 · 后台循环中</em>
+              </div>
+              <div class="cover-film-type">
+                <span>内耗分型 · 待扫描</span>
+                <i class="cover-film-bars" />
+              </div>
+            </div>
+            <div class="cover-film-foot">
+              <span>3 幕拉杆 + 2 幕弹幕</span>
+              <span>约 45 秒出片</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-cover-cta">
+          <button id="ct-start" class="ct-btn ct-btn--primary ct-start-btn" type="button">
+            <span>躺上扫描床，开始扫描</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="ct-cover-note">前 3 幕拉杆 · 后 2 幕弹幕点选 · 随时可返回上一题</p>
+          <p class="ct-science">{OVERTHINK_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 扫描：5 幕 ==================== -->
+    <section id="view-quiz" class="ct-view ct-view--quiz" aria-label="脑内扫描" hidden>
+      <div class="ct-quiz">
+        <header class="ct-quiz-head">
+          <div class="ct-quiz-row">
+            <span class="ct-step">第 <strong id="ct-current">1</strong> / 5 幕</span>
+            <button id="ct-quit" class="ct-text-btn" type="button">退出重测</button>
+          </div>
+          <div
+            class="ct-progress"
+            id="ct-progress"
+            role="progressbar"
+            aria-label="扫描进度"
+            aria-valuemin="0"
+            aria-valuemax="5"
+            aria-valuenow="1"
+          >
+            {[0, 1, 2, 3, 4].map((index) => <i data-seg={index} />)}
+          </div>
+
+          <div class="ct-monitor">
+            <div class="ct-monitor-head">
+              <span class="ct-monitor-label">大脑内存占用</span>
+              <strong class="ct-monitor-value"><span id="ct-live-memory">23</span>%</strong>
+            </div>
+            <div
+              class="ct-monitor-track"
+              id="ct-live-track"
+              role="progressbar"
+              aria-label="实时大脑内存占用"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="23"
+            >
+              <i id="ct-live-bar"></i>
+            </div>
+            <p class="ct-monitor-mood" id="ct-live-mood">内存宽裕 · 后台很安静</p>
+          </div>
+        </header>
+
+        <div class="ct-act" id="ct-act">
+          <p class="ct-act-meta">
+            <span class="ct-act-code" id="ct-act-code">ACT 01 · 18:42</span>
+            <span class="ct-act-sep" aria-hidden="true">/</span>
+            <span class="ct-act-title" id="ct-act-title">发错消息后的第 3 分钟</span>
+          </p>
+          <h2 class="ct-act-prompt" id="ct-act-prompt">把吐槽错发到了工作群，你的大脑正在…</h2>
+
+          <!-- 幕 1–3：脑内循环频率拉杆 -->
+          <div class="ct-slider-panel" id="ct-slider-panel">
+            <div class="ct-level-readout">
+              <span class="ct-level-tag" id="ct-level-tag">第 1 档</span>
+              <strong class="ct-level-name" id="ct-level-name">偶尔闪回</strong>
+              <p class="ct-level-script" id="ct-level-script"></p>
+            </div>
+            <div class="ct-slider-wrap">
+              <input
+                class="ct-range"
+                id="ct-range"
+                type="range"
+                min="0"
+                max="3"
+                step="1"
+                value="1"
+                aria-label="脑内循环频率强度"
+              />
+            </div>
+            <div class="ct-level-chips" id="ct-level-chips" role="group" aria-label="选择脑内循环强度档位">
+              {
+                SLIDER_ACTS[0].levels.map((level, index) => (
+                  <button
+                    class="ct-chip"
+                    type="button"
+                    data-level={index}
+                    aria-pressed={index === 1 ? 'true' : 'false'}
+                  >
+                    <b>{index}</b>
+                    <span>{level.short}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- 幕 4–5：深夜脑内弹幕点选 -->
+          <div class="ct-barrage-panel" id="ct-barrage-panel" hidden>
+            <div class="ct-barrage-list" id="ct-barrage-list" role="group" aria-labelledby="ct-act-prompt"></div>
+            <div class="ct-barrage-foot">
+              <p class="ct-barrage-count" id="ct-barrage-count">已勾选 0 / 3</p>
+              <p class="ct-barrage-hint" id="ct-barrage-hint">至少勾 1 条，最多 3 条</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-nav">
+          <button id="ct-back" class="ct-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <button id="ct-next" class="ct-btn ct-btn--primary ct-next" type="button">
+            <span id="ct-next-label">下一幕</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="ct-nav-tip" id="ct-nav-tip">拖动或点选 4 档循环强度，实时看大脑内存变化</p>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：脑内 CT 扫描胶片报告卡 ==================== -->
+    <section id="view-result" class="ct-view ct-view--result" aria-label="测试结果" hidden>
+      <div class="ct-result">
+        <div class="ct-result-head">
+          <h2 class="ct-result-title" id="ct-result-title" tabindex="-1">你的脑内 CT 报告，已出片</h2>
+          <p class="ct-result-sub">存下这张胶片，@ 那个脑内循环的同事。</p>
+          <p class="ct-result-science">{OVERTHINK_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="ct-result-layout">
+          <article class="ct-card" id="ct-card" aria-label="精神内耗 CT 扫描胶片报告卡">
+            <!-- 胶片暗窗区 -->
+            <div class="ct-film">
+              <div class="ct-film-top">
+                <span class="ct-film-brand">工位研究所 · 脑内影像科</span>
+                <span class="ct-film-no">NO. <b id="ct-no">CT-07-01</b></span>
+              </div>
+              <div class="ct-film-main">
+                <div class="ct-film-scan" aria-hidden="true" set:html={scanMarkup} />
+                <div class="ct-film-readout">
+                  <p class="ct-film-label">大脑内存占用率</p>
+                  <p class="ct-film-memory"><strong id="ct-memory">86</strong><span>%</span></p>
+                  <p class="ct-film-mood" id="ct-mood">内存告急 · 建议立刻关机</p>
+                  <span class="ct-film-rule" aria-hidden="true"></span>
+                  <h3 class="ct-film-name" id="ct-type-name">深夜考古学家</h3>
+                  <p class="ct-film-role" id="ct-role">把旧聊天记录挖出来再埋回去</p>
+                  <p class="ct-film-en" id="ct-type-en">MIDNIGHT ARCHAEOLOGIST</p>
+                </div>
+              </div>
+              <div class="ct-film-foot">
+                <span>AXIAL · 5 幕脑内扫描</span>
+                <span id="ct-film-date">SCAN 2026.12.26</span>
+              </div>
+            </div>
+
+            <!-- 白底精密报告区 -->
+            <div class="ct-report">
+              <header class="ct-report-head">
+                <div>
+                  <p class="ct-report-title">精神内耗 CT 报告</p>
+                  <p class="ct-report-sub">CT-07 · 脑内反刍断层扫描</p>
+                </div>
+                <p class="ct-report-meta">
+                  <span id="ct-report-date">SCAN 2026.12.26</span>
+                  <span>工位研究所 · CT-07</span>
+                </p>
+              </header>
+
+              <div class="ct-dims" aria-label="四维反刍指数">
+                {
+                  DIMENSIONS.map((dimension) => (
+                    <div class="ct-dim" data-dim={dimension.key}>
+                      <div class="ct-dim-head">
+                        <span class="ct-dim-label">{dimension.label}</span>
+                        <strong class="ct-dim-value"><span id={`ct-dim-${dimension.key}`}>0</span></strong>
+                      </div>
+                      <div class="ct-dim-track">
+                        <i id={`ct-dim-bar-${dimension.key}`} />
+                      </div>
+                    </div>
+                  ))
+                }
+              </div>
+
+              <section class="ct-section ct-verdict">
+                <p class="ct-kicker">CT 扫描一句话结论</p>
+                <p class="ct-verdict-text" id="ct-verdict"></p>
+              </section>
+
+              <section class="ct-section ct-shutdown">
+                <p class="ct-kicker">大脑强制关机小动作</p>
+                <p class="ct-shutdown-text" id="ct-shutdown"></p>
+              </section>
+
+              <div class="ct-section ct-pair">
+                <div class="ct-pair-item">
+                  <p class="ct-kicker">建议远离的内耗触发源</p>
+                  <p class="ct-pair-text" id="ct-trigger"></p>
+                </div>
+                <div class="ct-pair-item">
+                  <p class="ct-kicker">今晚宜做的回血小事</p>
+                  <p class="ct-pair-text" id="ct-ritual"></p>
+                </div>
+              </div>
+
+              <p class="ct-legal">{LEGAL_DISCLAIMER}</p>
+            </div>
+          </article>
+
+          <aside class="ct-actions">
+            <div class="ct-action-card">
+              <h3 class="ct-action-title">保存这张 CT 胶片</h3>
+              <p class="ct-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="ct-action-stack">
+                <button id="ct-download" class="ct-btn ct-btn--primary ct-btn--full" type="button">
+                  <span id="ct-download-label">保存 CT 报告 PNG</span>
+                  <span class="ct-btn-sub">高清</span>
+                </button>
+                <button id="ct-copy" class="ct-btn ct-btn--outline ct-btn--full" type="button">
+                  <span id="ct-copy-label">复制配文</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="ct-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览</p>
+              <div class="caption-preview" id="ct-caption"></div>
+              <div class="ct-action-secondary">
+                <button id="ct-restart" class="ct-btn ct-btn--ghost ct-btn--full" type="button">
+                  重新扫描一次
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-ct">
+          <h3 class="cross-title" id="cross-title-ct">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="ct-noscript">需要开启 JavaScript 才能躺上扫描床。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer ct-footer">
+    <span>工位研究所 · 精神内耗 CT 报告</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/overthink-ct';
+  </script>
+</BaseLayout>

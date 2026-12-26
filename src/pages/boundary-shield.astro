@@ -1,0 +1,375 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  BOUNDARY_DIMENSIONS,
+  BOUNDARY_RESULT_SCIENCE,
+  BOUNDARY_SCIENCE_NOTE,
+  DIM_ORDER,
+  REFUSAL_SCRIPTS,
+  RESULTS,
+  SCENES,
+  getDimension,
+} from '../lib/boundary-shield-core';
+import { shieldSvg } from '../lib/boundary-shield-art';
+import '../styles/boundary-shield.css';
+
+const nextSites = getRecommendations('boundary-shield', 3);
+const LETTERS = ['A', 'B', 'C'] as const;
+const initial = RESULTS[0];
+const initialWeak = DIM_ORDER[0];
+const initialWeakDim = getDimension(initialWeak);
+const initialScripts = REFUSAL_SCRIPTS[initialWeak];
+const coverShield = shieldSvg({ score: 72, className: 'bs-shield-svg bs-cover-shield-svg' });
+const meterShield = shieldSvg({ score: 50, className: 'bs-shield-svg' });
+const initialBadge = shieldSvg({ score: 50, className: 'bs-shield-svg' });
+const coverBars = [
+  { label: '时间边界', value: 3 },
+  { label: '职责边界', value: 2 },
+  { label: '情绪边界', value: 3 },
+];
+---
+
+<BaseLayout
+  title="职场边界感防御测试 · 6 幕越界现场测你的边界防线 | 工位研究所"
+  description="6 幕真实职场越界现场，3 档盾牌应对，45 秒领一张边界防御说明书：礼貌铁壁守门员、柔韧太极大师、看人下菜边界侠、间歇性心软星人、无痛背锅海绵体。参考人际心理学个人边界模型与时间/职责/情绪三维边界，附 3 句可直接抄的高情商委婉拒绝话术。"
+  bodyClass="bs-page"
+  themeColor="#F2EFF9"
+>
+  <SiteHeader variant="quiz" label="职场边界感防御测试" meta="6 幕越界现场" />
+
+  <main class="bs-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="bs-view bs-view--cover" aria-label="开场">
+      <div class="bs-cover">
+        <div class="bs-cover-head">
+          <p class="bs-cover-meta">职场生存 · 6 幕越界现场 · 约 45 秒</p>
+          <h1 class="bs-cover-title">职场边界感<br class="bs-cover-br" />防御测试</h1>
+          <p class="bs-cover-lead">6 幕真实越界现场，3 档盾牌应对，测测你的边界防线有多硬。</p>
+        </div>
+
+        <div class="bs-cover-visual" aria-hidden="true">
+          <div class="cover-card">
+            <div class="cover-card-top">
+              <span class="cover-card-brand">职场边界防御说明书</span>
+              <span class="cover-card-no">BS-10</span>
+            </div>
+            <div class="cover-card-hero">
+              <div class="cover-card-copy">
+                <p class="cover-card-kicker">BOUNDARY DEFENSE CARD</p>
+                <p class="cover-card-title">边界防线</p>
+                <p class="cover-card-sub">6 幕越界现场 · 3 档盾牌应对</p>
+              </div>
+              <span class="cover-card-badge" set:html={coverShield} />
+            </div>
+            <div class="cover-card-dims">
+              {
+                coverBars.map((bar) => (
+                  <div class="cover-card-dim">
+                    <span>{bar.label}</span>
+                    <i>
+                      <b style={`width:${(bar.value / 4) * 100}%`} />
+                    </i>
+                  </div>
+                ))
+              }
+            </div>
+            <div class="cover-card-foot">
+              <span>3 句可直接抄的高情商拒绝话术</span>
+              <span>薄弱防线自动配发</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bs-cover-cta">
+          <button id="bs-start" class="bs-btn bs-btn--primary bs-start-btn" type="button">
+            <span>开始边界防御测试</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="bs-cover-note">6 幕越界现场 · 3 档盾牌应对 · 可返回上一题</p>
+          <p class="bs-science">{BOUNDARY_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：6 幕边界防线测试 ==================== -->
+    <section id="view-quiz" class="bs-view bs-view--quiz" aria-label="边界防线测试" hidden>
+      <div class="bs-quiz">
+        <header class="bs-quiz-head">
+          <div class="bs-quiz-row">
+            <span class="bs-step">第 <strong id="bs-current">1</strong> / {SCENES.length} 幕</span>
+            <button id="bs-quit" class="bs-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="bs-meter" id="bs-meter">
+            <div class="bs-meter-top">
+              <span class="bs-meter-name">
+                <i class="bs-meter-ping" aria-hidden="true" />
+                盾牌防线仪
+              </span>
+              <span class="bs-meter-read">防线值 <b id="bs-defense">--</b><span> / 100</span></span>
+            </div>
+            <div class="bs-meter-body">
+              <span class="bs-meter-shield" id="bs-meter-shield" aria-hidden="true" set:html={meterShield} />
+              <div class="bs-meter-side">
+                <div
+                  class="bs-meter-segs"
+                  id="bs-segs"
+                  role="progressbar"
+                  aria-label="6 幕盾牌防线状态"
+                  aria-valuemin="0"
+                  aria-valuemax={SCENES.length}
+                  aria-valuenow="0"
+                >
+                  {SCENES.map((_, i) => <i data-seg={i}><b /></i>)}
+                </div>
+                <p class="bs-meter-msg" id="bs-meter-msg" role="status" aria-live="polite">
+                  等待第一幕越界现场…
+                </p>
+                <div class="bs-meter-dims">
+                  {
+                    BOUNDARY_DIMENSIONS.map((dim) => (
+                      <div class="bs-mdim">
+                        <span class="bs-mdim-name">{dim.short}</span>
+                        <span class="bs-mdim-track">
+                          <b data-dim-fill={dim.key} />
+                        </span>
+                        <span class="bs-mdim-val" data-dim-val={dim.key}>0/4</span>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="bs-stage" id="bs-stage">
+          <p class="bs-scene-meta">
+            <span class="bs-scene-code" id="bs-scene-code">{SCENES[0].code}</span>
+            <span class="bs-scene-sep" aria-hidden="true">/</span>
+            <span class="bs-scene-title" id="bs-scene-title">{SCENES[0].title}</span>
+            <span class="bs-scene-dim" id="bs-scene-dim">{getDimension(SCENES[0].dim).label}</span>
+          </p>
+          <h2 class="bs-prompt" id="bs-prompt">{SCENES[0].prompt}</h2>
+
+          <div class="bs-options" id="bs-options" role="group" aria-labelledby="bs-prompt">
+            {
+              LETTERS.map((letter, index) => (
+                <button
+                  class="bs-option"
+                  id={`bs-opt-${index}`}
+                  data-choice={index}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="bs-opt-tag" aria-hidden="true">{letter}</span>
+                  <span class="bs-opt-text" id={`bs-opt-text-${index}`}>
+                    {SCENES[0].options[index].text}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="bs-feedback">
+            <p class="bs-hint" id="bs-hint">凭第一反应选，别急着当好人。</p>
+            <div class="bs-note" id="bs-note" role="status" aria-live="polite" hidden>
+              <span class="bs-note-label" id="bs-note-label">防线反馈</span>
+              <p class="bs-note-text" id="bs-note-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bs-nav">
+          <button id="bs-back" class="bs-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <p class="bs-tip">选完自动翻到下一幕 · 可随时返回改选</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：职场边界防御说明书 ==================== -->
+    <section id="view-result" class="bs-view bs-view--result" aria-label="测试结果" hidden>
+      <div class="bs-result">
+        <div class="bs-result-head">
+          <h2 class="bs-result-title" id="result-title" tabindex="-1">
+            <span class="bs-result-line">你的边界防御说明书，</span><span class="bs-result-line">签发完毕</span>
+          </h2>
+          <p class="bs-result-sub">先存下这张说明书，再把 3 句话术抄进聊天框。</p>
+          <p class="bs-result-science">{BOUNDARY_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="bs-result-layout">
+          <article class="bs-card" id="bs-card" aria-label={`职场边界防御说明书：${initial.title}`}>
+            <header class="bs-card-head">
+              <span class="bs-card-brand">职场边界防御说明书</span>
+              <div class="bs-card-head-right">
+                <span class="bs-card-en">BOUNDARY DEFENSE CARD</span>
+                <span class="bs-card-issue">
+                  NO. <b id="bs-no">{initial.no}</b> · 签发 <span class="bs-nowrap" id="bs-date">—</span>
+                </span>
+              </div>
+            </header>
+
+            <section class="bs-hero" aria-label="防御称号与综合防御分">
+              <div class="bs-hero-copy">
+                <p class="bs-hero-kicker">防御称号 · DEFENSE TITLE</p>
+                <h3 class="bs-hero-title" id="bs-title">{initial.title}</h3>
+                <p class="bs-hero-en" id="bs-en">{initial.en}</p>
+                <p class="bs-hero-model" id="bs-model">{initial.modelLabel}</p>
+              </div>
+              <div class="bs-hero-badge">
+                <span class="bs-badge" id="bs-badge" aria-hidden="true">
+                  <Fragment set:html={initialBadge} />
+                </span>
+                <p class="bs-score"><b id="bs-score">50</b><span> / 100</span></p>
+                <p class="bs-score-label">综合防御分</p>
+              </div>
+            </section>
+
+            <section class="bs-sec bs-sec--dims" aria-labelledby="bs-dims-label">
+              <p class="bs-kicker" id="bs-dims-label">三维边界刻度 <span>3D BOUNDARIES</span></p>
+              <ul class="bs-dims">
+                {
+                  BOUNDARY_DIMENSIONS.map((dim) => (
+                    <li class="bs-dim" data-dim-row={dim.key}>
+                      <span class="bs-dim-name">
+                        {dim.label}
+                        <em>{dim.en}</em>
+                      </span>
+                      <span class="bs-dim-track" aria-hidden="true">
+                        {[0, 1, 2, 3].map((cell) => (
+                          <i data-dim-cell={`${dim.key}-${cell}`} />
+                        ))}
+                      </span>
+                      <span class="bs-dim-val">
+                        <b id={`bs-dim-${dim.key}`}>0</b>
+                        <span> / 4</span>
+                      </span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+
+            <section class="bs-sec bs-sec--verdict" aria-labelledby="bs-verdict-label">
+              <p class="bs-kicker" id="bs-verdict-label">防线判词 <span>VERDICT</span></p>
+              <p class="bs-verdict" id="bs-verdict">{initial.verdict}</p>
+            </section>
+
+            <section class="bs-sec bs-sec--scripts" aria-labelledby="bs-scripts-label">
+              <div class="bs-scripts-head">
+                <p class="bs-kicker" id="bs-scripts-label">高情商拒绝话术 <span>COPY &amp; SEND</span></p>
+                <span class="bs-weak">薄弱防线 · <b id="bs-weak-label">{initialWeakDim.label}</b></span>
+              </div>
+              <p class="bs-scripts-sub" id="bs-scripts-sub">长按复制或一键复制，直接发给那位越界的人。</p>
+              <ol class="bs-scripts" id="bs-scripts">
+                {
+                  initialScripts.map((script, index) => (
+                    <li class="bs-script">
+                      <span class="bs-script-no" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <p class="bs-script-text" id={`bs-script-text-${index}`}>
+                        {script}
+                      </p>
+                      <button
+                        class="bs-copy-one"
+                        id={`bs-copy-script-${index}`}
+                        data-copy-script={index}
+                        type="button"
+                        aria-label={`复制第 ${index + 1} 句拒绝话术`}
+                      >
+                        复制
+                      </button>
+                    </li>
+                  ))
+                }
+              </ol>
+              <div class="bs-scripts-foot">
+                <button class="bs-copy-all" id="bs-copy-all" type="button">
+                  复制全套 3 句
+                </button>
+                <span>粘到聊天框就能用</span>
+              </div>
+            </section>
+
+            <footer class="bs-card-foot">
+              <p class="bs-card-legal">{LEGAL_DISCLAIMER}</p>
+              <p class="bs-card-meta">
+                工位研究所 · 边界防御说明书 NO. <span id="bs-meta-no">{initial.no}</span> ·
+                <span class="bs-nowrap">签发 <span id="bs-meta-date">—</span></span>
+              </p>
+            </footer>
+          </article>
+
+          <aside class="bs-actions">
+            <div class="bs-action-card">
+              <h3 class="bs-action-title">保存这张防御说明书</h3>
+              <p class="bs-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="bs-action-stack">
+                <button id="bs-download" class="bs-btn bs-btn--primary bs-btn--full" type="button">
+                  <span id="bs-download-label">保存防御说明书 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="bs-copy" class="bs-btn bs-btn--outline bs-btn--full" type="button">
+                  <span id="bs-copy-label">复制配文 · 发朋友圈立边界</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="bs-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带 3 句拒绝话术）</p>
+              <div class="caption-preview" id="bs-caption"></div>
+              <div class="bs-action-secondary">
+                <button id="bs-restart" class="bs-btn bs-btn--ghost bs-btn--full" type="button">
+                  重新测一次边界
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-bs">
+          <h3 class="cross-title" id="cross-title-bs">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="bs-noscript">需要开启 JavaScript 才能测你的边界防线。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer bs-footer">
+    <span>工位研究所 · 职场边界感防御测试</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/boundary-shield';
+  </script>
+</BaseLayout>

@@ -1,0 +1,307 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  BUDDY_RESULT_SCIENCE,
+  BUDDY_SCIENCE_NOTE,
+  RESULTS,
+  SCENES,
+  TEAR_NOTE,
+  TEAR_TABS,
+  buddyName,
+} from '../lib/work-buddy-core';
+import { stampSvg } from '../lib/work-buddy-art';
+import '../styles/work-buddy.css';
+
+const nextSites = getRecommendations('work-buddy', 3);
+const LETTERS = ['A', 'B', 'C', 'D'] as const;
+const initial = RESULTS[0];
+const coverStamp = stampSvg('unknown', { className: 'wb-stamp-svg wb-cover-stamp-svg' });
+const initialStamp = stampSvg(initial.id, { className: 'wb-stamp-svg' });
+---
+
+<BaseLayout
+  title="你的天选职场搭子寻人启事 · 5 幕场景快选测天选搭子 | 工位研究所"
+  description="5 幕高频工位双人场景快选，40 秒贴出你的寻搭启事：嘴严饭香型·饭搭子、眼神开车型·开会搭子、稳场护盾型·扛锅搭子、准点撤退型·下班搭子、秒懂接梗型·吐槽搭子。参考职场社会支持理论，领一张带可撕应聘条的寻人启事海报。"
+  bodyClass="wb-page"
+  themeColor="#F1E9DA"
+>
+  <SiteHeader variant="quiz" label="你的天选职场搭子寻人启事" meta="5 幕场景快选" />
+
+  <main class="wb-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="wb-view wb-view--cover" aria-label="开场">
+      <div class="wb-cover">
+        <div class="wb-cover-head">
+          <p class="wb-cover-meta">社交搭子 · 场景快选 · 约 40 秒</p>
+          <h1 class="wb-cover-title">你的天选职场搭子<br class="wb-cover-br" />寻人启事</h1>
+          <p class="wb-cover-lead">5 幕工位名场面，4 选 1 贴出寻搭启事，看谁该对号入座。</p>
+        </div>
+
+        <div class="wb-cover-visual" aria-hidden="true">
+          <div class="cover-flyer">
+            <div class="cover-flyer-head">
+              <span class="cover-flyer-brand">寻搭启事</span>
+              <span class="cover-flyer-en">OFFICE BUDDY WANTED</span>
+            </div>
+            <div class="cover-flyer-main">
+              <div class="cover-flyer-copy">
+                <p class="cover-flyer-kicker">寻找对象 · WANTED</p>
+                <p class="cover-flyer-title">天选搭子</p>
+                <p class="cover-flyer-sub">NO. WB-09 · 待认领</p>
+              </div>
+              <span class="cover-flyer-stamp" set:html={coverStamp} />
+            </div>
+            <div class="cover-flyer-lines">
+              <span>认人暗号</span>
+              <span>我能回馈</span>
+              <span>礼貌婉拒</span>
+            </div>
+            <div class="cover-flyer-tear">
+              {
+                TEAR_TABS.map((tab) => (
+                  <span class="cover-tab">
+                    <i />
+                    <b>{tab}</b>
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-cover-cta">
+          <button id="wb-start" class="wb-btn wb-btn--primary wb-start-btn" type="button">
+            <span>开始张贴寻人启事</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="wb-cover-note">5 幕场景快选 · 4 选 1 · 可返回上一题</p>
+          <p class="wb-science">{BUDDY_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：搭子雷达 · 5 幕场景快选 ==================== -->
+    <section id="view-quiz" class="wb-view wb-view--quiz" aria-label="天选职场搭子测试" hidden>
+      <div class="wb-quiz">
+        <header class="wb-quiz-head">
+          <div class="wb-quiz-row">
+            <span class="wb-step">第 <strong id="wb-current">1</strong> / {SCENES.length} 幕</span>
+            <button id="wb-quit" class="wb-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="wb-radar">
+            <div class="wb-radar-top">
+              <span class="wb-radar-name">
+                <i class="wb-radar-ping" aria-hidden="true" />
+                搭子雷达
+              </span>
+              <span class="wb-radar-count"><b id="wb-count">0</b> / {SCENES.length} 信号</span>
+            </div>
+            <div
+              class="wb-radar-bars"
+              id="wb-progress"
+              role="progressbar"
+              aria-label="搭子雷达信号进度"
+              aria-valuemin="0"
+              aria-valuemax={SCENES.length}
+              aria-valuenow="0"
+            >
+              {SCENES.map((_, i) => <i data-seg={i}><b /></i>)}
+            </div>
+            <p class="wb-radar-msg" id="wb-radar-msg">等待第一格工位信号…</p>
+          </div>
+        </header>
+
+        <div class="wb-stage" id="wb-stage">
+          <p class="wb-scene-meta">
+            <span class="wb-scene-code" id="wb-scene-code">{SCENES[0].code}</span>
+            <span class="wb-scene-sep" aria-hidden="true">/</span>
+            <span class="wb-scene-title" id="wb-scene-title">{SCENES[0].title}</span>
+          </p>
+          <h2 class="wb-prompt" id="wb-prompt">{SCENES[0].prompt}</h2>
+
+          <div class="wb-options" id="wb-options" role="group" aria-labelledby="wb-prompt">
+            {
+              LETTERS.map((letter, index) => (
+                <button
+                  class="wb-option"
+                  id={`wb-opt-${index}`}
+                  data-choice={index}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="wb-opt-tag" aria-hidden="true">{letter}</span>
+                  <span class="wb-opt-text" id={`wb-opt-text-${index}`}>
+                    {SCENES[0].options[index].text}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="wb-feedback">
+            <p class="wb-hint" id="wb-hint">凭第一反应选，别替 TA 想太多。</p>
+            <div class="wb-note" id="wb-note" role="status" aria-live="polite" hidden>
+              <span class="wb-note-label">雷达提示 · 对上了</span>
+              <p class="wb-note-text" id="wb-note-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-nav">
+          <button id="wb-back" class="wb-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <p class="wb-tip">选完自动翻到下一幕 · 可随时返回改选</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：复古街头寻搭启事 ==================== -->
+    <section id="view-result" class="wb-view wb-view--result" aria-label="测试结果" hidden>
+      <div class="wb-result">
+        <div class="wb-result-head">
+          <h2 class="wb-result-title" id="result-title" tabindex="-1">你的寻搭启事，可以贴出去了</h2>
+          <p class="wb-result-sub">存下这张寻人启事，直接转给那个「对号入座」的人。</p>
+          <p class="wb-result-science">{BUDDY_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="wb-result-layout">
+          <article class="wb-flyer" id="wb-flyer" aria-label={`寻搭启事：${buddyName(initial)}`}>
+            <header class="wb-flyer-head">
+              <span class="wb-flyer-brand">寻搭启事</span>
+              <div class="wb-flyer-head-right">
+                <span class="wb-flyer-en">OFFICE BUDDY WANTED</span>
+                <span class="wb-flyer-issue">
+                  NO. <b id="wb-no">{initial.no}</b> ·
+                  <span class="wb-issue-date">签发 <span id="wb-date">—</span></span>
+                </span>
+              </div>
+            </header>
+
+            <div class="wb-flyer-hero">
+              <div class="wb-hero-copy">
+                <p class="wb-wanted">寻找对象 · WANTED</p>
+                <h3 class="wb-buddy-title">
+                  <span class="wb-buddy-style" id="wb-style">{initial.style}</span>
+                  <span class="wb-buddy-dot" aria-hidden="true">·</span>
+                  <span class="wb-buddy-job" id="wb-job">{initial.job}</span>
+                </h3>
+                <p class="wb-buddy-tagline" id="wb-tagline">{initial.tagline}</p>
+                <p class="wb-support">
+                  <span>社会支持类型 · </span><b id="wb-support">{initial.supportLabel}</b>
+                </p>
+              </div>
+              <div class="wb-stamp" id="wb-stamp" aria-hidden="true">
+                <Fragment set:html={initialStamp} />
+              </div>
+            </div>
+
+            <section class="wb-sec wb-sec--signs" aria-labelledby="wb-signs-label">
+              <p class="wb-kicker" id="wb-signs-label">认人暗号 <span>HOW TO SPOT TA</span></p>
+              <ul class="wb-signs">
+                <li id="wb-sign-0">{initial.signs[0]}</li>
+                <li id="wb-sign-1">{initial.signs[1]}</li>
+              </ul>
+            </section>
+
+            <section class="wb-sec wb-sec--give" aria-labelledby="wb-give-label">
+              <p class="wb-kicker" id="wb-give-label">我能回馈 <span>MY OFFER</span></p>
+              <p class="wb-give" id="wb-give">{initial.give}</p>
+            </section>
+
+            <section class="wb-sec wb-sec--decline" aria-labelledby="wb-decline-label">
+              <p class="wb-kicker" id="wb-decline-label">礼貌婉拒 <span>NOT A MATCH</span></p>
+              <p class="wb-decline" id="wb-decline">{initial.decline}</p>
+            </section>
+
+            <div class="wb-tear" aria-hidden="true">
+              <p class="wb-tear-note">{TEAR_NOTE}</p>
+              <div class="wb-tear-grid">
+                {
+                  TEAR_TABS.map((tab) => (
+                    <span class="wb-tab">
+                      <i class="wb-tab-mark" />
+                      <b>{tab}</b>
+                    </span>
+                  ))
+                }
+              </div>
+            </div>
+
+            <p class="wb-flyer-legal">{LEGAL_DISCLAIMER}</p>
+            <p class="wb-flyer-meta">
+              工位研究所 · 寻搭启事 NO. <span id="wb-meta-no">{initial.no}</span> ·
+              <span class="wb-nowrap">签发 <span id="wb-meta-date">—</span></span>
+            </p>
+          </article>
+
+          <aside class="wb-actions">
+            <div class="wb-action-card">
+              <h3 class="wb-action-title">保存这张寻搭启事</h3>
+              <p class="wb-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="wb-action-stack">
+                <button id="wb-download" class="wb-btn wb-btn--primary wb-btn--full" type="button">
+                  <span id="wb-download-label">保存寻搭启事 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="wb-copy" class="wb-btn wb-btn--outline wb-btn--full" type="button">
+                  <span id="wb-copy-label">复制配文 · 发群里捞搭子</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="wb-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（直接复制发群里捞搭子）</p>
+              <div class="caption-preview" id="wb-caption"></div>
+              <div class="wb-action-secondary">
+                <button id="wb-restart" class="wb-btn wb-btn--ghost wb-btn--full" type="button">
+                  重新寻一次搭子
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-wb">
+          <h3 class="cross-title" id="cross-title-wb">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="wb-noscript">需要开启 JavaScript 才能张贴寻人启事。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer wb-footer">
+    <span>工位研究所 · 你的天选职场搭子寻人启事</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/work-buddy';
+  </script>
+</BaseLayout>

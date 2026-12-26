@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  KIND_LABEL,
+  SALARY_RESULT_SCIENCE,
+  SALARY_SCIENCE_NOTE,
+  SCENES,
+  formatSignedPoints,
+  pointsForLevel,
+  scoreSalaryRatio,
+} from '../lib/salary-ratio-core';
+import { barcodeSvg } from '../lib/salary-ratio-art';
+import { formatSalaryRatioDate, payloadFromScore } from '../lib/salary-ratio';
+import '../styles/salary-ratio.css';
+
+const nextSites = getRecommendations('salary-ratio', 3);
+const samplePicks: [number, number, number, number, number] = [1, 1, 0, 1, 2];
+const initialDate = formatSalaryRatioDate(new Date());
+const initial = payloadFromScore(scoreSalaryRatio(samplePicks), initialDate);
+const initialBarcode = barcodeSvg({ seed: initial.serial, className: 'sr-barcode-svg' });
+const firstScene = SCENES[0];
+const initialRows = SCENES.map((scene, index) => {
+  const level = initial.levels[index];
+  return {
+    scene,
+    short: scene.levels[level].short,
+    pointsText: formatSignedPoints(scene.kind, pointsForLevel(scene, level)),
+  };
+});
+const initialOptions = firstScene.levels.map((option, level) => ({
+  text: option.text,
+  pointsText: formatSignedPoints(firstScene.kind, pointsForLevel(firstScene, level)),
+}));
+const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
+  firstScene.kind === 'cost' ? '−' : '+'
+}${firstScene.weight} 分`;
+---
+
+<BaseLayout
+  title="你的工位赚钱性价比小票 · 5 项扫码核算值不值 | 工位研究所"
+  description="5 项体感扫码核算，45 秒打一张你的工位赚钱性价比小票：单程通勤耗能、每周隐性加班、日常情绪磨损、薪资与福利满足度、成长与简历镀金度，实时小票预览可返回改档；5 种高梗账单结论 + 本单最大扣分项 + 立刻回本小建议。参考付出-回报失衡模型（ERI），仅供娱乐与自我觉察。"
+  bodyClass="sr-page"
+  themeColor="#EEF4F2"
+>
+  <SiteHeader variant="quiz" label="工位赚钱性价比小票" meta="5 项扫码核算" />
+
+  <main class="sr-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="sr-view sr-view--cover" aria-label="开场">
+      <div class="sr-cover">
+        <div class="sr-cover-head">
+          <p class="sr-cover-meta">天赋搞钱 · 收银台扫码核算 · 约 45 秒</p>
+          <h1 class="sr-cover-title">你的工位<br class="sr-cover-br" />赚钱性价比小票</h1>
+          <p class="sr-cover-lead">5 项体感扫码，立刻打印你的工位回本账单。</p>
+        </div>
+
+        <div class="sr-cover-visual" aria-hidden="true">
+          <div class="sr-receipt cover-receipt">
+            <div class="sr-r-head">
+              <p class="sr-r-store">工位研究所 · 性价比核算处</p>
+              <p class="sr-r-en">WORKPLACE VALUE RECEIPT</p>
+              <p class="sr-r-meta">流水号 NO. {initial.serial} · 核算日期 {initialDate}</p>
+            </div>
+            <div class="sr-r-rule sr-r-rule--dash"></div>
+            <ul class="sr-r-items cover-items">
+              {
+                initialRows.map((row) => (
+                  <li class:list={['sr-r-item', row.scene.kind === 'reward' && 'sr-r-item--reward']}>
+                    <span class="sr-item-main">
+                      <span class="sr-item-name">{row.scene.title}</span>
+                      <span class="sr-item-tag">{row.short}</span>
+                    </span>
+                    <span class="sr-item-lead" />
+                    <span class="sr-item-pts">{row.pointsText}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="sr-r-rule sr-r-rule--double"></div>
+            <div class="sr-cover-verdict">
+              <p class="sr-r-label">综合性价比指数 · VALUE RATIO</p>
+              <p class="sr-r-score"><b>{initial.ratio}</b><span>分</span></p>
+              <div class="sr-r-verdict-head">
+                <p class="sr-r-title">{initial.result.title}</p>
+                <span class="sr-stamp">{initial.result.stamp}</span>
+              </div>
+              <p class="sr-cover-verdict-text">{initial.result.verdict}</p>
+            </div>
+            <div class="sr-r-rule sr-r-rule--dash"></div>
+            <div class="sr-cover-barcode">
+              <Fragment set:html={initialBarcode} />
+              <p class="sr-r-barcode-text">5 项扫码立等可取 · 第 11 号性价比小票</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sr-cover-cta">
+          <button id="sr-start" class="sr-btn sr-btn--primary sr-start-btn" type="button">
+            <span>开始扫码核算</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="sr-cover-note">5 项体感指标 · 4 档清晰点选 · 可返回上一题</p>
+          <p class="sr-science">{SALARY_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：收银台扫码核算 · 5 幕 ==================== -->
+    <section id="view-quiz" class="sr-view sr-view--quiz" aria-label="收银台扫码核算" hidden>
+      <div class="sr-quiz">
+        <div class="sr-live" aria-label="实时小票预览">
+          <div class="sr-live-head">
+            <span class="sr-live-store">工位研究所 · 性价比核算处</span>
+            <span class="sr-live-status" id="sr-live-status" role="status" aria-live="polite">已扫 0 / 5 项</span>
+          </div>
+          <ul class="sr-live-lines" id="sr-live-lines">
+            <li class="sr-live-empty" id="sr-live-empty">收银台待扫码 · 每录 1 项，小票即时多 1 行</li>
+          </ul>
+          <div class="sr-live-foot">
+            <span>实时小票预览</span>
+            <span class="sr-live-sum" id="sr-live-sum">
+              付出 <b id="sr-live-cost">0</b> · 回报 <b id="sr-live-reward">+0</b>
+            </span>
+          </div>
+        </div>
+
+        <header class="sr-quiz-head">
+          <div class="sr-quiz-row">
+            <span class="sr-step">第 <strong id="sr-current">1</strong> / {SCENES.length} 幕</span>
+            <button id="sr-quit" class="sr-text-btn" type="button">退出重测</button>
+          </div>
+          <div
+            class="sr-progress"
+            id="sr-progress"
+            role="progressbar"
+            aria-label="扫码进度"
+            aria-valuemin="0"
+            aria-valuemax={SCENES.length}
+            aria-valuenow="0"
+          >
+            {SCENES.map((_, i) => <i data-seg={i}><b /></i>)}
+          </div>
+        </header>
+
+        <div class="sr-stage" id="sr-stage">
+          <p class="sr-scene-meta">
+            <span class="sr-scene-code" id="sr-scene-code">{firstScene.code}</span>
+            <span class="sr-scene-badge" id="sr-scene-badge">{initialBadge}</span>
+          </p>
+          <h2 class="sr-scene-title" id="sr-scene-title">{firstScene.title}</h2>
+          <p class="sr-prompt" id="sr-prompt">{firstScene.prompt}</p>
+
+          <div class="sr-options" id="sr-options" role="group" aria-labelledby="sr-prompt">
+            {
+              initialOptions.map((option, level) => (
+                <button
+                  class:list={['sr-option', firstScene.kind === 'reward' && 'sr-option--reward']}
+                  id={`sr-opt-${level}`}
+                  data-level={level}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="sr-opt-key" aria-hidden="true">{level + 1}</span>
+                  <span class="sr-opt-text" id={`sr-opt-text-${level}`}>
+                    {option.text}
+                  </span>
+                  <span class="sr-opt-pts" id={`sr-opt-pts-${level}`}>
+                    {option.pointsText}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="sr-feedback">
+            <p class="sr-hint" id="sr-hint">凭第一体感选，别替老板省钱。</p>
+            <div class="sr-note" id="sr-note" role="status" aria-live="polite" hidden>
+              <span class="sr-note-label" id="sr-note-label">已录入小票</span>
+              <p class="sr-note-text" id="sr-note-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sr-nav">
+          <button id="sr-back" class="sr-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <p class="sr-tip">选完自动录入小票 · 可随时返回改档</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：热敏小票 · 工位性价比账单 ==================== -->
+    <section id="view-result" class="sr-view sr-view--result" aria-label="测试结果" hidden>
+      <div class="sr-result">
+        <div class="sr-result-head">
+          <h2 class="sr-result-title" id="result-title" tabindex="-1">
+            <span class="sr-result-line">你的工位性价比小票，</span><span class="sr-result-line">已出单</span>
+          </h2>
+          <p class="sr-result-sub">先存下这张小票，再转给总说「还行吧」的同事。</p>
+          <p class="sr-result-science">{SALARY_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="sr-result-layout">
+          <article class="sr-receipt sr-card" id="sr-card" aria-label={`工位赚钱性价比小票：${initial.result.title}`}>
+            <header class="sr-r-head">
+              <p class="sr-r-store">工位研究所 · 性价比核算处</p>
+              <p class="sr-r-en">WORKPLACE VALUE RECEIPT</p>
+              <p class="sr-r-meta">
+                流水号 NO. <b id="sr-serial">{initial.serial}</b> · 核算日期 <b id="sr-date">{initialDate}</b>
+              </p>
+            </header>
+
+            <div class="sr-r-rule sr-r-rule--dash" aria-hidden="true"></div>
+            <div class="sr-r-cols" aria-hidden="true">
+              <span>核算项目 / 档位</span>
+              <span>分值</span>
+            </div>
+            <ul class="sr-r-items" id="sr-items">
+              {
+                initialRows.map((row) => (
+                  <li
+                    class:list={['sr-r-item', row.scene.kind === 'reward' && 'sr-r-item--reward']}
+                    data-item={row.scene.key}
+                  >
+                    <span class="sr-item-main">
+                      <span class="sr-item-name">{row.scene.title}</span>
+                      <span class="sr-item-tag" id={`sr-tag-${row.scene.key}`}>{row.short}</span>
+                    </span>
+                    <span class="sr-item-lead" aria-hidden="true" />
+                    <span class="sr-item-pts" id={`sr-pts-${row.scene.key}`}>{row.pointsText}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="sr-r-totals">
+              <div class="sr-r-total">
+                <span>付出合计 · 通勤 / 加班 / 情绪</span>
+                <b id="sr-cost">{initial.cost === 0 ? '0' : `−${initial.cost}`}</b>
+              </div>
+              <div class="sr-r-total sr-r-total--reward">
+                <span>回报合计 · 薪资 / 成长</span>
+                <b id="sr-reward">+{initial.reward}</b>
+              </div>
+            </div>
+
+            <div class="sr-r-rule sr-r-rule--double" aria-hidden="true"></div>
+
+            <section class="sr-r-verdict" aria-label="综合性价比指数与账单结论">
+              <p class="sr-r-label">综合性价比指数 · VALUE RATIO</p>
+              <p class="sr-r-score"><b id="sr-score">{initial.ratio}</b><span>分</span></p>
+              <div class="sr-r-verdict-head">
+                <h3 class="sr-r-title" id="sr-title">{initial.result.title}</h3>
+                <span class="sr-stamp" id="sr-stamp" aria-hidden="true">{initial.result.stamp}</span>
+              </div>
+              <p class="sr-r-en-title" id="sr-en">{initial.result.en}</p>
+              <p class="sr-r-verdict-text" id="sr-verdict">{initial.result.verdict}</p>
+              <p class="sr-r-range" id="sr-range">{initial.result.range}</p>
+            </section>
+
+            <div class="sr-r-rule sr-r-rule--dash" aria-hidden="true"></div>
+
+            <section class="sr-r-tip" aria-labelledby="sr-loss-label">
+              <p class="sr-r-section-label" id="sr-loss-label">本单最大扣分项 <span>TOP DEDUCTION</span></p>
+              <p class="sr-r-loss" id="sr-loss">{initial.biggestLossText}</p>
+            </section>
+
+            <section class="sr-r-tip" aria-labelledby="sr-fix-label">
+              <p class="sr-r-section-label" id="sr-fix-label">立刻回本小建议 <span>QUICK FIX</span></p>
+              <p class="sr-r-fix" id="sr-fix">{initial.tip}</p>
+            </section>
+
+            <div class="sr-r-rule sr-r-rule--dash" aria-hidden="true"></div>
+
+            <footer class="sr-r-foot">
+              <div class="sr-r-barcode" id="sr-barcode" aria-hidden="true">
+                <Fragment set:html={initialBarcode} />
+              </div>
+              <p class="sr-r-barcode-text">
+                <span id="sr-barcode-serial">{initial.serial}</span> · 工位研究所 · 性价比核算处
+              </p>
+              <p class="sr-r-legal">{LEGAL_DISCLAIMER}</p>
+              <p class="sr-r-meta-foot">工位研究所 · 你的工位赚钱性价比小票 · 第 11 号</p>
+            </footer>
+          </article>
+
+          <aside class="sr-actions">
+            <div class="sr-action-card">
+              <h3 class="sr-action-title">保存这张性价比小票</h3>
+              <p class="sr-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="sr-action-stack">
+                <button id="sr-download" class="sr-btn sr-btn--primary sr-btn--full" type="button">
+                  <span id="sr-download-label">保存性价比小票 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="sr-copy" class="sr-btn sr-btn--outline sr-btn--full" type="button">
+                  <span id="sr-copy-label">复制配文 · 晒晒你的性价比</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="sr-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带扣分项与回本建议）</p>
+              <div class="caption-preview" id="sr-caption"></div>
+              <div class="sr-action-secondary">
+                <button id="sr-restart" class="sr-btn sr-btn--ghost sr-btn--full" type="button">
+                  重新扫码再算一次
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-sr">
+          <h3 class="cross-title" id="cross-title-sr">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="sr-noscript">需要开启 JavaScript 才能扫码核算你的工位性价比。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer sr-footer">
+    <span>工位研究所 · 你的工位赚钱性价比小票</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/salary-ratio';
+  </script>
+</BaseLayout>
