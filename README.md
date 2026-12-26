@@ -12,7 +12,7 @@
 | `/company-fit/` | 《大厂 / 小厂 / 自由职业适配度》：8 组极速二选一 + 土壤天平，5 种职场栖息地 + 登机牌 | 约 35 秒 |
 | `/office-animal/` | 《职场野生动物图鉴》：6 幕工位生态观察情景投射 + 生态观察员手记，可返回上一题，6 种职场野生动物 + 自然博物馆图鉴卡 | 约 50 秒 |
 
-- 线上地址：https://wanqing.wang/office-lab/（部署后生效）
+- 线上地址：https://wanqing.wang/office-lab/
 - 仓库：https://github.com/wwq0327/office-lab
 
 ## 本地开发

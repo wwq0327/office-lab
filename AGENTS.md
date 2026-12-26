@@ -25,7 +25,7 @@
 - 开发：`pnpm dev`（默认 http://localhost:4321）
 - 预览构建产物：`BASE_PATH=/office-lab pnpm build && pnpm preview`（默认 http://localhost:4321/office-lab/）
 - 验证：`pnpm check && pnpm typecheck && BASE_PATH=/office-lab pnpm build`
-- 发布：推送到 GitHub `main` 后由 GitHub Actions 自动部署到 https://wanqing.wang/office-lab/
+- 发布：推送到 GitHub `main` 后由 GitHub Actions 自动部署到 https://wanqing.wang/office-lab/（仓库：https://github.com/wwq0327/office-lab）
 
 ## 约定
 - 所有站内链接、静态资源、跨测导流都必须经过 `src/lib/url.ts` 的 `withBase()`，并以 `/` 结尾（`trailingSlash: 'always'`）
