@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import '../styles/banwei-lab.css';
+const nextSites = getRecommendations('banwei-lab', 3);
+---
+
+<BaseLayout
+  title="班味浓度化验单 · 5 项班味检验 | 工位研究所"
+  description="2 滑块、2 多选、1 快问快答，45 秒测出你的班味浓度，领一张 Dr. 下班签阅的化验单。"
+  bodyClass="lab-page"
+  themeColor="#EEF4F3"
+>
+  <SiteHeader variant="banwei" label="班味浓度化验单" meta="5 项班味检验" />
+
+  <div class="lab-wrap">
+    <main>
+      <!-- ==================== 开始化验 ==================== -->
+      <section id="view-intro" class="lab-view is-active" aria-label="开始化验">
+        <div class="lab-intro">
+          <h1 class="lab-title">班味浓度化验单</h1>
+          <p class="lab-lead">5 项检验，约 45 秒。测测你的班味超标了没。</p>
+
+          <div class="lab-intro-visual" aria-hidden="true">
+            <div class="req-slip">
+              <div class="req-slip-head">
+                <span>职场卫生检验科</span>
+                <span>检验申请单</span>
+              </div>
+              <div class="req-slip-title">班味浓度定量测定</div>
+              <dl class="req-slip-rows">
+                <div>
+                  <dt>受检人</dt>
+                  <dd>匿名的打工人</dd>
+                </div>
+                <div>
+                  <dt>样本</dt>
+                  <dd>近一周工位反应</dd>
+                </div>
+                <div>
+                  <dt>检验项目</dt>
+                  <dd>班味浓度 · 4 项指标</dd>
+                </div>
+                <div>
+                  <dt>预计用时</dt>
+                  <dd>约 45 秒</dd>
+                </div>
+              </dl>
+              <div class="req-slip-foot">
+                <span>缴费：0 元</span>
+                <span class="req-slip-stamp">待采样</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="bw-start" class="lab-btn lab-btn--primary lab-start-btn" type="button">
+            <span>开始化验</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="lab-meta">2 滑块 · 2 多选 · 1 快问快答 · 纯本地运行，不上传数据</p>
+        </div>
+      </section>
+
+      <!-- ==================== 化验答题 ==================== -->
+      <section id="view-quiz" class="lab-view" aria-label="班味检验" hidden>
+        <div class="quiz-head">
+          <div class="quiz-head-row">
+            <span class="quiz-step">检验进度 <strong id="bw-step">01</strong> / 05</span>
+            <button id="bw-quit" class="lab-text-btn" type="button">退出化验</button>
+          </div>
+          <div class="quiz-progress" id="bw-progress" aria-hidden="true"></div>
+        </div>
+
+        <form class="lab-form" id="bw-form" novalidate>
+          <div class="lab-form-head">
+            <span>职场卫生检验科 · 班味测定记录单</span>
+            <span class="lab-form-no" id="bw-q-code">ITEM 01</span>
+          </div>
+          <div class="lab-form-body">
+            <p class="lab-q-label" id="bw-q-label"></p>
+            <h2 class="lab-q-title" id="bw-q-title"></h2>
+            <p class="lab-q-hint" id="bw-q-hint"></p>
+            <div class="lab-q-body" id="bw-q-body"></div>
+          </div>
+          <div class="lab-form-foot">
+            <button id="bw-next" class="lab-btn lab-btn--primary lab-next-btn" type="button">
+              <span id="bw-next-label">记录读数，下一项</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== 化验单结果 ==================== -->
+      <section id="view-result" class="lab-view" aria-label="班味化验单" hidden>
+        <div class="result-head">
+          <h2 class="result-title">你的班味化验单已出具</h2>
+          <p class="result-sub">Dr. 下班已签阅。存图配文发出去，或转给总说你班味重的搭子。</p>
+        </div>
+
+        <div class="result-layout">
+          <article class="lab-sheet" id="bw-sheet" aria-label="班味浓度检验报告单">
+            <div class="sheet-band" aria-hidden="true"></div>
+            <header class="sheet-head">
+              <div>
+                <p class="sheet-dept">职场卫生检验科 · 工位研究所</p>
+                <h3 class="sheet-title">班味浓度检验报告单</h3>
+              </div>
+              <div class="sheet-meta">
+                <span>检验编号</span>
+                <strong id="bw-report-no"></strong>
+                <span>报告日期 <span id="bw-date"></span></span>
+              </div>
+            </header>
+
+            <div class="sheet-patient">
+              <div>
+                <span>受检人</span>
+                <strong>打工人样本</strong>
+              </div>
+              <div>
+                <span>样本类型</span>
+                <strong>即时对话样本</strong>
+              </div>
+              <div>
+                <span>检验项目</span>
+                <strong>班味浓度定量测定</strong>
+              </div>
+            </div>
+
+            <div class="sheet-main">
+              <div class="sheet-conc">
+                <span class="sheet-conc-label">班味浓度</span>
+                <strong class="sheet-conc-num" id="bw-conc"></strong>
+                <span class="sheet-conc-ref">参考区间 0.0% - 30.0%</span>
+              </div>
+              <div class="sheet-diag">
+                <span class="sheet-diag-label">诊断结果</span>
+                <strong class="sheet-diag-name" id="bw-diag-name"></strong>
+                <span class="sheet-diag-grade" id="bw-diag-grade"></span>
+                <span class="sheet-diag-code" id="bw-diag-code"></span>
+              </div>
+            </div>
+
+            <p class="sheet-summary" id="bw-summary"></p>
+
+            <h4 class="sheet-section-label">检验指标</h4>
+            <div class="sheet-indicators" id="bw-indicators"></div>
+
+            <h4 class="sheet-section-label">主治医师保命医嘱</h4>
+            <div class="sheet-advice">
+              <p class="sheet-advice-text" id="bw-advice"></p>
+              <div class="sheet-advice-foot">
+                <span>主治医师：Dr. 下班（工位研究所检验科）</span>
+                <span>签发日期 <span id="bw-sign-date"></span></span>
+              </div>
+            </div>
+
+            <div class="sheet-foot">
+              <div class="sheet-foot-left">
+                <span class="sheet-barcode" aria-hidden="true"></span>
+                <span class="sheet-sample-no">样本编号 <span id="bw-sample-no"></span></span>
+              </div>
+              <div class="sheet-stamp" aria-hidden="true">
+                <strong id="bw-stamp-line1"></strong>
+                <span>建议复检</span>
+              </div>
+            </div>
+
+            <p class="sheet-fineprint">
+              本报告仅供打工人自嘲娱乐，不作为请假、离职或工伤认定依据。<br />
+              工位研究所 · 班味浓度化验单
+            </p>
+          </article>
+
+          <aside class="result-actions">
+            <div class="action-card">
+              <h3 class="action-title">保存化验单</h3>
+              <p class="action-note">
+                自动下载高清 PNG；手机点一下弹出结果图，长按直接存。
+              </p>
+              <div class="action-stack">
+                <button id="bw-download" class="lab-btn lab-btn--primary lab-btn--full" type="button">
+                  <span>保存化验单 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="bw-copy" class="lab-btn lab-btn--outline lab-btn--full" type="button">
+                  <span id="bw-copy-label">复制配文</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="bw-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览</p>
+              <div class="caption-preview" id="bw-caption"></div>
+              <div class="action-secondary">
+                <button id="bw-restart" class="lab-btn lab-btn--ghost lab-btn--full" type="button">再化验一次</button>
+              </div>
+            </div>
+            <p class="action-tip">结果和配文都本地生成，不上传数据。</p>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-banwei">
+          <h3 class="cross-title" id="cross-title-banwei">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {nextSites.map((site) => (
+              <a
+                class="cross-card"
+                href={withBase(`/${site.slug}/`)}
+                style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+              >
+                <span class="cross-zone">{site.zoneLabel}</span>
+                <span class="cross-name">{site.title}</span>
+                <span class="cross-line">{site.hook}。</span>
+                <span class="cross-cta">
+                  {site.cta} <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </section>
+    </main>
+
+    <footer class="zone-footer">
+      <span>工位研究所 · 班味浓度化验单</span>
+      <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+    </footer>
+  </div>
+
+  <script>
+    import '../scripts/banwei';
+  </script>
+</BaseLayout>

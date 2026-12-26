@@ -1,0 +1,28 @@
+---
+import '../styles/base.css';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  bodyClass?: string;
+  themeColor?: string;
+}
+
+const { title, description, bodyClass = '', themeColor = '#F6F7F9' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

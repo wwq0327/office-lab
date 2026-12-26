@@ -1,0 +1,314 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  DIMENSIONS,
+  FIT_RESULT_SCIENCE,
+  FIT_SCIENCE_NOTE,
+} from '../lib/company-fit-core';
+import '../styles/company-fit.css';
+
+const nextSites = getRecommendations('company-fit', 3);
+---
+
+<BaseLayout
+  title="大厂 / 小厂 / 自由职业适配度 · 8 组二选一测职场土壤 | 工位研究所"
+  description="8 组极速二选一，35 秒测出你最适合的职场土壤：规范大厂枢纽、高能小厂前线、轻资产自由港、外企养老绿洲、斜杠双轨航站。领一张职业栖息地登机牌。"
+  bodyClass="fit-page"
+  themeColor="#F3F3FA"
+>
+  <SiteHeader variant="fit" label="大厂 / 小厂 / 自由职业适配度" meta="8 组二选一" />
+
+  <main class="fit-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="fit-view fit-view--cover" aria-label="开场">
+      <div class="fit-cover">
+        <div class="fit-cover-head">
+          <p class="fit-cover-meta">天赋搞钱 · 极速二选一 · 约 35 秒</p>
+          <h1 class="fit-cover-title">大厂 / 小厂 /<br />自由职业适配度</h1>
+          <p class="fit-cover-lead">8 组职场二选一，35 秒找到你的土壤。</p>
+        </div>
+
+        <div class="fit-cover-visual" aria-hidden="true">
+          <div class="cover-ticket">
+            <div class="cover-ticket-top">
+              <span>工位研究所 · 职业栖息地登机牌</span>
+              <span>CF-05</span>
+            </div>
+            <div class="cover-ticket-route">
+              <div class="cover-end">
+                <small>FROM · 当前工位</small>
+                <strong>CUR</strong>
+              </div>
+              <div class="cover-flight">
+                <span class="cover-flight-line"></span>
+                <svg class="cover-plane" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="cover-end cover-end--to">
+                <small>TO · 适合你的土壤</small>
+                <strong>???</strong>
+              </div>
+            </div>
+            <div class="cover-ticket-dest">
+              <span class="cover-dest-label">DESTINATION</span>
+              <span class="cover-dest-q">你的职场土壤在哪？</span>
+            </div>
+            <div class="cover-ticket-stub">
+              <span>8 组二选一</span>
+              <i class="cover-bars"></i>
+              <span>35 秒出票</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fit-cover-cta">
+          <button id="fit-start" class="fit-btn fit-btn--primary fit-start-btn" type="button">
+            <span>开始登机，测适配土壤</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="fit-cover-note">8 组极速二选一 · 35 秒刷完 · 可随时退出</p>
+          <p class="fit-science">{FIT_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 答题：极速二选一 ==================== -->
+    <section id="view-quiz" class="fit-view fit-view--quiz" aria-label="职场二选一" hidden>
+      <div class="fit-quiz">
+        <header class="fit-quiz-head">
+          <div class="q-head-row">
+            <span class="q-step">第 <strong id="q-current">1</strong> / 8 组</span>
+            <button id="fit-quit" class="fit-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="fit-scale" id="fit-scale" aria-hidden="true">
+            <span class="scale-side scale-side--left">稳</span>
+            <div class="scale-beam">
+              <span class="scale-hanger scale-hanger--left">
+                <span class="scale-pan">大厂</span>
+              </span>
+              <span class="scale-hanger scale-hanger--right">
+                <span class="scale-pan">自由</span>
+              </span>
+              <span class="scale-needle"></span>
+              <span class="scale-hub"></span>
+            </div>
+            <span class="scale-post"></span>
+            <span class="scale-foot"></span>
+            <span class="scale-side scale-side--right">野</span>
+          </div>
+          <p class="scale-read" id="scale-read" role="status" aria-live="polite">土壤天平：摆平中</p>
+        </header>
+
+        <div class="q-stage" id="q-stage">
+          <h2 class="q-prompt" id="q-prompt">两种节奏，选一个</h2>
+          <div class="fit-pair" id="fit-pair">
+            <button class="fit-card fit-card--a" id="q-card-a" data-choice="0" type="button">
+              <span class="card-tag">A</span>
+              <span class="card-text" id="q-text-a"></span>
+            </button>
+            <button class="fit-card fit-card--b" id="q-card-b" data-choice="1" type="button">
+              <span class="card-tag">B</span>
+              <span class="card-text" id="q-text-b"></span>
+            </button>
+          </div>
+          <p class="q-comment" id="q-comment" role="status" aria-live="polite"></p>
+          <p class="q-hint">点卡片秒选 · 或向左划选 A / 向右划选 B</p>
+        </div>
+
+        <div class="q-progress" id="q-progress" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+          {Array.from({ length: 8 }, (_, index) => <i data-seg={index} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：职业栖息地登机牌 ==================== -->
+    <section id="view-result" class="fit-view fit-view--result" aria-label="测试结果" hidden>
+      <div class="fit-result">
+        <div class="result-head">
+          <h2 class="result-title" id="result-title" tabindex="-1">你的职场土壤，已出票</h2>
+          <p class="result-sub">存下这张登机牌，发给最懂你的同事。</p>
+          <p class="result-science">{FIT_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="result-layout">
+          <article class="fit-pass" id="fit-pass" aria-label="职业栖息地登机牌">
+            <div class="pass-band" aria-hidden="true"></div>
+            <div class="pass-body">
+              <header class="pass-head">
+                <div>
+                  <p class="pass-brand">工位研究所 · 职业栖息地登机牌</p>
+                  <p class="pass-brand-en">BOARDING PASS · 职场土壤检测</p>
+                </div>
+                <div class="pass-no">
+                  <span>NO.</span>
+                  <strong id="pass-no">CF-05-01</strong>
+                </div>
+              </header>
+
+              <div class="pass-route">
+                <div class="pass-end">
+                  <span class="pass-label">FROM · 当前工位</span>
+                  <strong class="pass-code">CUR</strong>
+                  <span class="pass-city">眼下这一站</span>
+                </div>
+                <div class="pass-flight" aria-hidden="true">
+                  <span class="pass-flight-line"></span>
+                  <svg class="pass-plane" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
+                    ></path>
+                  </svg>
+                </div>
+                <div class="pass-end pass-end--to">
+                  <span class="pass-label">TO · 适合你的土壤</span>
+                  <strong class="pass-code" id="pass-code">BIG</strong>
+                  <span class="pass-city" id="pass-en">BIG-TECH HUB</span>
+                </div>
+              </div>
+
+              <div class="pass-dest">
+                <p class="pass-label pass-label--accent">目的地 · DESTINATION</p>
+                <h3 class="pass-name" id="pass-name">规范大厂枢纽</h3>
+                <p class="pass-sub" id="pass-sub"></p>
+              </div>
+
+              <dl class="pass-dims" id="pass-dims">
+                {
+                  DIMENSIONS.map((dim) => (
+                    <div class="pass-dim" data-dim={dim.key}>
+                      <dt>{dim.label}</dt>
+                      <dd>
+                        <span class="pass-dim-track">
+                          <i></i>
+                        </span>
+                        <b>0</b>
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+
+              <div class="pass-meta">
+                <div>
+                  <span>GATE</span>
+                  <strong id="pass-gate">A1</strong>
+                </div>
+                <div>
+                  <span>SEAT</span>
+                  <strong id="pass-seat">1A</strong>
+                </div>
+                <div>
+                  <span>CLASS</span>
+                  <strong>适配舱</strong>
+                </div>
+                <div>
+                  <span>DATE</span>
+                  <strong id="pass-date">2026.12.26</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="pass-perf" aria-hidden="true"></div>
+
+            <div class="pass-body pass-body--lower">
+              <div class="pass-notes">
+                <section class="pass-note">
+                  <h4>一句大实话</h4>
+                  <p class="pass-truth" id="pass-truth"></p>
+                </section>
+                <section class="pass-note">
+                  <h4>选工作避坑提醒</h4>
+                  <p class="pass-pitfall" id="pass-pitfall"></p>
+                </section>
+                <section class="pass-note">
+                  <h4>下次面试必问问题</h4>
+                  <blockquote class="pass-question" id="pass-question"></blockquote>
+                </section>
+              </div>
+
+              <div class="pass-stub">
+                <div class="pass-barcode" id="pass-barcode" aria-hidden="true"></div>
+                <div class="pass-stub-meta">
+                  <strong id="pass-stub-code">BIG · GATE A1 · SEAT 1A</strong>
+                  <span id="pass-stub-date">CUR → BIG · 2026.12.26</span>
+                </div>
+              </div>
+
+              <p class="pass-legal">{LEGAL_DISCLAIMER}</p>
+            </div>
+          </article>
+
+          <aside class="fit-actions">
+            <div class="fit-action-card">
+              <h3 class="fit-action-title">保存这张登机牌</h3>
+              <p class="fit-action-note">
+                自动下载高清 PNG；手机点一下弹出图片，长按直接存。
+              </p>
+              <div class="fit-action-stack">
+                <button id="fit-download" class="fit-btn fit-btn--primary fit-btn--full" type="button">
+                  <span id="fit-download-label">保存登机牌 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="fit-copy" class="fit-btn fit-btn--outline fit-btn--full" type="button">
+                  <span id="fit-copy-label">复制配文</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="fit-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览</p>
+              <div class="caption-preview" id="fit-caption"></div>
+              <div class="fit-action-secondary">
+                <button id="fit-restart" class="fit-btn fit-btn--ghost fit-btn--full" type="button">
+                  重新测一次
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-fit">
+          <h3 class="cross-title" id="cross-title-fit">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="fit-noscript">需要开启 JavaScript 才能开始测试。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer fit-footer">
+    <span>工位研究所 · 大厂 / 小厂 / 自由职业适配度</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/company-fit';
+  </script>
+</BaseLayout>

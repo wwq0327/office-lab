@@ -1,0 +1,173 @@
+---
+import { emblemSvg } from '../lib/emblems';
+import { animalSvg } from '../lib/office-animal-art';
+import '../styles/specimen-art.css';
+
+interface Props {
+  kind: 'badge' | 'lab' | 'clap' | 'chat' | 'pass' | 'guide';
+  accent: string;
+  accentInk: string;
+  accentSoft: string;
+}
+
+const { kind, accent, accentInk, accentSoft } = Astro.props;
+const capybara = emblemSvg('capybara', '#2352FF', '#E7ECFF');
+const guidePlates = [
+  animalSvg('capybara'),
+  animalSvg('meerkat'),
+  animalSvg('owl'),
+  animalSvg('collie'),
+  animalSvg('sloth'),
+  animalSvg('raccoon'),
+];
+---
+
+<div
+  class:list={['specimen-art', `specimen-art--${kind}`]}
+  style={`--sa-accent:${accent};--sa-ink:${accentInk};--sa-soft:${accentSoft}`}
+  aria-hidden="true"
+>
+  {
+    kind === 'badge' && (
+      <div class="sa-badge">
+        <span class="sa-badge-strap" />
+        <div class="sa-badge-card">
+          <div class="sa-badge-head">
+            <span>打工人出厂设置</span>
+            <span class="sa-badge-serial">WK-01</span>
+          </div>
+          <div class="sa-badge-perf" />
+          <div class="sa-badge-photo"><Fragment set:html={capybara} /></div>
+          <div class="sa-badge-role">情绪稳定水豚</div>
+          <div class="sa-badge-dept">情绪吞咽部 · 恒温专员</div>
+          <div class="sa-badge-chop">情绪稳定<br />(装的)</div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'lab' && (
+      <div class="sa-lab">
+        <div class="sa-lab-head">
+          <span>职场卫生检验科</span>
+          <span>BW-2026</span>
+        </div>
+        <div class="sa-lab-title">班味浓度检验单</div>
+        <div class="sa-lab-result">
+          <span>班味浓度</span>
+          <strong>72.4<small>%</small></strong>
+        </div>
+        <div class="sa-lab-row">
+          <span>「收到」条件反射</span>
+          <b>41.2 <i>↑</i></b>
+        </div>
+        <div class="sa-lab-row">
+          <span>下班回魂时长</span>
+          <b>36.5 <i>↑</i></b>
+        </div>
+        <div class="sa-lab-foot">
+          <span>医嘱：准点下班</span>
+          <em>班味超标</em>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'clap' && (
+      <div class="sa-clap">
+        <div class="sa-clap-top" />
+        <div class="sa-clap-body">
+          <div class="sa-clap-kicker">
+            <span>工位研究所 出品</span>
+            <span>ON AIR</span>
+          </div>
+          <div class="sa-clap-title">你在公司<br />能活过第几集？</div>
+          <div class="sa-clap-foot">
+            <span>第 05 集</span>
+            <span>TAKE 42</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'pass' && (
+      <div class="sa-pass">
+        <div class="sa-pass-main">
+          <div class="sa-pass-head">
+            <span>职业栖息地登机牌</span>
+            <span>CF-05</span>
+          </div>
+          <div class="sa-pass-route">
+            <div class="sa-pass-end">
+              <small>FROM</small>
+              <strong>当前工位</strong>
+            </div>
+            <span class="sa-pass-line" />
+            <div class="sa-pass-end sa-pass-end--to">
+              <small>TO</small>
+              <strong>适配土壤</strong>
+            </div>
+          </div>
+          <div class="sa-pass-dest">BIG · SME · FRE</div>
+        </div>
+        <div class="sa-pass-stub">
+          <span class="sa-pass-gate">GATE</span>
+          <strong>05</strong>
+          <i class="sa-pass-bars" />
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'chat' && (
+      <div class="sa-chat">
+        <div class="sa-chat-bar">
+          <span class="sa-chat-dots"><i /><i /><i /></span>
+          <span>老板 · 私聊</span>
+          <span class="sa-chat-time">17:52</span>
+        </div>
+        <div class="sa-chat-thread">
+          <div class="sa-chat-row">
+            <span class="sa-chat-avatar">B</span>
+            <p class="sa-chat-bubble">这个需求很简单，<br />你随便做一版看看。</p>
+          </div>
+          <div class="sa-chat-row sa-chat-row--me">
+            <p class="sa-chat-bubble">听译：改到第 8 版，<br />今晚见。</p>
+            <span class="sa-chat-avatar">我</span>
+          </div>
+          <div class="sa-chat-note">潜台词已自动标注</div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'guide' && (
+      <div class="sa-guide">
+        <span class="sa-guide-spine" />
+        <div class="sa-guide-body">
+          <div class="sa-guide-head">
+            <span>自然观察室 · 图鉴</span>
+            <span>OA-06</span>
+          </div>
+          <div class="sa-guide-title">职场野生动物图鉴</div>
+          <div class="sa-guide-grid">
+            {guidePlates.map((svg) => (
+              <span class="sa-guide-cell" set:html={svg} />
+            ))}
+          </div>
+          <div class="sa-guide-foot">
+            <span>6 幕工位观察</span>
+            <i class="sa-guide-bars" />
+            <span>6 种动物</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+</div>

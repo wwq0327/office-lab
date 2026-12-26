@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SpecimenArt from '../components/SpecimenArt.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, SITE_CATALOG, getActiveCategories } from '../data/catalog';
+import '../styles/home.css';
+
+const featured = SITE_CATALOG.find((site) => site.featured) ?? SITE_CATALOG[0];
+const ordered = [featured, ...SITE_CATALOG.filter((site) => site.slug !== featured.slug)];
+const filters = ['全部', ...getActiveCategories()];
+---
+
+<BaseLayout
+  title="工位研究所 · 职场趣味测试集合站"
+  description="工位研究所：6 场不正经职场趣味测试。听听老板话术的潜台词，测测你的出厂人格、班味浓度、职场土壤，再看看你的工位野生动物是哪一只。"
+  bodyClass="home-page"
+  themeColor="#F6F7F9"
+>
+  <div class="home-shell">
+    <SiteHeader variant="home" meta={`${SITE_CATALOG.length} 场不正经测试`} />
+
+    <main class="home-main">
+      <section class="home-intro" aria-labelledby="home-title">
+        <h1 class="home-title" id="home-title">
+          <span class="home-title-line">工位生存，</span>
+          <span class="home-title-line">先测为敬。</span>
+        </h1>
+        <p class="home-sub">{SITE_CATALOG.length} 场不正经测试，专治上班说不出口。</p>
+      </section>
+
+      <section class="filter-bar" aria-label="按分类筛选测试">
+        <div class="filter-track" id="filter-track" role="group" aria-label="测试分类">
+          {
+            filters.map((item, index) => (
+              <button
+                type="button"
+                class:list={['filter-btn', index === 0 && 'is-active']}
+                data-filter={item}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {item}
+              </button>
+            ))
+          }
+        </div>
+        <p class="filter-note" id="filter-note" role="status" aria-live="polite">
+          共 {SITE_CATALOG.length} 场 · 点卡片直接开测
+        </p>
+      </section>
+
+      <section class="site-board" id="specimens" data-filter="全部" aria-label="全部测试">
+        {
+          ordered.map((site) => (
+            <a
+              class:list={['site-card', site.featured && 'site-card--featured']}
+              data-slug={site.slug}
+              data-category={site.category}
+              href={withBase(`/${site.slug}/`)}
+              style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-soft:${site.accentSoft}`}
+            >
+              <div class="site-stage">
+                <div class="site-stage-top">
+                  <span class="site-cat">{site.category}</span>
+                  {site.featured && (
+                    <span class="site-pin">
+                      <i aria-hidden="true" />
+                      主推
+                    </span>
+                  )}
+                </div>
+                <SpecimenArt
+                  kind={site.specimen}
+                  accent={site.accent}
+                  accentInk={site.accentInk}
+                  accentSoft={site.accentSoft}
+                />
+              </div>
+              <div class="site-body">
+                <h2 class="site-title">
+                  {
+                    site.slug === 'company-fit' ? (
+                      <>
+                        大厂 / 小厂 /<br class="site-title-br" /> 自由职业适配度
+                      </>
+                    ) : (
+                      site.title
+                    )
+                  }
+                </h2>
+                <p class="site-hook">{site.hook}</p>
+                <div class="site-foot">
+                  <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
+                  <span class="site-cta">
+                    {site.cta} <span class="site-arrow" aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </div>
+            </a>
+          ))
+        }
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <span>工位研究所 · 班可以苦，笑点不能少。</span>
+      <span class="legal-note">{LEGAL_DISCLAIMER}</span>
+    </footer>
+  </div>
+
+  <script>
+    const track = document.getElementById('filter-track');
+    const board = document.getElementById('specimens');
+    const note = document.getElementById('filter-note');
+
+    if (track && board && note) {
+      const buttons = Array.from(track.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+      const cards = Array.from(board.querySelectorAll<HTMLElement>('.site-card'));
+      const total = cards.length;
+
+      const applyFilter = (value: string, focusButton = false) => {
+        let visible = 0;
+        for (const card of cards) {
+          const show = value === '全部' || card.dataset.category === value;
+          card.hidden = !show;
+          if (show) visible += 1;
+        }
+        board.dataset.filter = value;
+
+        for (const button of buttons) {
+          const active = button.dataset.filter === value;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (active && focusButton) button.focus();
+        }
+
+        note.textContent =
+          value === '全部' ? `共 ${total} 场 · 点卡片直接开测` : `${value} · ${visible} 场测试`;
+      };
+
+      track.addEventListener('click', (event) => {
+        const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.filter-btn');
+        if (!target?.dataset.filter) return;
+        applyFilter(target.dataset.filter);
+      });
+
+      track.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const current = buttons.findIndex((button) => button.classList.contains('is-active'));
+        if (current < 0) return;
+        event.preventDefault();
+        const next = (current + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+        const value = buttons[next].dataset.filter;
+        if (value) applyFilter(value, true);
+      });
+    }
+  </script>
+</BaseLayout>

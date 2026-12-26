@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import '../styles/work-badge.css';
+const nextSites = getRecommendations('work-badge', 3);
+---
+
+<BaseLayout
+  title="打工人出厂设置 · 职场工牌人格测试 | 工位研究所"
+  description="10 条工位突发消息，测出你的职场出厂人格，领一张可保存的高清工牌。"
+  bodyClass="badge-page"
+  themeColor="#F3EFE6"
+>
+  <SiteHeader variant="badge" label="打工人出厂设置" meta="10 幕职场消息" />
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="site-frame">
+    <main>
+      <!-- ==================== 封面 ==================== -->
+      <section id="view-cover" class="view is-active" aria-label="封面">
+        <div class="cover-grid">
+          <div class="cover-copy">
+            <h1 class="cover-headline">
+              <span class="headline-row">打工人</span>
+              <span class="headline-row headline-accent"><em>出厂设置</em></span>
+            </h1>
+
+            <p class="cover-lead">
+              周五 17:55 的「在吗」、59 秒语音、改回 V1 的终稿。接住这
+              <strong>10 条工位消息</strong>，领张属于你的工牌。
+            </p>
+
+            <div class="cover-form">
+              <label class="field-label" for="nickname">
+                <span>工牌姓名</span>
+                <em>会印在工牌和海报上</em>
+              </label>
+              <div class="input-row">
+                <input
+                  id="nickname"
+                  type="text"
+                  maxlength="14"
+                  placeholder="匿名打工人（可留空）"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <span class="input-hint">≤ 14 字</span>
+              </div>
+              <button id="btn-start" class="btn btn-primary btn-cover-cta" type="button">
+                <span>开始接招</span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <p class="cover-meta">60 秒 · 10 条消息 · 9 种人格 · 纯本地</p>
+            </div>
+          </div>
+
+          <div class="cover-badge-wrap" aria-hidden="true">
+            <div class="lanyard"><span class="lanyard-clip"></span></div>
+            <div class="badge badge-cover" id="cover-badge">
+              <div class="badge-slot"></div>
+              <div class="badge-inner">
+                <div class="badge-top">
+                  <div>
+                    <div class="badge-kicker">EMPLOYEE CERTIFICATE</div>
+                    <div class="badge-brand">打工人出厂设置</div>
+                  </div>
+                  <div class="badge-serial">WK-2026<span>待签发</span></div>
+                </div>
+                <div class="badge-perforation"></div>
+                <div class="cover-avatar">
+                  <div class="cover-avatar-ring">?</div>
+                  <div class="security-seal">防伪<br />认证</div>
+                </div>
+                <div class="cover-badge-name">待出厂 · 身份未定</div>
+                <div class="cover-badge-note">接住 10 条工位消息，自动盖专属红章</div>
+                <div class="badge-foot">
+                  <div class="foot-left">
+                    <span class="barcode"></span>
+                    <span class="badge-foot-code">NO. 00000000</span>
+                  </div>
+                  <span class="foot-right">QC / PENDING</span>
+                </div>
+              </div>
+              <div class="badge-stamp badge-stamp-cover">待检验</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 答题：仿真职场 IM 消息弹窗 ==================== -->
+      <section id="view-quiz" class="view" aria-label="工位消息互动" hidden>
+        <div class="quiz-top">
+          <div class="quiz-top-row">
+            <div class="step-cluster">
+              <span class="step-label">SCENE <strong id="step-current">01</strong> / 10</span>
+              <span class="step-divider" aria-hidden="true">·</span>
+              <span class="step-status-tag" id="q-status-tag"></span>
+            </div>
+            <button id="btn-quit" class="text-btn" type="button">返回封面</button>
+          </div>
+          <div class="progress-track" id="progress-track" aria-hidden="true"></div>
+        </div>
+
+        <div class="im-shell" id="im-shell">
+          <div class="im-chrome">
+            <div class="im-chrome-left">
+              <span class="im-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="im-app-label">WORKPLACE IM · 工位突发消息</span>
+            </div>
+            <div class="im-chrome-right">
+              <span class="im-time" id="q-time"></span>
+              <span class="im-unread-pill" id="q-unread" hidden></span>
+            </div>
+          </div>
+
+          <div class="im-contact-bar">
+            <div class="im-contact-main">
+              <div class="im-avatar" id="q-avatar" aria-hidden="true">K</div>
+              <div class="im-contact-info">
+                <div class="im-contact-name" id="q-channel-name"></div>
+                <div class="im-contact-meta" id="q-channel-meta"></div>
+              </div>
+            </div>
+            <span class="im-channel-badge" id="q-channel-badge">私聊</span>
+          </div>
+
+          <div class="im-thread" id="im-thread" aria-live="polite"></div>
+
+          <div class="im-dock" id="im-dock">
+            <div class="im-dock-head">
+              <span class="im-dock-label" id="im-dock-label">选择你的工位回复 / 行动</span>
+              <span class="im-dock-hint" id="im-dock-hint">按 1-4 或 A-D 选</span>
+            </div>
+            <div class="options" id="q-options"></div>
+          </div>
+        </div>
+
+        <div class="quiz-bottom">
+          <button id="btn-prev" class="btn btn-ghost" type="button">← 上一幕</button>
+          <span class="quiz-tip" id="quiz-tip">选完看实时反馈 · 轻点消息窗跳下一幕</span>
+        </div>
+      </section>
+
+      <!-- ==================== 结果：高清拟物工牌 + 传播工具栏 ==================== -->
+      <section id="view-result" class="view" aria-label="检测结果" hidden>
+        <div class="result-head">
+          <div class="result-head-main">
+            <h2>你的出厂工牌已就绪</h2>
+            <p class="result-sub">10 幕反应验完了，专属红章已盖好。</p>
+          </div>
+          <div class="result-code" id="result-code"></div>
+        </div>
+
+        <div class="result-layout">
+          <div class="badge-stage" id="badge-stage">
+            <div class="layout-switch" id="layout-switch" role="group" aria-label="工牌排版样式">
+              <button type="button" class="layout-tab" data-layout="editorial" aria-pressed="true">大字封面</button>
+              <button type="button" class="layout-tab" data-layout="spec" aria-pressed="false">精密铭牌</button>
+              <button type="button" class="layout-tab" data-layout="quote" aria-pressed="false">金句手账</button>
+            </div>
+            <div class="lanyard lanyard-result" aria-hidden="true"><span class="lanyard-clip"></span></div>
+            <div class="badge badge-result" id="result-badge" data-layout="editorial"></div>
+          </div>
+
+          <aside class="result-actions">
+            <div class="aside-card">
+              <h3 class="aside-title">保存工牌，发群里互测</h3>
+              <p class="result-aside-note">
+                红章已盖好。存张高清 PNG，配文直接发。
+              </p>
+
+              <div class="action-stack">
+                <button id="btn-download" class="btn btn-primary btn-full" type="button">
+                  <span>保存高清工牌 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="btn-copy-caption" class="btn btn-accent-outline btn-full" type="button">
+                  <span id="copy-caption-label">复制配文</span>
+                  <span class="btn-sub" id="copy-caption-sub">自带梗</span>
+                </button>
+              </div>
+
+              <div class="copy-toast" id="copy-toast" role="status" aria-live="polite" hidden></div>
+
+              <p class="caption-label">配文预览</p>
+              <div class="caption-preview" id="caption-preview"></div>
+
+              <div class="secondary-actions">
+                <button id="btn-edit-name" class="btn btn-outline btn-full" type="button">改昵称重印</button>
+                <button id="btn-gallery" class="btn btn-outline btn-full" type="button">看 9 款人格图鉴</button>
+                <button id="btn-restart" class="btn btn-ghost btn-full" type="button">再测一次</button>
+              </div>
+            </div>
+
+            <div class="dimension-summary" id="dimension-summary"></div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-badge">
+          <h3 class="cross-title" id="cross-title-badge">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {nextSites.map((site) => (
+              <a
+                class="cross-card"
+                href={withBase(`/${site.slug}/`)}
+                style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+              >
+                <span class="cross-zone">{site.zoneLabel}</span>
+                <span class="cross-name">{site.title}</span>
+                <span class="cross-line">{site.hook}。</span>
+                <span class="cross-cta">
+                  {site.cta} <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </section>
+    </main>
+
+    <footer class="zone-footer">
+      <span>工位研究所 · 打工人出厂设置</span>
+      <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+    </footer>
+  </div>
+
+  <!-- 人格图鉴弹窗 -->
+  <div id="gallery-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+      <div class="modal-head">
+        <h3 id="gallery-title">9 款出厂人格图鉴</h3>
+        <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- 修改昵称弹窗 -->
+  <div id="name-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+      <div class="modal-head">
+        <h3 id="name-modal-title">改个工牌名</h3>
+        <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+      </div>
+      <label class="field-label" for="nickname-edit"><span>新姓名</span><em>最多 14 个字</em></label>
+      <input id="nickname-edit" type="text" maxlength="14" placeholder="匿名打工人" autocomplete="off" spellcheck="false" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close>取消</button>
+        <button id="btn-name-save" class="btn btn-primary" type="button">确认重印</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/app';
+  </script>
+</BaseLayout>

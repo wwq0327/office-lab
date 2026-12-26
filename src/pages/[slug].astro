@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { QUIZZES, getQuiz } from '../data/quizzes';
+import { LEGAL_DISCLAIMER } from '../data/catalog';
+import '../styles/quiz-engine.css';
+
+export function getStaticPaths() {
+  return QUIZZES.map((quiz) => ({
+    params: { slug: quiz.meta.slug },
+    props: { slug: quiz.meta.slug },
+  }));
+}
+
+const slug = Astro.params.slug ?? '';
+const quiz = getQuiz(slug);
+if (!quiz) {
+  throw new Error(`Unknown quiz slug: ${slug}`);
+}
+const { meta } = quiz;
+---
+
+<BaseLayout
+  title={`${meta.title} · ${meta.hook} | 工位研究所`}
+  description={`${meta.intro}（${meta.category} · ${meta.duration}）`}
+  bodyClass="quiz-page"
+  themeColor="#F6F7F9"
+>
+  <div class="qz-page">
+    <SiteHeader variant="quiz" label={meta.title} meta={meta.duration} />
+    <main class="qz-shell" id="quiz-app" data-slug={meta.slug}>
+      <noscript>
+        <p class="qz-noscript">需要开启 JavaScript 才能开始测试。</p>
+      </noscript>
+    </main>
+    <footer class="qz-footer">
+      <span class="qz-footer-brand">工位研究所 · {meta.title}</span>
+      <span class="qz-footer-legal">{LEGAL_DISCLAIMER}</span>
+    </footer>
+  </div>
+
+  <script>
+    import '../scripts/quiz-engine';
+  </script>
+</BaseLayout>

@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import '../styles/survive-ep.css';
+const nextSites = getRecommendations('survive-ep', 3);
+---
+
+<BaseLayout
+  title="你在公司能活过第几集？· 职场生存爽剧测试 | 工位研究所"
+  description="5 回合荒诞职场冒险，KPI、精神值、人缘实时结算。选错会在第 2 集提前杀青，通关解锁 6 种结局与定档海报。"
+  bodyClass="set-page"
+  themeColor="#F1EFEC"
+>
+  <SiteHeader variant="survive" label="你在公司能活过第几集？" meta="5 回合职场冒险" />
+
+  <main class="set-main">
+    <!-- ==================== 开场 ==================== -->
+    <section id="view-intro" class="set-view" aria-label="开场">
+      <div class="set-intro">
+        <h1 class="set-title">你在公司<br />能活过第几集？</h1>
+        <p class="set-lead">5 回合荒诞冒险。演到大结局，还是第 2 集杀青？</p>
+
+        <div class="set-intro-visual" aria-hidden="true">
+          <div class="clap clap--intro">
+            <div class="clap-top"></div>
+            <div class="clap-body">
+              <div class="clap-kicker">
+                <span>工位研究所 出品</span>
+                <span>本季 5 集</span>
+              </div>
+              <div class="clap-title">今天这场戏，<br />演到第几集？</div>
+              <div class="clap-foot">
+                <span>KPI</span>
+                <span>精神值</span>
+                <span>人缘</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="ep-start" class="ep-btn ep-btn--primary ep-start-btn" type="button">
+          <span>开拍第 1 集</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="set-meta">5 回合 · 3 项状态 · 50 秒 · 可回退</p>
+      </div>
+    </section>
+
+    <!-- ==================== 答题：片场 ==================== -->
+    <section id="view-quiz" class="set-view" aria-label="职场冒险" hidden>
+      <div class="ep-status" id="ep-status">
+        <div class="ep-status-inner">
+          <div class="ep-status-meta">
+            <span class="ep-status-title">实时状态</span>
+            <span class="ep-status-ep">第 <strong id="ep-current">1</strong> 集 / 共 5 集</span>
+          </div>
+          <div class="ep-bars">
+            <div class="ep-bar ep-bar--kpi">
+              <div class="ep-bar-head">
+                <span class="ep-bar-label">KPI</span>
+                <strong class="ep-bar-num" id="stat-kpi">58</strong>
+              </div>
+              <div class="ep-bar-track"><span class="ep-bar-fill" id="fill-kpi"></span></div>
+            </div>
+            <div class="ep-bar ep-bar--spirit">
+              <div class="ep-bar-head">
+                <span class="ep-bar-label">精神值</span>
+                <strong class="ep-bar-num" id="stat-spirit">64</strong>
+              </div>
+              <div class="ep-bar-track"><span class="ep-bar-fill" id="fill-spirit"></span></div>
+            </div>
+            <div class="ep-bar ep-bar--rel">
+              <div class="ep-bar-head">
+                <span class="ep-bar-label">人缘</span>
+                <strong class="ep-bar-num" id="stat-rel">50</strong>
+              </div>
+              <div class="ep-bar-track"><span class="ep-bar-fill" id="fill-rel"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep-stage">
+        <article class="scene-card">
+          <p class="scene-slug" id="scene-slug"></p>
+          <h2 class="scene-title" id="scene-title"></h2>
+          <p class="scene-narrative" id="scene-narrative"></p>
+
+          <div class="scene-choices" id="scene-choices" role="group" aria-label="选择你的反应"></div>
+
+          <div class="scene-result" id="scene-result" aria-live="polite" hidden>
+            <div class="scene-deltas" id="scene-deltas"></div>
+            <p class="scene-result-text" id="scene-result-text"></p>
+            <button id="ep-next" class="ep-btn ep-btn--primary ep-next-btn" type="button">
+              <span id="ep-next-label">下一集</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="scene-foot">
+            <button id="ep-quit" class="ep-text-btn" type="button">不演了，回片头</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 大结局 ==================== -->
+    <section id="view-result" class="set-view" aria-label="大结局" hidden>
+      <div class="set-result">
+        <div class="result-head">
+          <h2 class="result-title">你的大结局已上映</h2>
+          <p class="result-sub">存张高清海报，配文发出去，让同事猜你活到第几集。</p>
+        </div>
+
+        <div class="result-layout">
+          <article class="ep-poster" id="ep-poster" aria-label="剧集定档海报">
+            <div class="poster-stripes" aria-hidden="true"></div>
+            <div class="poster-inner">
+              <div class="poster-meta">
+                <span>工位研究所 出品 · 职场荒诞系列剧</span>
+                <span class="poster-meta-en">SURVIVED</span>
+              </div>
+
+              <div class="poster-ep-row">
+                <p class="poster-ep">
+                  <span>第</span><strong id="ep-number">42</strong><span>集</span>
+                </p>
+                <div class="poster-seal" aria-hidden="true">
+                  <strong>存活确认</strong>
+                  <span>EP.<span id="ep-number-en">42</span></span>
+                </div>
+              </div>
+
+              <h3 class="poster-headline" id="ep-headline"></h3>
+              <p class="poster-genre" id="ep-genre"></p>
+
+              <div class="poster-role">
+                <span>角色定位</span>
+                <strong id="ep-role"></strong>
+              </div>
+
+              <blockquote class="poster-quote" id="ep-quote"></blockquote>
+
+              <div class="poster-note">
+                <p class="poster-note-label">编剧寄语</p>
+                <p class="poster-note-text" id="ep-writer-note"></p>
+              </div>
+
+              <div class="poster-credits">
+                <span>领衔主演：每一位还没递辞呈的打工人</span>
+                <span id="ep-credits-ep">工位研究所 · 第 42 集</span>
+              </div>
+            </div>
+            <div class="poster-stripes poster-stripes--foot" aria-hidden="true"></div>
+          </article>
+
+          <aside class="result-actions">
+            <div class="ep-card">
+              <h3 class="ep-card-title">保存定档海报</h3>
+              <p class="ep-card-note">
+                自动下载高清 PNG；手机点一下弹出海报，长按直接存。
+              </p>
+              <div class="action-stack">
+                <button id="ep-download" class="ep-btn ep-btn--primary ep-btn--full" type="button">
+                  <span>保存定档海报 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="ep-copy" class="ep-btn ep-btn--outline ep-btn--full" type="button">
+                  <span id="ep-copy-label">复制配文</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="ep-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览</p>
+              <div class="caption-preview" id="ep-caption"></div>
+              <div class="action-secondary">
+                <button id="ep-restart" class="ep-btn ep-btn--ghost ep-btn--full" type="button">从第 1 集重拍</button>
+              </div>
+            </div>
+
+            <div class="ep-final">
+              <p class="ep-final-title">终局数据</p>
+              <div class="ep-final-grid">
+                <div class="ep-final-item ep-final-item--kpi">
+                  <span>KPI</span>
+                  <strong id="final-kpi">58</strong>
+                </div>
+                <div class="ep-final-item ep-final-item--spirit">
+                  <span>精神值</span>
+                  <strong id="final-spirit">64</strong>
+                </div>
+                <div class="ep-final-item ep-final-item--rel">
+                  <span>人缘</span>
+                  <strong id="final-rel">50</strong>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-survive">
+          <h3 class="cross-title" id="cross-title-survive">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {nextSites.map((site) => (
+              <a
+                class="cross-card"
+                href={withBase(`/${site.slug}/`)}
+                style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+              >
+                <span class="cross-zone">{site.zoneLabel}</span>
+                <span class="cross-name">{site.title}</span>
+                <span class="cross-line">{site.hook}。</span>
+                <span class="cross-cta">
+                  {site.cta} <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="zone-footer set-footer">
+    <span>工位研究所 · 你在公司能活过第几集？</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <!-- 提前杀青彩蛋 -->
+  <div id="wrap-overlay" class="wrap-overlay" hidden>
+    <div class="wrap-backdrop" data-wrap-close></div>
+    <div class="wrap-panel" role="dialog" aria-modal="true" aria-labelledby="wrap-title">
+      <div class="wrap-stripes" aria-hidden="true"></div>
+      <p class="wrap-kicker" id="wrap-kicker"></p>
+      <h2 class="wrap-title" id="wrap-title"></h2>
+      <p class="wrap-body" id="wrap-body"></p>
+      <p class="wrap-sub" id="wrap-sub"></p>
+      <div class="wrap-actions">
+        <button id="kill-rollback" class="ep-btn ep-btn--primary ep-btn--full" type="button">
+          倒回第 2 集重选
+        </button>
+        <button id="kill-restart" class="ep-btn ep-btn--outline-dark ep-btn--full" type="button">
+          从第 1 集重拍
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/survive';
+  </script>
+</BaseLayout>

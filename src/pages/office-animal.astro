@@ -1,0 +1,318 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  ANIMAL_RESULT_SCIENCE,
+  ANIMAL_SCIENCE_NOTE,
+  METRIC_LABELS,
+  RESULTS,
+  SCENES,
+} from '../lib/office-animal-core';
+import { animalSvg } from '../lib/office-animal-art';
+import '../styles/office-animal.css';
+
+const nextSites = getRecommendations('office-animal', 3);
+const coverPlates = RESULTS.map((result) => ({
+  id: result.id,
+  no: result.plate,
+  name: result.name,
+  svg: animalSvg(result.id),
+}));
+---
+
+<BaseLayout
+  title="职场野生动物图鉴 · 6 幕工位观察，测你是什么动物 | 工位研究所"
+  description="6 幕工位生态情景投射，50 秒测出你的职场野生动物：工位水豚、警觉狐獴、深夜猫头鹰、卷王边牧、慢充树懒、摸鱼小浣熊。领一张自然博物馆图鉴卡。"
+  bodyClass="animal-page"
+  themeColor="#F3ECE0"
+>
+  <SiteHeader variant="quiz" label="职场野生动物图鉴" meta="6 幕观察" />
+
+  <main class="an-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="an-view an-view--cover" aria-label="开场">
+      <div class="an-cover">
+        <div class="an-cover-head">
+          <p class="an-cover-meta">社交搭子 · 情景投射 · 约 50 秒</p>
+          <h1 class="an-cover-title">职场野生动物图鉴</h1>
+          <p class="an-cover-lead">6 幕工位观察，看看你是什么动物。</p>
+        </div>
+
+        <div class="an-cover-visual" aria-hidden="true">
+          <div class="cover-guide">
+            <div class="cover-guide-spine"></div>
+            <div class="cover-guide-body">
+              <div class="cover-guide-top">
+                <span>工位研究所 · 自然观察室</span>
+                <span>VOL. 06</span>
+              </div>
+              <div class="cover-guide-title">
+                <strong>职场野生动物图鉴</strong>
+                <small>FIELD GUIDE TO OFFICE FAUNA</small>
+              </div>
+              <div class="cover-plates">
+                {
+                  coverPlates.map((plate) => (
+                    <div class="cover-plate">
+                      <span class="cover-plate-art" set:html={plate.svg} />
+                      <span class="cover-plate-name">
+                        <i>{plate.no}</i>
+                        {plate.name}
+                      </span>
+                    </div>
+                  ))
+                }
+              </div>
+              <div class="cover-guide-foot">
+                <span>6 幕工位观察</span>
+                <span class="cover-guide-bars"></span>
+                <span>你是哪只？</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="an-cover-cta">
+          <button id="an-start" class="an-btn an-btn--primary an-start-btn" type="button">
+            <span>翻开图鉴，开始观察</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="an-cover-note">点选项自动进下一幕 · 随时可返回上一题</p>
+          <p class="an-science">{ANIMAL_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 观察：6 幕情景投射 ==================== -->
+    <section id="view-quiz" class="an-view an-view--quiz" aria-label="工位生态观察" hidden>
+      <div class="an-quiz">
+        <header class="an-quiz-head">
+          <div class="an-quiz-row">
+            <span class="scene-step">第 <strong id="scene-current">1</strong> / {SCENES.length} 幕</span>
+            <button id="an-quit" class="an-text-btn" type="button">退出重测</button>
+          </div>
+          <div
+            class="scene-progress"
+            id="scene-progress"
+            role="progressbar"
+            aria-label="观察进度"
+            aria-valuemin="0"
+            aria-valuemax={SCENES.length}
+            aria-valuenow="0"
+          >
+            {SCENES.map((_, index) => <i data-seg={index} />)}
+          </div>
+        </header>
+
+        <div class="scene-stage" id="scene-stage">
+          <p class="scene-meta">
+            <span class="scene-code" id="scene-code">MON 08:58</span>
+            <span class="scene-sep" aria-hidden="true">/</span>
+            <span class="scene-title" id="scene-title">周一早会开麦前 30 秒</span>
+          </p>
+          <h2 class="scene-prompt" id="scene-prompt">离开麦还有 30 秒，你正在…</h2>
+          <div class="scene-options" id="scene-options" role="group" aria-labelledby="scene-prompt">
+            {
+              ['A', 'B', 'C', 'D'].map((letter, index) => (
+                <button
+                  class="scene-option"
+                  id={`scene-opt-${index}`}
+                  data-choice={index}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="scene-opt-tag">{letter}</span>
+                  <span class="scene-opt-text" />
+                </button>
+              ))
+            }
+          </div>
+          <div class="scene-feedback">
+            <p class="scene-hint" id="scene-hint">选一幕最像你的反应，自动翻到下一幕。</p>
+            <div class="scene-note" id="scene-note" role="status" aria-live="polite" hidden>
+              <span class="scene-note-label">生态观察员手记</span>
+              <p class="scene-note-text" id="scene-note-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-foot">
+          <button id="scene-back" class="scene-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <p class="scene-tip">可随时回改上一幕</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：职场野生动物图鉴卡 ==================== -->
+    <section id="view-result" class="an-view an-view--result" aria-label="测试结果" hidden>
+      <div class="an-result">
+        <div class="an-result-head">
+          <h2 class="an-result-title" id="result-title" tabindex="-1">你的图鉴卡，已归档</h2>
+          <p class="an-result-sub">存下这张图鉴卡，@ 那个最像的同事一起入册。</p>
+          <p class="an-result-science">{ANIMAL_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="an-result-layout">
+          <article class="spec-card" id="spec-card" aria-label="职场野生动物图鉴卡">
+            <span class="spec-band" aria-hidden="true"></span>
+            <div class="spec-inner">
+              <header class="spec-head">
+                <div class="spec-brand">
+                  <span class="spec-brand-name">工位研究所 · 职场野生动物图鉴</span>
+                  <span class="spec-brand-en">FIELD GUIDE TO OFFICE FAUNA</span>
+                </div>
+                <div class="spec-no">
+                  <span>SPECIMEN NO.</span>
+                  <strong id="spec-no">OA-06-01</strong>
+                </div>
+              </header>
+
+              <div class="spec-hero">
+                <figure class="spec-plate">
+                  <div class="spec-plate-arch">
+                    <div class="spec-art" id="spec-art"></div>
+                  </div>
+                  <figcaption class="spec-plate-cap">
+                    PLATE <span id="spec-plate-no">01</span> · 图版
+                  </figcaption>
+                </figure>
+                <div class="spec-titleblock">
+                  <p class="spec-role" id="spec-role">情绪稳态大师</p>
+                  <h3 class="spec-name" id="spec-name">工位水豚</h3>
+                  <p class="spec-latin" id="spec-latin">Capybara Officinalis</p>
+                  <p class="spec-tagline" id="spec-tagline">天塌下来，先喝口温水。</p>
+                </div>
+              </div>
+
+              <section class="spec-section spec-verdict">
+                <p class="spec-label">生态判词 · FIELD VERDICT</p>
+                <p class="spec-verdict-text" id="spec-verdict"></p>
+              </section>
+
+              <section class="spec-section spec-archive">
+                <div class="spec-habitat">
+                  <p class="spec-label">栖息档案 · HABITAT</p>
+                  <dl class="spec-habitat-list">
+                    <div class="spec-habitat-row">
+                      <dt>活跃时段</dt>
+                      <dd id="spec-hours"></dd>
+                    </div>
+                    <div class="spec-habitat-row">
+                      <dt>领地习惯</dt>
+                      <dd id="spec-territory"></dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="spec-metrics">
+                  <p class="spec-label">生态指数 · FIELD METRICS</p>
+                  <div class="spec-metric-row">
+                    {
+                      METRIC_LABELS.map((metric) => (
+                        <div class="spec-metric" data-metric={metric.key}>
+                          <span class="spec-metric-label">{metric.label}</span>
+                          <span class="spec-metric-value">
+                            <strong id={`metric-${metric.key}`}>0</strong>
+                            <small>/100</small>
+                          </span>
+                          <span class="spec-metric-track">
+                            <i id={`metric-bar-${metric.key}`} />
+                          </span>
+                        </div>
+                      ))
+                    }
+                  </div>
+                </div>
+              </section>
+
+              <section class="spec-section spec-social">
+                <div class="spec-buddy">
+                  <p class="spec-label">天选动物搭子 · 建议直接 @TA 来测</p>
+                  <p class="spec-buddy-name" id="spec-buddy">卷王边牧</p>
+                  <p class="spec-buddy-note" id="spec-buddy-note"></p>
+                </div>
+                <div class="spec-rival">
+                  <p class="spec-label">工位天敌 · NATURAL RIVAL</p>
+                  <p class="spec-rival-name" id="spec-rival"></p>
+                </div>
+                <blockquote class="spec-feed">
+                  <p class="spec-label">投喂指南 · HOW TO FEED</p>
+                  <p class="spec-feed-text" id="spec-feed"></p>
+                </blockquote>
+              </section>
+
+              <p class="spec-meta" id="spec-meta">OBSERVED 2026.12.26 · OA-06-01</p>
+              <p class="spec-legal">{LEGAL_DISCLAIMER}</p>
+            </div>
+          </article>
+
+          <aside class="an-actions">
+            <div class="an-action-card">
+              <h3 class="an-action-title">保存这张图鉴卡</h3>
+              <p class="an-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="an-action-stack">
+                <button id="an-download" class="an-btn an-btn--primary an-btn--full" type="button">
+                  <span id="an-download-label">保存图鉴卡 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="an-copy" class="an-btn an-btn--outline an-btn--full" type="button">
+                  <span id="an-copy-label">复制配文</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="an-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览</p>
+              <div class="caption-preview" id="an-caption"></div>
+              <div class="an-action-secondary">
+                <button id="an-restart" class="an-btn an-btn--ghost an-btn--full" type="button">
+                  重新观察一次
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-an">
+          <h3 class="cross-title" id="cross-title-an">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="an-noscript">需要开启 JavaScript 才能开始观察。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer an-footer">
+    <span>工位研究所 · 职场野生动物图鉴</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/office-animal';
+  </script>
+</BaseLayout>

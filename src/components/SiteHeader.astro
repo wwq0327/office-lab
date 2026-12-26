@@ -1,0 +1,47 @@
+---
+import { withBase } from '../lib/url';
+
+interface Props {
+  variant: 'home' | 'badge' | 'banwei' | 'survive' | 'quiz' | 'fit';
+  label?: string;
+  meta?: string;
+}
+
+const { variant, label, meta } = Astro.props;
+---
+
+<header class:list={['topbar', `topbar--${variant}`]}>
+  <div class="topbar-inner">
+    {
+      variant === 'home' ? (
+        <>
+          <a class="topbar-brand" href={withBase('/')}>
+            工位研究所
+          </a>
+          {meta && (
+            <a class="topbar-meta" href="#specimens">
+              {meta} <span aria-hidden="true">↓</span>
+            </a>
+          )}
+        </>
+      ) : (
+        <>
+          <div class="topbar-zone">
+            <a class="topbar-back" href={withBase('/')}>
+              <span aria-hidden="true">←</span> 工位研究所
+            </a>
+            {label && (
+              <>
+                <span class="topbar-divider" aria-hidden="true">
+                  /
+                </span>
+                <span class="topbar-label">{label}</span>
+              </>
+            )}
+          </div>
+          {meta && <span class="topbar-meta">{meta}</span>}
+        </>
+      )
+    }
+  </div>
+</header>

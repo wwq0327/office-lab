@@ -1,0 +1,622 @@
+/* ==========================================================================
+   Specimen art: miniature desk objects rendered with HTML + SVG only
+   Shared by the homepage gallery cards and quiz cover sheets.
+   ========================================================================== */
+.specimen-art {
+  --sa-accent: #2352ff;
+  --sa-ink: #1b3fcb;
+  --sa-soft: #e8edff;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 18px 14px;
+  color: #12161f;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
+.specimen-art i,
+.specimen-art em,
+.specimen-art b,
+.specimen-art strong {
+  font-style: normal;
+}
+
+/* ---------- 1. Lanyard badge ---------- */
+.sa-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-2deg);
+}
+
+.sa-badge-strap {
+  width: 68px;
+  height: 22px;
+  margin-bottom: -8px;
+  border: 7px solid var(--sa-accent);
+  border-bottom: 0;
+  border-radius: 34px 34px 0 0;
+}
+
+.sa-badge-card {
+  position: relative;
+  width: 222px;
+  padding: 10px 14px 11px;
+  border: 2px solid #12161f;
+  border-radius: 12px;
+  background: #fdfdff;
+  box-shadow: 5px 6px 0 rgba(35, 82, 255, 0.2), 0 14px 22px -14px rgba(18, 22, 31, 0.4);
+}
+
+.sa-badge-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sa-badge-serial {
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-badge-perf {
+  margin: 7px -14px 8px;
+  border-top: 1px dashed #c3ccdb;
+}
+
+.sa-badge-photo {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 5px;
+  border: 2px solid var(--sa-accent);
+  border-radius: 50%;
+  background: var(--sa-soft);
+}
+
+.sa-badge-photo svg {
+  width: 42px;
+  height: 42px;
+}
+
+.sa-badge-role {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sa-badge-dept {
+  text-align: center;
+  color: #4d5a6e;
+}
+
+.sa-badge-chop {
+  position: absolute;
+  right: -14px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--sa-accent);
+  border-radius: 50%;
+  background: rgba(253, 253, 255, 0.94);
+  box-shadow: inset 0 0 0 2px #fdfdff, inset 0 0 0 3px rgba(35, 82, 255, 0.45);
+  color: var(--sa-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(-11deg);
+}
+
+/* ---------- 2. Lab slip ---------- */
+.sa-lab {
+  position: relative;
+  width: 248px;
+  padding: 9px 12px 10px;
+  border: 1.5px solid #b9d7d1;
+  border-top: 4px solid var(--sa-accent);
+  border-radius: 3px 3px 8px 8px;
+  background: #fbfefd;
+  box-shadow: 0 14px 22px -16px rgba(10, 60, 54, 0.45);
+  transform: rotate(1.5deg);
+}
+
+.sa-lab-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-lab-title {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0e2320;
+}
+
+.sa-lab-result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 4px 0;
+  border-top: 1px solid #cfe4df;
+  border-bottom: 1px solid #cfe4df;
+  color: #4f6b65;
+}
+
+.sa-lab-result strong {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-lab-result small {
+  margin-left: 1px;
+  font-size: var(--fs-body);
+  font-weight: 650;
+}
+
+.sa-lab-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: 1px dashed #d9e9e5;
+  color: #283e3a;
+  white-space: nowrap;
+}
+
+.sa-lab-row b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-lab-row i {
+  color: #b93a27;
+  font-weight: 700;
+}
+
+.sa-lab-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--sa-ink);
+}
+
+.sa-lab-foot em {
+  padding: 0 5px;
+  border: 1.5px solid var(--sa-accent);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  transform: rotate(-3deg);
+}
+
+/* ---------- 3. Clapperboard ---------- */
+.sa-clap {
+  width: 232px;
+  filter: drop-shadow(0 12px 14px rgba(70, 24, 8, 0.26));
+  transform: rotate(-2deg);
+}
+
+.sa-clap-top {
+  height: 22px;
+  margin-bottom: -2px;
+  border: 2px solid #12161f;
+  border-radius: 5px 5px 3px 3px;
+  background: repeating-linear-gradient(115deg, #12161f 0 15px, #f6f7f9 15px 30px);
+  transform: rotate(-5deg);
+}
+
+.sa-clap-body {
+  position: relative;
+  padding: 9px 13px 9px;
+  border: 2px solid #12161f;
+  border-radius: 5px;
+  background: #c23f18;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.sa-clap-body::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 3px;
+}
+
+.sa-clap-kicker,
+.sa-clap-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-clap-kicker {
+  letter-spacing: 0.04em;
+}
+
+.sa-clap-title {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sa-clap-foot {
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- 5. Boarding pass ---------- */
+.sa-pass {
+  display: flex;
+  width: 244px;
+  border: 1.5px solid #cfcbe6;
+  border-top: 4px solid var(--sa-accent);
+  border-radius: 4px 4px 10px 10px;
+  background: #fcfbff;
+  box-shadow: 5px 6px 0 rgba(79, 70, 229, 0.16), 0 14px 22px -16px rgba(20, 19, 34, 0.42);
+  transform: rotate(-2deg);
+  overflow: hidden;
+}
+
+.sa-pass-main {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px 9px;
+}
+
+.sa-pass-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #5c5a78;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.sa-pass-head span:last-child {
+  color: var(--sa-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-pass-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px dashed #c4c0e3;
+}
+
+.sa-pass-end {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sa-pass-end small {
+  color: #5c5a78;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.sa-pass-end strong {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #141322;
+  white-space: nowrap;
+}
+
+.sa-pass-end--to strong {
+  color: var(--sa-ink);
+}
+
+.sa-pass-line {
+  flex: 1;
+  min-width: 14px;
+  border-top: 2px dashed var(--sa-accent);
+  opacity: 0.55;
+}
+
+.sa-pass-dest {
+  margin-top: 6px;
+  color: var(--sa-ink);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-pass-stub {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  width: 52px;
+  padding: 8px 5px 9px;
+  border-left: 1.5px dashed #c4c0e3;
+  background: var(--sa-soft);
+}
+
+.sa-pass-gate {
+  color: var(--sa-ink);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.sa-pass-stub strong {
+  color: #141322;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1;
+}
+
+.sa-pass-bars {
+  width: 34px;
+  height: 26px;
+  background: repeating-linear-gradient(
+    90deg,
+    #141322 0 2px,
+    transparent 2px 4px,
+    #141322 4px 5px,
+    transparent 5px 7px,
+    #141322 7px 10px,
+    transparent 10px 12px
+  );
+}
+
+/* ---------- 4. Boss chat ---------- */
+.sa-chat {
+  width: 272px;
+  border: 1px solid #d4dae5;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 14px 24px -18px rgba(18, 22, 31, 0.42);
+  overflow: hidden;
+  transform: rotate(1deg);
+}
+
+.sa-chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #e3e7ee;
+  background: var(--sa-soft);
+  color: var(--sa-ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.sa-chat-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sa-chat-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sa-accent);
+  opacity: 0.55;
+}
+
+.sa-chat-time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.sa-chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+}
+
+.sa-chat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sa-chat-row--me {
+  justify-content: flex-end;
+}
+
+.sa-chat-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #12161f;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.sa-chat-row--me .sa-chat-avatar {
+  background: var(--sa-accent);
+}
+
+.sa-chat-bubble {
+  max-width: 200px;
+  padding: 6px 9px;
+  border: 1px solid #dfe4ec;
+  border-radius: 3px 10px 10px 10px;
+  background: #f5f7fa;
+  line-height: 1.45;
+}
+
+.sa-chat-row--me .sa-chat-bubble {
+  border-color: transparent;
+  border-radius: 10px 3px 10px 10px;
+  background: var(--sa-accent);
+  color: #ffffff;
+}
+
+.sa-chat-note {
+  align-self: center;
+  padding: 2px 8px;
+  border: 1px dashed var(--sa-accent);
+  border-radius: 4px;
+  color: var(--sa-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 360px) {
+  .specimen-art {
+    padding: 14px 6px;
+  }
+
+  .sa-chat {
+    width: 250px;
+  }
+}
+
+/* ---------- 6. Field guide specimen (office-animal) ---------- */
+.specimen-art--guide {
+  padding: 26px 10px 20px;
+}
+
+.sa-guide {
+  display: flex;
+  width: 214px;
+  border: 1.5px solid #cdbb9b;
+  border-radius: 2px 8px 8px 2px;
+  background: #fbf6ec;
+  box-shadow: 5px 6px 0 rgba(180, 83, 9, 0.16), 0 14px 22px -16px rgba(43, 33, 24, 0.45);
+  color: #2b2118;
+  transform: rotate(-1.6deg);
+  overflow: hidden;
+}
+
+.sa-guide-spine {
+  flex: none;
+  width: 7px;
+  border-right: 1px solid #cdbb9b;
+  background: linear-gradient(180deg, #b45309, #d97706 60%, #f0b15c);
+}
+
+.sa-guide-body {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px 0;
+}
+
+.sa-guide-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1.2px solid #2b2118;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #7a6a55;
+  white-space: nowrap;
+}
+
+.sa-guide-head span:last-child {
+  color: #b45309;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-guide-title {
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2b2118;
+  white-space: nowrap;
+}
+
+.sa-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.sa-guide-cell {
+  display: block;
+  height: 38px;
+  border: 1px solid #e1d3b8;
+  border-radius: 2px;
+  background: #f3e7d0;
+  overflow: hidden;
+}
+
+.sa-guide-cell svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-guide-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px -8px 0;
+  padding: 4px 8px;
+  border-top: 1.5px dashed #cdbb9b;
+  background: #fbf0dc;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #4a3b2c;
+  white-space: nowrap;
+}
+
+.sa-guide-bars {
+  flex: 1;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    #2b2118 0 2px,
+    transparent 2px 4px,
+    #2b2118 4px 5px,
+    transparent 5px 7px
+  );
+  opacity: 0.75;
+}
