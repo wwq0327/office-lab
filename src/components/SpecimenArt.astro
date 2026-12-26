@@ -6,10 +6,31 @@ import { starSvg } from '../lib/hidden-talent-art';
 import { stampSvg } from '../lib/work-buddy-art';
 import { shieldSvg } from '../lib/boundary-shield-art';
 import { barcodeSvg } from '../lib/salary-ratio-art';
+import { batterySvg } from '../lib/social-battery-art';
+import { tkiSvg } from '../lib/comm-style-art';
+import { exitManSvg } from '../lib/friday-escape-art';
+import { permitSealSvg } from '../lib/side-hustle-art';
+import { chillSealSvg } from '../lib/chill-index-art';
 import '../styles/specimen-art.css';
 
 interface Props {
-  kind: 'badge' | 'lab' | 'clap' | 'chat' | 'pass' | 'guide' | 'ct' | 'talent' | 'flyer' | 'shield' | 'receipt';
+  kind:
+    | 'badge'
+    | 'lab'
+    | 'clap'
+    | 'chat'
+    | 'pass'
+    | 'guide'
+    | 'ct'
+    | 'talent'
+    | 'flyer'
+    | 'shield'
+    | 'receipt'
+    | 'battery'
+    | 'manual'
+    | 'exitpass'
+    | 'permit'
+    | 'chillpass';
   accent: string;
   accentInk: string;
   accentSoft: string;
@@ -35,6 +56,11 @@ const talentStar = starSvg({
 const buddyStamp = stampSvg('unknown', { className: 'sa-flyer-stamp-svg' });
 const boundaryShield = shieldSvg({ score: 72, className: 'sa-shield-svg' });
 const receiptBarcode = barcodeSvg({ seed: 'SR11-0327', className: 'sa-receipt-barcode-svg' });
+const batterySpecimen = batterySvg({ percent: 42, className: 'sa-battery-svg' });
+const manualPlot = tkiSvg({ assert: 88, coop: 86, className: 'sa-manual-plot-svg' });
+const exitMan = exitManSvg({ className: 'sa-exitpass-man-svg' });
+const permitSeal = permitSealSvg({ className: 'sa-permit-seal-svg' });
+const chillSeal = chillSealSvg({ className: 'sa-chillpass-seal-svg' });
 ---
 
 <div
@@ -313,6 +339,29 @@ const receiptBarcode = barcodeSvg({ seed: 'SR11-0327', className: 'sa-receipt-ba
   }
 
   {
+    kind === 'battery' && (
+      <div class="sa-battery">
+        <div class="sa-battery-head">
+          <span>电池健康</span>
+          <span>SB-12</span>
+        </div>
+        <div class="sa-battery-main">
+          <div class="sa-battery-num">
+            <strong>42</strong>
+            <small>%</small>
+          </div>
+          <span class="sa-battery-icon" set:html={batterySpecimen} />
+        </div>
+        <p class="sa-battery-label">精准控电平衡机</p>
+        <div class="sa-battery-foot">
+          <span>6 幕实时掉电</span>
+          <span>第 12 号</span>
+        </div>
+      </div>
+    )
+  }
+
+  {
     kind === 'receipt' && (
       <div class="sa-receipt">
         <div class="sa-receipt-head">
@@ -340,6 +389,93 @@ const receiptBarcode = barcodeSvg({ seed: 'SR11-0327', className: 'sa-receipt-ba
         </div>
         <div class="sa-receipt-barcode" set:html={receiptBarcode} />
         <p class="sa-receipt-caption">第 11 号 · 工位性价比小票</p>
+      </div>
+    )
+  }
+
+  {
+    kind === 'manual' && (
+      <div class="sa-manual">
+        <div class="sa-manual-head">
+          <span>职场沟通说明书</span>
+          <span>CM-13</span>
+        </div>
+        <div class="sa-manual-main">
+          <div class="sa-manual-copy">
+            <p class="sa-manual-title">共赢翻译官</p>
+            <p class="sa-manual-plane">高立场 · 高协作</p>
+          </div>
+          <span class="sa-manual-chart" set:html={manualPlot} />
+        </div>
+        <div class="sa-manual-rules">
+          <span><b>01</b> 分歧摆上桌</span>
+          <span><b>02</b> 底线说清楚</span>
+          <span><b>03</b> 需求直接讲</span>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'exitpass' && (
+      <div class="sa-exitpass">
+        <div class="sa-exitpass-bar">
+          <span class="sa-exitpass-man" set:html={exitMan} />
+          <div class="sa-exitpass-bar-copy">
+            <span>EXIT · 逃生通行证</span>
+            <span>FE-14 · FRIDAY ESCAPE</span>
+          </div>
+        </div>
+        <div class="sa-exitpass-body">
+          <p class="sa-exitpass-label">成功打卡时间</p>
+          <p class="sa-exitpass-clock">18:00:01</p>
+          <p class="sa-exitpass-title">丝滑隐身战神</p>
+          <div class="sa-exitpass-rule" />
+          <p class="sa-exitpass-note">17:55 → 18:00 · 5 幕倒计时逃生</p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'permit' && (
+      <div class="sa-permit">
+        <div class="sa-permit-bar">
+          <div class="sa-permit-bar-copy">
+            <span>副业试水许可</span>
+            <span>SIDE-HUSTLE PERMIT</span>
+          </div>
+          <span class="sa-permit-seal" set:html={permitSeal} />
+        </div>
+        <div class="sa-permit-body">
+          <p class="sa-permit-no">NO. SH15-0244 · 第 15 号</p>
+          <p class="sa-permit-title">技能变现手艺人</p>
+          <div class="sa-permit-rule" />
+          <p class="sa-permit-truth">你会的那点「顺手」，在别人那儿叫专业。</p>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'chillpass' && (
+      <div class="sa-chillpass">
+        <div class="sa-chillpass-head">
+          <div class="sa-chillpass-head-copy">
+            <span>CHILL PASS</span>
+            <span>人生松弛感通行证</span>
+          </div>
+          <span class="sa-chillpass-seal" set:html={chillSeal} />
+        </div>
+        <p class="sa-chillpass-no">NO. CH16-0328 · 第 16 号</p>
+        <div class="sa-chillpass-hero">
+          <strong>84</strong>
+          <small>/ 100</small>
+          <em>晴朗 · 松弛</em>
+        </div>
+        <p class="sa-chillpass-title">自带柔光云朵体</p>
+        <div class="sa-chillpass-rule" />
+        <p class="sa-chillpass-verdict">把日子过成自己的节奏。</p>
       </div>
     )
   }

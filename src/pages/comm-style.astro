@@ -1,0 +1,354 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  COMM_STYLE_RESULT_SCIENCE,
+  COMM_STYLE_SCIENCE_NOTE,
+  SCENES,
+  scoreCommStyle,
+} from '../lib/comm-style-core';
+import { tkiSvg } from '../lib/comm-style-art';
+import {
+  buildCommStyleCaption,
+  formatCommStyleDate,
+  payloadFromScore,
+  type CommStyleExportPayload,
+} from '../lib/comm-style';
+import '../styles/comm-style.css';
+
+const nextSites = getRecommendations('comm-style', 3);
+const samplePicks: [number, number, number, number, number] = [1, 1, 1, 1, 0];
+const initialDate = formatCommStyleDate(new Date());
+const initial: CommStyleExportPayload = payloadFromScore(scoreCommStyle(samplePicks), initialDate);
+const initialChartSvg = tkiSvg({
+  assert: initial.assert,
+  coop: initial.coop,
+  className: 'cm-chart-svg',
+});
+const firstScene = SCENES[0];
+const initialCaption = buildCommStyleCaption(initial);
+---
+
+<BaseLayout
+  title="职场沟通风格诊断 · 5 幕职场分歧测出你的沟通说明书 | 工位研究所"
+  description="5 幕真实职场沟通分歧沙盘 × 4 个选项，顶部「立场硬度 / 协作温度」双轴实时更新，可返回上一题；45 秒测出你的 TKI 沟通坐标与 5 种沟通人设，生成一张可截图发给同事的「职场沟通说明书」（一句大实话、3 条使用守则、最容易踩的沟通暗礁），还能用专属链接和同事解锁双人沟通合拍报告。参考托马斯-基尔曼冲突处理模型（TKI），仅供娱乐与自我觉察。"
+  bodyClass="cm-page"
+  themeColor="#EAF4FA"
+>
+  <SiteHeader variant="quiz" label="职场沟通风格诊断" meta="5 幕分歧沙盘" />
+
+  <main class="cm-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="cm-view cm-view--cover" aria-label="开场">
+      <div class="cm-cover">
+        <div class="cm-cover-head">
+          <p class="cm-cover-meta">社交搭子 · TKI 双轴沟通沙盘 · 约 45 秒</p>
+          <h1 class="cm-cover-title">职场沟通<br class="cm-cover-br" />风格诊断</h1>
+          <p class="cm-cover-lead">5 幕职场分歧，测出你的沟通说明书和 3 条协作守则。</p>
+          <p class="cm-cover-invite" id="cm-cover-invite" hidden></p>
+        </div>
+
+        <div class="cm-cover-visual" aria-hidden="true">
+          <article class="cm-manual cm-cover-card">
+            <header class="cm-head">
+              <p class="cm-brand">工位研究所 · 职场沟通说明书</p>
+              <p class="cm-serial">NO. <b>{initial.serial}</b></p>
+            </header>
+            <p class="cm-sub">COMMUNICATION MANUAL · {initialDate}</p>
+
+            <div class="cm-hero">
+              <p class="cm-model">{initial.style.model} · {initial.style.en}</p>
+              <div class="cm-hero-copy">
+                <p class="cm-title cm-title--cover">{initial.style.title}</p>
+                <p class="cm-tki">{initial.style.plane} · {initial.style.tki}</p>
+              </div>
+              <figure class="cm-chart">
+                <p class="cm-chart-axis">协作温度 ↑</p>
+                <div class="cm-chart-plot" set:html={initialChartSvg} />
+                <p class="cm-chart-axis cm-chart-axis--x">立场硬度 →</p>
+                <p class="cm-chart-read">立场 {initial.assert} · 协作 {initial.coop}</p>
+              </figure>
+            </div>
+
+            <div class="cm-rule" aria-hidden="true"></div>
+            <p class="cm-section-label">一句大实话 <span>THE TRUTH</span></p>
+            <p class="cm-cover-truth">{initial.style.truth}</p>
+            <p class="cm-cover-foot">工位研究所 · 职场沟通风格诊断 · 第 13 号</p>
+          </article>
+        </div>
+
+        <div class="cm-cover-cta">
+          <button id="cm-start" class="cm-btn cm-btn--primary cm-start-btn" type="button">
+            <span>开始诊断沟通风格</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="cm-cover-note">5 幕 × 4 选项 · 可返回上一题 · 双轴实时更新</p>
+          <p class="cm-science">{COMM_STYLE_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：5 幕职场分歧沙盘 ==================== -->
+    <section id="view-quiz" class="cm-view cm-view--quiz" aria-label="职场分歧沙盘" hidden>
+      <div class="cm-quiz">
+        <div class="cm-live" id="cm-live">
+          <div class="cm-live-head">
+            <span class="cm-live-kicker">实时沟通双轴</span>
+            <span class="cm-live-read" id="cm-live-read">立场 50 · 协作 50</span>
+          </div>
+          <div class="cm-axis-row">
+            <span class="cm-axis-name">立场硬度</span>
+            <div
+              class="cm-axis-bar cm-axis-bar--assert"
+              id="cm-bar-assert"
+              role="progressbar"
+              aria-label="当前立场硬度"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+            >
+              <i id="cm-fill-assert" style="width:50%" />
+              <b aria-hidden="true" />
+            </div>
+            <span class="cm-axis-val" id="cm-val-assert">50</span>
+          </div>
+          <div class="cm-axis-row">
+            <span class="cm-axis-name">协作温度</span>
+            <div
+              class="cm-axis-bar cm-axis-bar--coop"
+              id="cm-bar-coop"
+              role="progressbar"
+              aria-label="当前协作温度"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+            >
+              <i id="cm-fill-coop" style="width:50%" />
+              <b aria-hidden="true" />
+            </div>
+            <span class="cm-axis-val" id="cm-val-coop">50</span>
+          </div>
+          <p class="sr-only" id="cm-live-voice" role="status" aria-live="polite" />
+          <div
+            class="cm-progress"
+            id="cm-progress"
+            role="progressbar"
+            aria-label="诊断进度"
+            aria-valuemin="0"
+            aria-valuemax={SCENES.length}
+            aria-valuenow="0"
+          >
+            {SCENES.map((_, i) => <i data-seg={i}><b /></i>)}
+          </div>
+        </div>
+
+        <header class="cm-quiz-head">
+          <span class="cm-step">第 <strong id="cm-current">1</strong> / {SCENES.length} 幕</span>
+          <button id="cm-quit" class="cm-text-btn" type="button">退出重测</button>
+        </header>
+
+        <div class="cm-stage" id="cm-stage">
+          <p class="cm-scene-meta">
+            <span class="cm-scene-code" id="cm-scene-code">{firstScene.code}</span>
+            <span class="cm-scene-tag" id="cm-scene-tag">{firstScene.tag}</span>
+          </p>
+          <h2 class="cm-scene-title" id="cm-scene-title">{firstScene.title}</h2>
+          <p class="cm-prompt" id="cm-prompt">{firstScene.prompt}</p>
+
+          <div class="cm-options" id="cm-options" role="group" aria-labelledby="cm-prompt">
+            {
+              firstScene.options.map((option, idx) => (
+                <button
+                  class="cm-option"
+                  id={`cm-opt-${idx}`}
+                  data-index={idx}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="cm-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                  <span class="cm-opt-text" id={`cm-opt-text-${idx}`}>{option.text}</span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="cm-feedback">
+            <p class="cm-hint" id="cm-hint">选第一反应，别想太久。</p>
+            <button class="cm-note" id="cm-fb-note" type="button" hidden>
+              <span class="cm-note-text" id="cm-fb-text"></span>
+              <span class="cm-note-skip" aria-hidden="true">跳过 →</span>
+              <span class="sr-only">点击立即进入下一题</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cm-nav">
+          <button id="cm-back" class="cm-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <p class="cm-tip">选完自动进入下一幕 · 可返回改选</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：我的职场沟通说明书 ==================== -->
+    <section id="view-result" class="cm-view cm-view--result" aria-label="测试结果" hidden>
+      <div class="cm-result">
+        <div class="cm-result-head">
+          <h2 class="cm-result-title" id="result-title" tabindex="-1">
+            <span class="cm-result-line">你的职场沟通说明书，</span><span class="cm-result-line">已生成</span>
+          </h2>
+          <p class="cm-result-sub">先存下这张说明书，再把合拍链接甩给最常跟你开会的那位。</p>
+          <p class="cm-result-science">{COMM_STYLE_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="cm-result-layout">
+          <article
+            class="cm-manual cm-manual--result"
+            id="cm-card"
+            aria-label={`职场沟通说明书：${initial.style.title}`}
+          >
+            <header class="cm-head">
+              <p class="cm-brand">工位研究所 · 职场沟通说明书</p>
+              <p class="cm-serial">NO. <b id="cm-serial">{initial.serial}</b></p>
+            </header>
+            <p class="cm-sub">COMMUNICATION MANUAL · <span id="cm-date">{initialDate}</span></p>
+
+            <div class="cm-hero">
+              <p class="cm-model"><span id="cm-model">{initial.style.model}</span> · <span id="cm-en">{initial.style.en}</span></p>
+              <div class="cm-hero-copy">
+                <h3 class="cm-title" id="cm-title">{initial.style.title}</h3>
+                <p class="cm-tki" id="cm-tki">{initial.style.plane} · {initial.style.tki}</p>
+              </div>
+              <figure class="cm-chart" id="cm-chart" aria-label={`TKI 沟通坐标图：立场硬度 ${initial.assert}，协作温度 ${initial.coop}`}>
+                <p class="cm-chart-axis">协作温度 ↑</p>
+                <div class="cm-chart-plot" id="cm-chart-plot" set:html={initialChartSvg} />
+                <p class="cm-chart-axis cm-chart-axis--x">立场硬度 →</p>
+                <p class="cm-chart-read" id="cm-chart-read">立场 {initial.assert} · 协作 {initial.coop}</p>
+              </figure>
+            </div>
+
+            <div class="cm-rule" aria-hidden="true"></div>
+
+            <section class="cm-block" aria-labelledby="cm-truth-label">
+              <p class="cm-section-label" id="cm-truth-label">一句大实话 <span>THE TRUTH</span></p>
+              <p class="cm-truth" id="cm-truth">{initial.style.truth}</p>
+            </section>
+
+            <div class="cm-rule" aria-hidden="true"></div>
+
+            <section class="cm-block" aria-labelledby="cm-rules-label">
+              <p class="cm-section-label" id="cm-rules-label">跟我协作的 3 条使用守则 <span>HOW TO USE ME</span></p>
+              <ol class="cm-rules" id="cm-rules">
+                {
+                  initial.style.rules.map((rule, idx) => (
+                    <li class="cm-rule-row">
+                      <span class="cm-rule-no" aria-hidden="true">0{idx + 1}</span>
+                      <span class="cm-rule-text" id={`cm-rule-${idx}`}>{rule}</span>
+                    </li>
+                  ))
+                }
+              </ol>
+            </section>
+
+            <div class="cm-rule" aria-hidden="true"></div>
+
+            <section class="cm-block" aria-labelledby="cm-reef-label">
+              <p class="cm-section-label" id="cm-reef-label">最容易踩的沟通暗礁 <span>WATCH OUT</span></p>
+              <p class="cm-reef" id="cm-reef">{initial.style.reef}</p>
+            </section>
+
+            <section class="cm-match" id="cm-match" aria-labelledby="cm-match-label" hidden>
+              <div class="cm-rule" aria-hidden="true"></div>
+              <p class="cm-section-label cm-section-label--coop" id="cm-match-label">双人沟通合拍报告 <span>DUO MATCH</span></p>
+              <p class="cm-match-duo" id="cm-match-duo"></p>
+              <div class="cm-match-row">
+                <p class="cm-match-sub"><b id="cm-match-level"></b> · 沟通默契度</p>
+                <p class="cm-match-score"><b id="cm-match-score"></b><span>%</span></p>
+              </div>
+              <p class="cm-match-comment" id="cm-match-comment"></p>
+              <p class="cm-match-tip"><b>避坑默契提示</b><span id="cm-match-tip"></span></p>
+            </section>
+
+            <div class="cm-rule" aria-hidden="true"></div>
+
+            <footer class="cm-foot">
+              <p class="cm-legal">{LEGAL_DISCLAIMER}</p>
+              <p class="cm-meta-foot">工位研究所 · 职场沟通风格诊断 · 第 13 号</p>
+            </footer>
+          </article>
+
+          <aside class="cm-actions">
+            <div class="cm-action-card">
+              <h3 class="cm-action-title">存下你的沟通说明书</h3>
+              <p class="cm-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="cm-action-stack">
+                <button id="cm-download" class="cm-btn cm-btn--primary cm-btn--full" type="button">
+                  <span id="cm-download-label">保存说明书 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="cm-copy" class="cm-btn cm-btn--outline cm-btn--full" type="button">
+                  <span id="cm-copy-label">复制配文 · 发「沟通说明书」</span>
+                </button>
+                <button id="cm-invite" class="cm-btn cm-btn--invite cm-btn--full" type="button">
+                  <span id="cm-invite-label">邀请同事测合拍 · 复制专属链接</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="cm-toast" role="status" aria-live="polite" hidden></div>
+              <p class="cm-action-note cm-invite-note">
+                合拍玩法：专属链接自动带上你的沟通人设，同事打开测完即解锁「双人沟通合拍报告」。
+              </p>
+              <p class="caption-label">配文预览（已附带 3 条使用守则与沟通暗礁）</p>
+              <div class="caption-preview" id="cm-caption">{initialCaption}</div>
+              <div class="cm-action-secondary">
+                <button id="cm-restart" class="cm-btn cm-btn--ghost cm-btn--full" type="button">
+                  重新诊断一次
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-cm">
+          <h3 class="cross-title" id="cross-title-cm">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="cm-noscript">需要开启 JavaScript 才能诊断你的职场沟通风格。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer cm-footer">
+    <span>工位研究所 · 职场沟通风格诊断</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/comm-style';
+  </script>
+</BaseLayout>

@@ -1,0 +1,369 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  BATTERY_STATE_LABEL,
+  DIM_LABEL,
+  INITIAL_CHARGE,
+  SCENES,
+  SOCIAL_BATTERY_RESULT_SCIENCE,
+  SOCIAL_BATTERY_SCIENCE_NOTE,
+  formatSignedDelta,
+  scoreSocialBattery,
+} from '../lib/social-battery-core';
+import { batterySvg } from '../lib/social-battery-art';
+import {
+  buildSocialBatteryCaption,
+  formatSocialBatteryDate,
+  payloadFromScore,
+  type SocialBatteryExportPayload,
+} from '../lib/social-battery';
+import '../styles/social-battery.css';
+
+const nextSites = getRecommendations('social-battery', 3);
+const samplePicks: [number, number, number, number, number, number] = [2, 1, 1, 1, 1, 2];
+const initialDate = formatSocialBatteryDate(new Date());
+const initial: SocialBatteryExportPayload = payloadFromScore(scoreSocialBattery(samplePicks), initialDate);
+const initialBatterySvg = batterySvg({ percent: initial.charge, className: 'sb-battery-svg' });
+const firstScene = SCENES[0];
+const initialOptions = firstScene.options.map((option) => ({
+  text: option.text,
+  deltaText: formatSignedDelta(option.delta),
+  delta: option.delta,
+}));
+const initialCaption = buildSocialBatteryCaption(initial);
+---
+
+<BaseLayout
+  title="社交电量残余检测 · 6 幕实时掉电测你剩几格电 | 工位研究所"
+  description="6 个真实职场社交耗电瞬间，顶部实时电池电量条随选择掉电或微充，可返回上一题准确回滚；45 秒测出你的社交电量残余与 5 种电池人设，附一句电池诊断、耗电 Top 1 元凶、5 分钟极速回血法和给同事看的使用说明。参考唤醒水平与社交能耗模型，仅供娱乐与自我觉察。"
+  bodyClass="sb-page"
+  themeColor="#EAF5FC"
+>
+  <SiteHeader variant="quiz" label="社交电量残余检测" meta="6 幕实时掉电" />
+
+  <main class="sb-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="sb-view sb-view--cover" aria-label="开场">
+      <div class="sb-cover">
+        <div class="sb-cover-head">
+          <p class="sb-cover-meta">情绪续航 · 实时掉电手机电池 · 约 45 秒</p>
+          <h1 class="sb-cover-title">社交电量<br class="sb-cover-br" />残余检测</h1>
+          <p class="sb-cover-lead">6 个职场社交瞬间，实时扣电，测测你下班还剩几格电。</p>
+        </div>
+
+        <div class="sb-cover-visual" aria-hidden="true">
+          <div class="sb-card sb-cover-card">
+            <header class="sb-card-head">
+              <p class="sb-card-brand">工位研究所 · 电池健康</p>
+              <p class="sb-card-serial">NO. <b>{initial.serial}</b></p>
+            </header>
+            <p class="sb-card-sub">SOCIAL BATTERY REPORT · {initialDate}</p>
+
+            <div class="sb-hero">
+              <div class="sb-hero-reading">
+                <p class="sb-hero-num"><b>{initial.charge}</b><span>%</span></p>
+                <p class="sb-hero-caption">剩余社交电量</p>
+              </div>
+              <div class="sb-hero-battery">
+                <Fragment set:html={initialBatterySvg} />
+                <p class="sb-hero-state">{BATTERY_STATE_LABEL[initial.state]}</p>
+              </div>
+            </div>
+
+            <div class="sb-persona">
+              <h2 class="sb-persona-title">{initial.result.title}</h2>
+              <p class="sb-persona-meta">
+                <span class="sb-persona-en">{initial.result.en}</span>
+                <span class="sb-persona-range">{initial.result.range}</span>
+              </p>
+            </div>
+
+            <div class="sb-rule" aria-hidden="true"></div>
+            <p class="sb-section-label">一句电池诊断 <span>BATTERY DIAGNOSIS</span></p>
+            <p class="sb-cover-diagnosis">{initial.result.diagnosis}</p>
+            <p class="sb-cover-foot">工位研究所 · 社交电量残余检测 · 第 12 号</p>
+          </div>
+        </div>
+
+        <div class="sb-cover-cta">
+          <button id="sb-start" class="sb-btn sb-btn--primary sb-start-btn" type="button">
+            <span>开始检测电量</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="sb-cover-note">6 幕 × 3 选项 · 可返回上一题 · 电量准确回滚</p>
+          <p class="sb-science">{SOCIAL_BATTERY_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：实时掉电手机电池 · 6 幕 ==================== -->
+    <section id="view-quiz" class="sb-view sb-view--quiz" aria-label="实时掉电检测" hidden>
+      <div class="sb-quiz">
+        <div class="sb-live" id="sb-live">
+          <div class="sb-live-top">
+            <span class="sb-live-kicker">实时社交电量</span>
+            <span class="sb-live-state" id="sb-live-state">{BATTERY_STATE_LABEL.high}</span>
+          </div>
+          <div class="sb-live-meter">
+            <p class="sb-live-num"><b id="sb-live-percent">{INITIAL_CHARGE}</b><span>%</span></p>
+            <div
+              class="sb-live-bar"
+              id="sb-live-bar"
+              role="progressbar"
+              aria-label="当前社交电量"
+              aria-valuemin="0"
+              aria-valuemax="99"
+              aria-valuenow={INITIAL_CHARGE}
+            >
+              <i id="sb-live-fill" style={`width:${INITIAL_CHARGE}%`} />
+            </div>
+            <span class="sb-live-float" id="sb-live-float" aria-hidden="true"></span>
+          </div>
+          <p class="sb-live-voice sr-only" id="sb-live-voice" role="status" aria-live="polite" />
+          <div
+            class="sb-progress"
+            id="sb-progress"
+            role="progressbar"
+            aria-label="检测进度"
+            aria-valuemin="0"
+            aria-valuemax={SCENES.length}
+            aria-valuenow="0"
+          >
+            {SCENES.map((_, i) => <i data-seg={i}><b /></i>)}
+          </div>
+        </div>
+
+        <header class="sb-quiz-head">
+          <span class="sb-step">第 <strong id="sb-current">1</strong> / {SCENES.length} 幕</span>
+          <button id="sb-quit" class="sb-text-btn" type="button">退出重测</button>
+        </header>
+
+        <div class="sb-stage" id="sb-stage">
+          <p class="sb-scene-meta">
+            <span class="sb-scene-code" id="sb-scene-code">{firstScene.code}</span>
+            <span class="sb-scene-badge" id="sb-scene-badge">{firstScene.dimLabel}场景</span>
+          </p>
+          <h2 class="sb-scene-title" id="sb-scene-title">{firstScene.title}</h2>
+          <p class="sb-prompt" id="sb-prompt">{firstScene.prompt}</p>
+
+          <div class="sb-options" id="sb-options" role="group" aria-labelledby="sb-prompt">
+            {
+              initialOptions.map((option, level) => (
+                <button
+                  class="sb-option"
+                  id={`sb-opt-${level}`}
+                  data-level={level}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="sb-opt-key" aria-hidden="true">{String.fromCharCode(65 + level)}</span>
+                  <span class="sb-opt-text" id={`sb-opt-text-${level}`}>{option.text}</span>
+                  <span class:list={['sb-opt-delta', option.delta > 0 && 'is-charge']} id={`sb-opt-delta-${level}`}>
+                    {option.deltaText}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="sb-feedback">
+            <p class="sb-hint" id="sb-hint">凭第一体感选，别算太精。</p>
+            <div class="sb-note" id="sb-fb-note" role="status" aria-live="polite" hidden>
+              <span class="sb-note-label" id="sb-fb-label">已记录电量变化</span>
+              <p class="sb-note-text" id="sb-fb-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-nav">
+          <button id="sb-back" class="sb-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            返回上一题
+          </button>
+          <p class="sb-tip">选完自动进入下一幕 · 可返回改选</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：手机电池健康报告卡 ==================== -->
+    <section id="view-result" class="sb-view sb-view--result" aria-label="测试结果" hidden>
+      <div class="sb-result">
+        <div class="sb-result-head">
+          <h2 class="sb-result-title" id="result-title" tabindex="-1">
+            <span class="sb-result-line">你的社交电量报告，</span><span class="sb-result-line">已生成</span>
+          </h2>
+          <p class="sb-result-sub">先存下这张报告，再转给总爱在四点后发语音的同事。</p>
+          <p class="sb-result-science">{SOCIAL_BATTERY_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="sb-result-layout">
+          <article
+            class="sb-card sb-card--result"
+            id="sb-card"
+            aria-label={`社交电量健康报告：${initial.result.title}`}
+            style={`--sb-state:${initial.state === 'low' ? '#DC2626' : initial.state === 'mid' ? '#0284C7' : '#16A34A'}`}
+          >
+            <header class="sb-card-head">
+              <p class="sb-card-brand">工位研究所 · 电池健康</p>
+              <p class="sb-card-serial">NO. <b id="sb-serial">{initial.serial}</b></p>
+            </header>
+            <p class="sb-card-sub">SOCIAL BATTERY REPORT · <span id="sb-date">{initialDate}</span></p>
+
+            <div class="sb-hero">
+              <div class="sb-hero-reading">
+                <p class="sb-hero-num"><b id="sb-percent">{initial.charge}</b><span>%</span></p>
+                <p class="sb-hero-caption">剩余社交电量</p>
+              </div>
+              <div class="sb-hero-battery">
+                <div class="sb-battery-box" id="sb-battery">
+                  <Fragment set:html={initialBatterySvg} />
+                </div>
+                <p class="sb-hero-state" id="sb-state-label">{BATTERY_STATE_LABEL[initial.state]}</p>
+              </div>
+            </div>
+
+            <div class="sb-persona">
+              <h3 class="sb-persona-title" id="sb-title">{initial.result.title}</h3>
+              <p class="sb-persona-meta">
+                <span class="sb-persona-en" id="sb-en">{initial.result.en}</span>
+                <span class="sb-persona-range" id="sb-range">{initial.result.range}</span>
+              </p>
+            </div>
+
+            <div class="sb-rule" aria-hidden="true"></div>
+
+            <section class="sb-dims" aria-label="三维能耗读数">
+              <div class="sb-dim">
+                <p class="sb-dim-label">{DIM_LABEL['high-freq']}</p>
+                <p class="sb-dim-value">
+                  <b id="sb-dim-high-freq">{initial.dimensions.highFreq}</b>
+                  <span> / 100</span>
+                </p>
+                <div class="sb-dim-bar" aria-hidden="true">
+                  <i id="sb-bar-high-freq" style={`width:${initial.dimensions.highFreq}%`} />
+                </div>
+              </div>
+              <div class="sb-dim">
+                <p class="sb-dim-label">{DIM_LABEL['small-talk']}</p>
+                <p class="sb-dim-value">
+                  <b id="sb-dim-small-talk">{initial.dimensions.smallTalk}</b>
+                  <span> / 100</span>
+                </p>
+                <div class="sb-dim-bar" aria-hidden="true">
+                  <i id="sb-bar-small-talk" style={`width:${initial.dimensions.smallTalk}%`} />
+                </div>
+              </div>
+              <div class="sb-dim">
+                <p class="sb-dim-label">独处回血效率</p>
+                <p class="sb-dim-value">
+                  <b id="sb-dim-recovery">{initial.dimensions.recovery}</b>
+                  <span> / 100</span>
+                </p>
+                <div class="sb-dim-bar" aria-hidden="true">
+                  <i class="is-recovery" id="sb-bar-recovery" style={`width:${initial.dimensions.recovery}%`} />
+                </div>
+              </div>
+            </section>
+
+            <div class="sb-rule" aria-hidden="true"></div>
+
+            <section class="sb-block" aria-labelledby="sb-diag-label">
+              <p class="sb-section-label" id="sb-diag-label">一句电池诊断 <span>BATTERY DIAGNOSIS</span></p>
+              <p class="sb-diagnosis" id="sb-diagnosis">{initial.result.diagnosis}</p>
+            </section>
+
+            <div class="sb-rule" aria-hidden="true"></div>
+
+            <section class="sb-block" aria-labelledby="sb-top-label">
+              <p class="sb-section-label" id="sb-top-label">耗电 Top 1 元凶 <span>TOP DRAIN</span></p>
+              <p class="sb-top" id="sb-top">{initial.topDrainText}</p>
+            </section>
+
+            <section class="sb-block sb-block--tight" aria-labelledby="sb-tip-label">
+              <p class="sb-section-label" id="sb-tip-label">5 分钟极速回血法 <span>QUICK RECHARGE</span></p>
+              <p class="sb-tip-text" id="sb-tip">{initial.tip}</p>
+            </section>
+
+            <div class="sb-rule" aria-hidden="true"></div>
+
+            <section class="sb-block" aria-labelledby="sb-colleague-label">
+              <p class="sb-section-label" id="sb-colleague-label">给同事看的使用说明 <span>HOW TO USE ME</span></p>
+              <p class="sb-colleague" id="sb-colleague-note">「{initial.result.colleagueNote}」</p>
+            </section>
+
+            <div class="sb-rule" aria-hidden="true"></div>
+
+            <footer class="sb-card-foot">
+              <p class="sb-legal">{LEGAL_DISCLAIMER}</p>
+              <p class="sb-meta-foot">工位研究所 · 社交电量残余检测 · 第 12 号</p>
+            </footer>
+          </article>
+
+          <aside class="sb-actions">
+            <div class="sb-action-card">
+              <h3 class="sb-action-title">保存这张电量报告</h3>
+              <p class="sb-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="sb-action-stack">
+                <button id="sb-download" class="sb-btn sb-btn--primary sb-btn--full" type="button">
+                  <span id="sb-download-label">保存电量报告 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="sb-copy" class="sb-btn sb-btn--outline sb-btn--full" type="button">
+                  <span id="sb-copy-label">复制配文 · 发「电量告急」</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="sb-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带诊断、元凶与回血法）</p>
+              <div class="caption-preview" id="sb-caption">{initialCaption}</div>
+              <div class="sb-action-secondary">
+                <button id="sb-restart" class="sb-btn sb-btn--ghost sb-btn--full" type="button">
+                  重新检测一次电量
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-sb">
+          <h3 class="cross-title" id="cross-title-sb">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="sb-noscript">需要开启 JavaScript 才能检测你的社交电量。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer sb-footer">
+    <span>工位研究所 · 社交电量残余检测</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/social-battery';
+  </script>
+</BaseLayout>

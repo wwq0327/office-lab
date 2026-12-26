@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  DISCLAIMER,
+  DIM_KEYS,
+  DIM_LABELS,
+  SCENES,
+  SIDE_HUSTLE_RESULT_SCIENCE,
+  SIDE_HUSTLE_SCIENCE_NOTE,
+  START_READY,
+  dimsPercent,
+  levelForReady,
+  scoreSideHustle,
+} from '../lib/side-hustle-core';
+import { gaugeDialSvg, permitSealSvg } from '../lib/side-hustle-art';
+import {
+  buildSideHustleCaption,
+  formatSideHustleDate,
+  payloadFromScore,
+} from '../lib/side-hustle';
+import '../styles/side-hustle.css';
+
+const nextSites = getRecommendations('side-hustle', 3);
+const initial = payloadFromScore(scoreSideHustle([1, 0, 0, 0, 0, 0]), formatSideHustleDate(new Date()));
+const sampleScene = SCENES[0];
+const sealInline = permitSealSvg({ className: 'sh-seal-svg' });
+const initialDims = dimsPercent(initial.score.dims);
+const initialCaption = buildSideHustleCaption(initial);
+const initialLevel = levelForReady(START_READY);
+const VERDICT = initial.score.result;
+---
+
+<BaseLayout
+  title="副业搞钱体质测试 · 6 幕下班试水测出你的副业体质 | 工位研究所"
+  description="下班只剩 2 小时怎么用？6 幕打工人真实副业瞬间 × 3 个短促接地气选项，顶部「副业启动可行度仪表」实时更新，支持返回上一题，最后领一张复古执照风「轻资产副业试水许可证」：超大副业体质称号 + 一句大实话 + 0 成本试水切口 + 防割韭菜提醒。参考霍兰德 RIASEC 与轻资产副业胜任力四维，仅供娱乐与自我觉察，不构成投资理财建议。"
+  bodyClass="sh-page"
+  themeColor="#EFE7D2"
+>
+  <SiteHeader variant="quiz" label="副业搞钱体质测试" meta="6 幕下班试水" />
+
+  <main class="sh-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="sh-view sh-view--cover" aria-label="开场">
+      <div class="sh-cover">
+        <div class="sh-cover-head">
+          <p class="sh-cover-meta">天赋搞钱 · PERMIT WINDOW 工商窗口 · 约 45 秒</p>
+          <h1 class="sh-cover-title">
+            副业搞钱<br class="sh-cover-br" />体质测试
+          </h1>
+          <p class="sh-cover-lead">6 幕下班试水模拟：看看你是搞钱的料，还是先缓缓更稳。</p>
+        </div>
+
+        <div class="sh-cover-visual" aria-hidden="true">
+          <article class="sh-permit sh-permit--cover">
+            <header class="sh-permit-bar">
+              <div class="sh-permit-bar-copy">
+                <p class="sh-permit-brand">副业试水许可</p>
+                <p class="sh-permit-sub">SIDE-HUSTLE PERMIT · 第 15 号</p>
+              </div>
+              <span class="sh-seal" set:html={sealInline} />
+            </header>
+            <div class="sh-permit-body">
+              <div class="sh-registry">
+                <p>编号 NO. <b>{initial.score.serial}</b></p>
+                <p>签发日期 <span>{initial.date}</span></p>
+              </div>
+              <div class="sh-rule" aria-hidden="true"></div>
+              <h2 class="sh-permit-title sh-permit-title--cover">{VERDICT.title}</h2>
+              <p class="sh-permit-meta">
+                <span>{VERDICT.model} · {VERDICT.en}</span>
+                <span class="sh-permit-ready">启动可行度 <b>{initial.score.ready}</b>/100</span>
+              </p>
+              <p class="sh-permit-scope">{VERDICT.license} ｜ {VERDICT.scope}</p>
+              <div class="sh-rule" aria-hidden="true"></div>
+              <p class="sh-label">一句大实话 <span>THE TRUTH</span></p>
+              <p class="sh-truth">{VERDICT.truth}</p>
+              <p class="sh-permit-foot">工位研究所 · 副业搞钱体质测试 · 第 15 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="sh-cover-cta">
+          <button id="sh-start" class="sh-btn sh-btn--primary sh-start-btn" type="button">
+            <span>开始 6 幕下班试水</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="sh-cover-note">6 幕 × 3 选项 · 仪表实时跳动 · 可返回上一题</p>
+          <p class="sh-science">{SIDE_HUSTLE_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：6 幕下班试水模拟 ==================== -->
+    <section id="view-quiz" class="sh-view sh-view--quiz" aria-label="6 幕下班试水模拟" hidden>
+      <div class="sh-quiz">
+        <div class="sh-gauge" id="sh-gauge-panel">
+          <div class="sh-gauge-dial">
+            <div class="sh-dial" id="sh-dial" set:html={gaugeDialSvg({ value: START_READY, className: 'sh-dial-svg' })}></div>
+          </div>
+          <div class="sh-gauge-copy">
+            <p class="sh-gauge-kicker">副业启动可行度</p>
+            <p class="sh-gauge-num">
+              <b id="sh-val-ready" aria-live="polite">{START_READY}</b><span>/100</span>
+            </p>
+            <p class="sh-gauge-level" id="sh-val-level">{initialLevel}</p>
+          </div>
+          <div class="sh-gauge-progress" id="sh-progress" aria-hidden="true">
+            {SCENES.map((_, idx) => <i data-step={idx}><b /></i>)}
+          </div>
+          <p class="sr-only" id="sh-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="sh-quiz-body">
+          <div class="sh-quiz-head">
+            <p class="sh-step">第 <strong id="sh-current">1</strong> / 6 幕</p>
+            <button id="sh-quit" class="sh-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="sh-stage" id="sh-stage">
+            <p class="sh-scene-meta">
+              <span class="sh-scene-code" id="sh-scene-code">{sampleScene.code}</span>
+              <span class="sh-scene-tag" id="sh-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="sh-scene-title" id="sh-scene-title">{sampleScene.title}</h2>
+            <p class="sh-prompt" id="sh-prompt">{sampleScene.prompt}</p>
+
+            <div class="sh-options" id="sh-options" role="group" aria-labelledby="sh-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button
+                    class="sh-option"
+                    id={`sh-opt-${idx}`}
+                    data-index={idx}
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="sh-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="sh-opt-text" id={`sh-opt-text-${idx}`}>{option.text}</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="sh-feedback">
+              <p class="sh-hint" id="sh-hint">选一个最像你会做的。</p>
+              <button class="sh-note" id="sh-fb-note" type="button" hidden>
+                <span class="sh-note-text" id="sh-fb-text"></span>
+                <span class="sh-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一幕</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sh-nav">
+            <button id="sh-back" class="sh-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="sh-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：轻资产副业试水许可证 ==================== -->
+    <section id="view-result" class="sh-view sh-view--result" aria-label="测试结果" hidden>
+      <div class="sh-result">
+        <div class="sh-result-head">
+          <h2 class="sh-result-title" id="result-title" tabindex="-1">
+            <span class="sh-result-line">你的副业试水许可证，</span><span class="sh-result-line">已盖章签发</span>
+          </h2>
+          <p class="sh-result-sub">先存下这张许可证，今晚挑一个 0 成本切口试水。</p>
+          <p class="sh-result-science">{SIDE_HUSTLE_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="sh-result-layout">
+          <article
+            class="sh-permit sh-permit--result"
+            id="sh-card"
+            aria-label={`轻资产副业试水许可证：${VERDICT.title}`}
+          >
+            <header class="sh-permit-bar">
+              <div class="sh-permit-bar-copy">
+                <p class="sh-permit-brand">副业试水许可</p>
+                <p class="sh-permit-sub">SIDE-HUSTLE PERMIT · 第 15 号</p>
+              </div>
+              <span class="sh-seal" id="sh-seal" set:html={sealInline} />
+            </header>
+            <div class="sh-permit-body">
+              <div class="sh-registry">
+                <p>编号 NO. <b id="sh-serial">{initial.score.serial}</b></p>
+                <p>签发日期 <span id="sh-date">{initial.date}</span></p>
+              </div>
+              <div class="sh-rule" aria-hidden="true"></div>
+
+              <h3 class="sh-permit-title" id="sh-title">{VERDICT.title}</h3>
+              <p class="sh-permit-meta">
+                <span><span id="sh-model">{VERDICT.model}</span> · <span id="sh-en">{VERDICT.en}</span></span>
+                <span class="sh-permit-ready">启动可行度 <b id="sh-ready">{initial.score.ready}</b>/100</span>
+              </p>
+              <p class="sh-permit-scope" id="sh-scope">{VERDICT.license} ｜ {VERDICT.scope}</p>
+
+              <div class="sh-rule" aria-hidden="true"></div>
+              <section class="sh-block" aria-labelledby="sh-truth-label">
+                <p class="sh-label" id="sh-truth-label">一句大实话 <span>THE TRUTH</span></p>
+                <p class="sh-truth" id="sh-truth">{VERDICT.truth}</p>
+              </section>
+
+              <div class="sh-rule" aria-hidden="true"></div>
+              <section class="sh-block" aria-labelledby="sh-cut-label">
+                <p class="sh-label" id="sh-cut-label">最适合你的 0 成本试水切口 <span>ZERO-COST START</span></p>
+                <p class="sh-body" id="sh-cut">{VERDICT.cut}</p>
+              </section>
+
+              <div class="sh-rule" aria-hidden="true"></div>
+              <section class="sh-block sh-block--trap" aria-labelledby="sh-trap-label">
+                <p class="sh-label sh-label--trap" id="sh-trap-label">千万别碰的割韭菜坑 <span>AVOID THE TRAP</span></p>
+                <p class="sh-body sh-body--trap" id="sh-trap">{VERDICT.trap}</p>
+              </section>
+
+              <div class="sh-rule" aria-hidden="true"></div>
+              <section class="sh-dims" aria-labelledby="sh-dims-label">
+                <p class="sh-label" id="sh-dims-label">四维胜任力读数 <span>COMPETENCY READING</span></p>
+                <dl class="sh-dim-grid">
+                  {
+                    DIM_KEYS.map((key) => (
+                      <div class="sh-dim">
+                        <dt>{DIM_LABELS[key]}</dt>
+                        <dd id={`sh-dim-${key}`}>{initialDims[key]}</dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+              </section>
+
+              <div class="sh-rule" aria-hidden="true"></div>
+              <footer class="sh-permit-foot">
+                <p class="sh-legal" id="sh-legal">{DISCLAIMER}</p>
+                <p class="sh-meta-foot">工位研究所 · 副业搞钱体质测试 · 第 15 号</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="sh-actions">
+            <div class="sh-action-card">
+              <h3 class="sh-action-title">存下你的副业试水许可证</h3>
+              <p class="sh-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="sh-action-stack">
+                <button id="sh-download" class="sh-btn sh-btn--primary sh-btn--full" type="button">
+                  <span id="sh-download-label">保存许可证 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="sh-copy" class="sh-btn sh-btn--outline sh-btn--full" type="button">
+                  <span id="sh-copy-label">复制配文 · 晒我的副业体质</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="sh-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带试水切口与防坑提醒）</p>
+              <div class="caption-preview" id="sh-caption">{initialCaption}</div>
+              <div class="sh-action-secondary">
+                <button id="sh-restart" class="sh-btn sh-btn--ghost sh-btn--full" type="button">
+                  再测一次 6 幕
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-sh">
+          <h3 class="cross-title" id="cross-title-sh">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="sh-noscript">需要开启 JavaScript 才能开始 6 幕下班试水模拟。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer sh-footer">
+    <span>工位研究所 · 副业搞钱体质测试</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/side-hustle';
+  </script>
+</BaseLayout>

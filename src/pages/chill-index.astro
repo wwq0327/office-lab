@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  CHILL_RESULT_SCIENCE,
+  CHILL_SCIENCE_NOTE,
+  DIM_KEYS,
+  DIM_LABELS,
+  DISCLAIMER,
+  SCENES,
+  START_INDEX,
+  dimsPercent,
+  levelForIndex,
+  scoreChillIndex,
+  weatherForIndex,
+} from '../lib/chill-index-core';
+import { chillSealSvg, waveSvg } from '../lib/chill-index-art';
+import { buildChillCaption, formatChillDate, payloadFromScore } from '../lib/chill-index';
+import '../styles/chill-index.css';
+
+const nextSites = getRecommendations('chill-index', 3);
+const initial = payloadFromScore(scoreChillIndex([2, 0, 1, 2, 1, 2]), formatChillDate(new Date()));
+const sampleScene = SCENES[0];
+const sealInline = chillSealSvg({ className: 'ci-seal-svg' });
+const waveInline = waveSvg({ value: START_INDEX, className: 'ci-wave-svg' });
+const initialDims = dimsPercent(initial.score.dims);
+const initialCaption = buildChillCaption(initial);
+const VERDICT = initial.score.result;
+const initialWeather = levelForIndex(START_INDEX);
+const initialWeatherKey = weatherForIndex(START_INDEX);
+---
+
+<BaseLayout
+  title="20+ 人生松弛感指数 · 6 幕紧绷瞬间测你的松弛感 | 工位研究所"
+  description="6 幕 20+ 打工人一秒紧绷的日常小事 × 4 个轻松选项，顶部「松弛感晴雨表」呼吸波纹随选择实时起伏，支持返回上一题。最后领一张「CHILL PASS · 人生松弛感通行证」：超大松弛感指数 + 5 种松弛感人设 + 一句松弛感判词 + 四维松弛读数 + 今晚送你的 1 件零成本松弛小事。参考积极心理学心理弹性与工作-生活边界脱离框架，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。"
+  bodyClass="ci-page"
+  themeColor="#F7FAF8"
+>
+  <SiteHeader variant="quiz" label="20+ 人生松弛感指数" meta="6 幕紧绷瞬间" />
+
+  <main class="ci-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="ci-view ci-view--cover" aria-label="开场">
+      <div class="ci-cover">
+        <div class="ci-cover-head">
+          <p class="ci-cover-meta">情绪续航 · CHILL STATION 松弛站 · 约 45 秒</p>
+          <h1 class="ci-cover-title">
+            20+ 人生<br class="ci-cover-br" />松弛感指数
+          </h1>
+          <p class="ci-cover-lead">6 幕一秒紧绷的日常小事，看看你有多久没真正松下来。</p>
+        </div>
+
+        <div class="ci-cover-visual" aria-hidden="true">
+          <article class="ci-pass ci-pass--cover">
+            <header class="ci-pass-head">
+              <div class="ci-pass-head-copy">
+                <p class="ci-pass-brand">CHILL PASS</p>
+                <p class="ci-pass-sub">人生松弛感通行证 · 第 16 号</p>
+              </div>
+              <span class="ci-seal" set:html={sealInline} />
+            </header>
+            <div class="ci-pass-registry">
+              <p>编号 NO. <b>{initial.score.serial}</b></p>
+              <p>签发日期 <span>{initial.date}</span></p>
+            </div>
+            <div class="ci-rule" aria-hidden="true"></div>
+            <p class="ci-pass-hero-label">20+ 人生松弛感指数</p>
+            <div class="ci-pass-hero">
+              <p class="ci-pass-index">
+                <b>{initial.score.index}</b><span>/ 100</span>
+              </p>
+              <span class="ci-pass-weather">{levelForIndex(initial.score.index)}</span>
+            </div>
+            <h2 class="ci-pass-title ci-pass-title--cover">{VERDICT.title}</h2>
+            <p class="ci-pass-meta">{VERDICT.model} · {VERDICT.en}</p>
+            <div class="ci-rule" aria-hidden="true"></div>
+            <p class="ci-label">一句松弛感判词 <span>THE VERDICT</span></p>
+            <p class="ci-verdict">{VERDICT.verdict}</p>
+            <p class="ci-pass-cover-foot">工位研究所 · 20+ 人生松弛感指数 · 第 16 号</p>
+          </article>
+        </div>
+
+        <div class="ci-cover-cta">
+          <button id="ci-start" class="ci-btn ci-btn--primary ci-start-btn" type="button">
+            <span>开始 6 幕紧绷瞬间</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="ci-cover-note">6 幕 × 4 选项 · 晴雨表实时起伏 · 可返回上一题</p>
+          <p class="ci-science">{CHILL_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：6 幕紧绷瞬间测松弛 ==================== -->
+    <section id="view-quiz" class="ci-view ci-view--quiz" aria-label="6 幕紧绷瞬间测松弛" hidden>
+      <div class="ci-quiz">
+        <div class="ci-weather" id="ci-weather-panel" data-level={initialWeatherKey}>
+          <div class="ci-weather-head">
+            <p class="ci-weather-kicker">松弛感晴雨表 <span>CHILL WEATHER</span></p>
+            <p class="ci-weather-level" id="ci-val-level">{initialWeather}</p>
+          </div>
+          <div class="ci-weather-main">
+            <p class="ci-weather-num">
+              <b id="ci-val-index" aria-live="polite">{START_INDEX}</b><span>/100</span>
+            </p>
+            <div class="ci-wave" id="ci-wave" set:html={waveInline}></div>
+          </div>
+          <div class="ci-weather-progress" id="ci-progress" aria-hidden="true">
+            {SCENES.map((_, idx) => <i data-step={idx}><b /></i>)}
+          </div>
+          <p class="sr-only" id="ci-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <div class="ci-quiz-body">
+          <div class="ci-quiz-head">
+            <p class="ci-step">第 <strong id="ci-current">1</strong> / 6 幕</p>
+            <button id="ci-quit" class="ci-text-btn" type="button">退出重测</button>
+          </div>
+
+          <div class="ci-stage" id="ci-stage">
+            <p class="ci-scene-meta">
+              <span class="ci-scene-code" id="ci-scene-code">{sampleScene.code}</span>
+              <span class="ci-scene-tag" id="ci-scene-tag">{sampleScene.tag}</span>
+            </p>
+            <h2 class="ci-scene-title" id="ci-scene-title">{sampleScene.title}</h2>
+            <p class="ci-prompt" id="ci-prompt">{sampleScene.prompt}</p>
+
+            <div class="ci-options" id="ci-options" role="group" aria-labelledby="ci-prompt">
+              {
+                sampleScene.options.map((option, idx) => (
+                  <button
+                    class="ci-option"
+                    id={`ci-opt-${idx}`}
+                    data-index={idx}
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="ci-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                    <span class="ci-opt-text" id={`ci-opt-text-${idx}`}>{option.text}</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="ci-feedback">
+              <p class="ci-hint" id="ci-hint">选一个最像你会做的。</p>
+              <button class="ci-note" id="ci-fb-note" type="button" hidden>
+                <span class="ci-note-text" id="ci-fb-text"></span>
+                <span class="ci-note-skip" aria-hidden="true">跳过 →</span>
+                <span class="sr-only">点击立即进入下一幕</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ci-nav">
+            <button id="ci-back" class="ci-back" type="button" disabled>
+              <span aria-hidden="true">←</span>
+              返回上一题
+            </button>
+            <p class="ci-nav-tip">选完自动翻页 · 可返回改选</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：CHILL PASS 人生松弛感通行证 ==================== -->
+    <section id="view-result" class="ci-view ci-view--result" aria-label="测试结果" hidden>
+      <div class="ci-result">
+        <div class="ci-result-head">
+          <h2 class="ci-result-title" id="result-title" tabindex="-1">
+            <span class="ci-result-line">你的 CHILL PASS，</span><span class="ci-result-line">已经清风盖章</span>
+          </h2>
+          <p class="ci-result-sub">先存下这张通行证，今晚就做那件零成本松弛小事。</p>
+          <p class="ci-result-science">{CHILL_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="ci-result-layout">
+          <article
+            class="ci-pass ci-pass--result"
+            id="ci-card"
+            aria-label={`CHILL PASS 人生松弛感通行证：${VERDICT.title}`}
+          >
+            <header class="ci-pass-head">
+              <div class="ci-pass-head-copy">
+                <p class="ci-pass-brand">CHILL PASS</p>
+                <p class="ci-pass-sub">人生松弛感通行证 · 第 16 号</p>
+              </div>
+              <span class="ci-seal" id="ci-seal" set:html={sealInline} />
+            </header>
+            <div class="ci-pass-registry">
+              <p>编号 NO. <b id="ci-serial">{initial.score.serial}</b></p>
+              <p>签发日期 <span id="ci-date">{initial.date}</span></p>
+            </div>
+            <div class="ci-rule" aria-hidden="true"></div>
+
+            <p class="ci-pass-hero-label">20+ 人生松弛感指数 <span>RELAXATION INDEX</span></p>
+            <div class="ci-pass-hero">
+              <p class="ci-pass-index">
+                <b id="ci-index">{initial.score.index}</b><span>/ 100</span>
+              </p>
+              <span class="ci-pass-weather" id="ci-weather-word">{levelForIndex(initial.score.index)}</span>
+            </div>
+            <h3 class="ci-pass-title" id="ci-title">{VERDICT.title}</h3>
+            <p class="ci-pass-meta">
+              <span id="ci-model">{VERDICT.model}</span> · <span id="ci-en">{VERDICT.en}</span>
+            </p>
+
+            <div class="ci-rule" aria-hidden="true"></div>
+            <section class="ci-block" aria-labelledby="ci-verdict-label">
+              <p class="ci-label" id="ci-verdict-label">一句松弛感判词 <span>THE VERDICT</span></p>
+              <p class="ci-verdict" id="ci-verdict">{VERDICT.verdict}</p>
+            </section>
+
+            <div class="ci-rule" aria-hidden="true"></div>
+            <section class="ci-dims" aria-labelledby="ci-dims-label">
+              <p class="ci-label" id="ci-dims-label">四维松弛读数 <span>RELAXATION READING</span></p>
+              <dl class="ci-dim-grid">
+                {
+                  DIM_KEYS.map((key) => (
+                    <div class="ci-dim">
+                      <dt>{DIM_LABELS[key]}</dt>
+                      <dd id={`ci-dim-${key}`}>{initialDims[key]}</dd>
+                      <span class="ci-dim-bar" aria-hidden="true">
+                        <i id={`ci-dim-bar-${key}`} style={`width:${initialDims[key]}%`} />
+                      </span>
+                    </div>
+                  ))
+                }
+              </dl>
+            </section>
+
+            <div class="ci-rule" aria-hidden="true"></div>
+            <section class="ci-block" aria-labelledby="ci-tonight-label">
+              <p class="ci-label" id="ci-tonight-label">
+                今晚送你的 1 件零成本松弛小事 <span>TONIGHT · ZERO COST</span>
+              </p>
+              <p class="ci-tonight" id="ci-tonight">{VERDICT.tonight}</p>
+            </section>
+
+            <div class="ci-rule" aria-hidden="true"></div>
+            <footer class="ci-pass-foot">
+              <p class="ci-legal" id="ci-legal">{DISCLAIMER}</p>
+              <p class="ci-meta-foot">工位研究所 · 20+ 人生松弛感指数 · 第 16 号</p>
+            </footer>
+          </article>
+
+          <aside class="ci-actions">
+            <div class="ci-action-card">
+              <h3 class="ci-action-title">存下你的 CHILL PASS</h3>
+              <p class="ci-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="ci-action-stack">
+                <button id="ci-download" class="ci-btn ci-btn--primary ci-btn--full" type="button">
+                  <span id="ci-download-label">保存通行证 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="ci-copy" class="ci-btn ci-btn--outline ci-btn--full" type="button">
+                  <span id="ci-copy-label">复制配文 · 晒我的松弛感</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="ci-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带四维读数与今晚小事）</p>
+              <div class="caption-preview" id="ci-caption">{initialCaption}</div>
+              <div class="ci-action-secondary">
+                <button id="ci-restart" class="ci-btn ci-btn--ghost ci-btn--full" type="button">
+                  再测一次 6 幕
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-ci">
+          <h3 class="cross-title" id="cross-title-ci">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="ci-noscript">需要开启 JavaScript 才能开始 6 幕紧绷瞬间测试。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer ci-footer">
+    <span>工位研究所 · 20+ 人生松弛感指数</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/chill-index';
+  </script>
+</BaseLayout>

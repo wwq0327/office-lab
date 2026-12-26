@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { withBase } from '../lib/url';
+import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import {
+  ESCAPE_RESULT_SCIENCE,
+  ESCAPE_SCIENCE_NOTE,
+  SCENES,
+  scoreEscape,
+} from '../lib/friday-escape-core';
+import { exitManSvg } from '../lib/friday-escape-art';
+import {
+  buildEscapeCaption,
+  formatEscapeDate,
+  payloadFromEscapeScore,
+  type EscapeExportPayload,
+} from '../lib/friday-escape';
+import '../styles/friday-escape.css';
+
+const nextSites = getRecommendations('friday-escape', 3);
+const initial: EscapeExportPayload = payloadFromEscapeScore(
+  scoreEscape([0, 1, 1, 0, 0]),
+  formatEscapeDate(new Date()),
+);
+const sampleScene = SCENES[0];
+const exitIcon = exitManSvg({ className: 'fe-exit-svg' });
+const initialCaption = buildEscapeCaption(initial);
+---
+
+<BaseLayout
+  title="周五 17:55 逃生模拟器 · 5 分钟倒计时测出你的准点脱身绝技 | 工位研究所"
+  description="17:55 到 18:00 逐分钟倒计时逃生：5 幕周五下班前 5 分钟微关卡 × 3 个短促俏皮选项，支持时间倒流与 17:58 被抓回工位提前彩蛋，测出 5 种逃生称号与「周五准点逃生通行证」。参考工作心理脱离理论（Sonnentag），仅供娱乐与自我觉察。"
+  bodyClass="fe-page"
+  themeColor="#DCFCE7"
+>
+  <SiteHeader variant="quiz" label="周五 17:55 逃生模拟器" meta="5 幕倒计时逃生" />
+
+  <main class="fe-main">
+    <!-- ==================== 封面 ==================== -->
+    <section id="view-cover" class="fe-view fe-view--cover" aria-label="开场">
+      <div class="fe-cover">
+        <div class="fe-cover-head">
+          <p class="fe-cover-meta">职场生存 · EXIT GREEN 逃生通道 · 约 40 秒</p>
+          <h1 class="fe-cover-title">周五 17:55<br class="fe-cover-br" />逃生模拟器</h1>
+          <p class="fe-cover-lead">17:55 → 18:00，5 分钟里躲开 5 次「顺手帮个忙」。</p>
+        </div>
+
+        <div class="fe-cover-visual" aria-hidden="true">
+          <article class="fe-pass fe-pass--cover">
+            <header class="fe-pass-bar">
+              <span class="fe-exit-icon" set:html={exitIcon} />
+              <div class="fe-pass-bar-copy">
+                <p class="fe-pass-bar-title">EXIT · 周五准点逃生通行证</p>
+                <p class="fe-pass-bar-sub">FRIDAY ESCAPE PASS · 第 14 号</p>
+              </div>
+              <p class="fe-pass-bar-no">NO. <b>{initial.score.serial}</b></p>
+            </header>
+            <div class="fe-pass-body">
+              <p class="fe-stamp-label">成功打卡时间 · CLOCK-OUT</p>
+              <p class="fe-stamp">{initial.score.clockOut}</p>
+              <p class="fe-hero-title">{initial.score.ending.title}</p>
+              <p class="fe-hero-meta">
+                {initial.score.ending.model} · {initial.score.ending.en} · 隐蔽值 {initial.score.stealth} / 推进度 {initial.score.progress}
+              </p>
+              <div class="fe-rule" aria-hidden="true"></div>
+              <p class="fe-section-label">一句逃生战报 <span>FIELD REPORT</span></p>
+              <p class="fe-report">{initial.score.ending.report}</p>
+              <div class="fe-rule" aria-hidden="true"></div>
+              <p class="fe-section-label">你的周五脱身绝技 <span>EXIT SKILL</span></p>
+              <p class="fe-skill">{initial.score.ending.skill}</p>
+              <p class="fe-pass-foot">工位研究所 · 周五 17:55 逃生模拟器 · 第 14 号</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="fe-cover-cta">
+          <button id="fe-start" class="fe-btn fe-btn--primary fe-start-btn" type="button">
+            <span>开始倒计时逃生</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="fe-cover-note">5 幕 × 3 选项 · 可时间倒流 · 含 17:58 被抓彩蛋</p>
+          <p class="fe-science">{ESCAPE_SCIENCE_NOTE}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 测试：17:55 → 18:00 逐分钟倒计时 ==================== -->
+    <section id="view-quiz" class="fe-view fe-view--quiz" aria-label="倒计时逃生" hidden>
+      <div class="fe-quiz">
+        <div class="fe-clock-panel" id="fe-clock-panel">
+          <div class="fe-clock-head">
+            <span class="fe-clock-kicker">周五逃生打卡钟</span>
+            <span class="fe-clock-remain" id="fe-clock-remain">距 18:00 还有 5 分钟</span>
+          </div>
+          <div class="fe-clock-wrap">
+            <p class="fe-clock-time" id="fe-clock-time" aria-live="polite">17:55</p>
+            <div class="fe-clock-ticks" id="fe-clock-ticks" aria-hidden="true">
+              {['17:55', '17:56', '17:57', '17:58', '17:59', '18:00'].map((tick) => <i data-tick={tick}><b /></i>)}
+            </div>
+          </div>
+          <div class="fe-stats">
+            <div class="fe-stat">
+              <div class="fe-stat-head">
+                <span>隐蔽值</span>
+                <b id="fe-val-stealth">40</b>
+              </div>
+              <div
+                class="fe-stat-bar"
+                id="fe-bar-stealth"
+                role="progressbar"
+                aria-label="当前隐蔽值"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="40"
+              >
+                <i id="fe-fill-stealth" style="width:40%" />
+              </div>
+            </div>
+            <div class="fe-stat">
+              <div class="fe-stat-head">
+                <span>推进度</span>
+                <b id="fe-val-progress">0</b>
+              </div>
+              <div
+                class="fe-stat-bar fe-stat-bar--progress"
+                id="fe-bar-progress"
+                role="progressbar"
+                aria-label="当前逃生推进度"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <i id="fe-fill-progress" style="width:0%" />
+              </div>
+            </div>
+          </div>
+          <p class="sr-only" id="fe-live-voice" role="status" aria-live="polite" />
+        </div>
+
+        <header class="fe-quiz-head">
+          <span class="fe-step">第 <strong id="fe-current">1</strong> / {SCENES.length} 幕 · <span id="fe-step-time">17:55</span></span>
+          <button id="fe-quit" class="fe-text-btn" type="button">退出重测</button>
+        </header>
+
+        <div class="fe-stage" id="fe-stage">
+          <p class="fe-scene-meta">
+            <span class="fe-scene-code" id="fe-scene-code">{sampleScene.code}</span>
+            <span class="fe-scene-tag" id="fe-scene-tag">{sampleScene.tag}</span>
+          </p>
+          <h2 class="fe-scene-title" id="fe-scene-title">{sampleScene.title}</h2>
+          <p class="fe-prompt" id="fe-prompt">{sampleScene.prompt}</p>
+
+          <div class="fe-options" id="fe-options" role="group" aria-labelledby="fe-prompt">
+            {
+              sampleScene.options.map((option, idx) => (
+                <button
+                  class="fe-option"
+                  id={`fe-opt-${idx}`}
+                  data-index={idx}
+                  type="button"
+                  aria-pressed="false"
+                >
+                  <span class="fe-opt-key" aria-hidden="true">{String.fromCharCode(65 + idx)}</span>
+                  <span class="fe-opt-text" id={`fe-opt-text-${idx}`}>{option.text}</span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="fe-feedback">
+            <p class="fe-hint" id="fe-hint">选第一反应，别想太久。</p>
+            <button class="fe-note" id="fe-fb-note" type="button" hidden>
+              <span class="fe-note-text" id="fe-fb-text"></span>
+              <span class="fe-note-skip" aria-hidden="true">跳过 →</span>
+              <span class="sr-only">点击立即进入下一幕</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fe-nav">
+          <button id="fe-back" class="fe-back" type="button" disabled>
+            <span aria-hidden="true">←</span>
+            时间倒流 1 分钟
+          </button>
+          <p class="fe-tip">选完自动走下一分钟 · 可倒流改选</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 17:58 提前彩蛋：被抓回工位 ==================== -->
+    <section id="view-caught" class="fe-view fe-view--caught" aria-label="17:58 逃生失败彩蛋" hidden>
+      <div class="fe-caught">
+        <p class="fe-caught-kicker">逃生失败 · EARLY CAUGHT</p>
+        <p class="fe-caught-clock">17:58</p>
+        <h2 class="fe-caught-title">被抓回工位</h2>
+        <p class="fe-caught-copy">「就一眼」的代价，是整个周五晚上。</p>
+        <div class="fe-caught-actions">
+          <button id="fe-rewind" class="fe-btn fe-btn--primary fe-btn--full" type="button">
+            <span aria-hidden="true">↺</span>
+            <span id="fe-rewind-label">时间倒流 1 分钟 · 重选 17:57</span>
+          </button>
+          <button id="fe-claim" class="fe-btn fe-btn--warn fe-btn--full" type="button">
+            直接领逃生失败战报卡
+          </button>
+        </div>
+        <p class="fe-caught-note">倒流会回到「改选就能脱身」的那一分钟；也可以按 ← 或 Backspace 继续往前倒流。</p>
+      </div>
+    </section>
+
+    <!-- ==================== 结果：安全出口 · 周五准点逃生通行证 ==================== -->
+    <section id="view-result" class="fe-view fe-view--result" aria-label="测试结果" hidden>
+      <div class="fe-result">
+        <div class="fe-result-head">
+          <h2 class="fe-result-title" id="result-title" tabindex="-1">
+            <span class="fe-result-line">你的周五逃生通行证，</span><span class="fe-result-line">已签发</span>
+          </h2>
+          <p class="fe-result-sub">先存下这张通行证，下个周五 17:55 照着跑。</p>
+          <p class="fe-result-science">{ESCAPE_RESULT_SCIENCE}</p>
+        </div>
+
+        <div class="fe-result-layout">
+          <article
+            class="fe-pass fe-pass--result"
+            id="fe-card"
+            aria-label={`周五准点逃生通行证：${initial.score.ending.title}`}
+          >
+            <header class="fe-pass-bar" id="fe-pass-bar">
+              <span class="fe-exit-icon" set:html={exitIcon} />
+              <div class="fe-pass-bar-copy">
+                <p class="fe-pass-bar-title" id="fe-bar-title">EXIT · 周五准点逃生通行证</p>
+                <p class="fe-pass-bar-sub">FRIDAY ESCAPE PASS · 第 14 号 · <span id="fe-date">{initial.date}</span></p>
+              </div>
+              <p class="fe-pass-bar-no">NO. <b id="fe-serial">{initial.score.serial}</b></p>
+            </header>
+            <div class="fe-pass-body">
+              <p class="fe-stamp-label" id="fe-stamp-label">成功打卡时间 · CLOCK-OUT</p>
+              <p class="fe-stamp" id="fe-stamp">{initial.score.clockOut}</p>
+              <h3 class="fe-hero-title" id="fe-hero-title">{initial.score.ending.title}</h3>
+              <p class="fe-hero-meta" id="fe-hero-meta">
+                {initial.score.ending.model} · {initial.score.ending.en} · 隐蔽值 {initial.score.stealth} / 推进度 {initial.score.progress}
+              </p>
+              <div class="fe-rule" aria-hidden="true"></div>
+              <section class="fe-block" aria-labelledby="fe-report-label">
+                <p class="fe-section-label" id="fe-report-label">一句逃生战报 <span>FIELD REPORT</span></p>
+                <p class="fe-report" id="fe-report">{initial.score.ending.report}</p>
+              </section>
+              <div class="fe-rule" aria-hidden="true"></div>
+              <section class="fe-block" aria-labelledby="fe-skill-label">
+                <p class="fe-section-label" id="fe-skill-label">你的周五脱身绝技 <span>EXIT SKILL</span></p>
+                <p class="fe-skill" id="fe-skill">{initial.score.ending.skill}</p>
+              </section>
+              <div class="fe-rule" aria-hidden="true"></div>
+              <section class="fe-block" aria-labelledby="fe-tonight-label">
+                <p class="fe-section-label" id="fe-tonight-label">今晚放飞建议 <span>TONIGHT</span></p>
+                <p class="fe-tonight" id="fe-tonight">{initial.score.ending.tonight}</p>
+              </section>
+              <div class="fe-rule" aria-hidden="true"></div>
+              <footer class="fe-pass-foot">
+                <p class="fe-legal">{LEGAL_DISCLAIMER}</p>
+                <p class="fe-meta-foot">工位研究所 · 周五 17:55 逃生模拟器 · 第 14 号</p>
+              </footer>
+            </div>
+          </article>
+
+          <aside class="fe-actions">
+            <div class="fe-action-card">
+              <h3 class="fe-action-title">存下你的逃生通行证</h3>
+              <p class="fe-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
+              <div class="fe-action-stack">
+                <button id="fe-download" class="fe-btn fe-btn--primary fe-btn--full" type="button">
+                  <span id="fe-download-label">保存通行证 PNG</span>
+                  <span class="btn-sub">高清</span>
+                </button>
+                <button id="fe-copy" class="fe-btn fe-btn--outline fe-btn--full" type="button">
+                  <span id="fe-copy-label">复制配文 · 发「逃生战报」</span>
+                </button>
+              </div>
+              <div class="copy-toast" id="fe-toast" role="status" aria-live="polite" hidden></div>
+              <p class="caption-label">配文预览（已附带脱身绝技与放飞建议）</p>
+              <div class="caption-preview" id="fe-caption">{initialCaption}</div>
+              <div class="fe-action-secondary">
+                <button id="fe-restart" class="fe-btn fe-btn--ghost fe-btn--full" type="button">
+                  再逃一次 17:55
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="cross-next" aria-labelledby="cross-title-fe">
+          <h3 class="cross-title" id="cross-title-fe">测完顺手测隔壁</h3>
+          <div class="cross-grid">
+            {
+              nextSites.map((site) => (
+                <a
+                  class="cross-card"
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="cross-zone">{site.zoneLabel}</span>
+                  <span class="cross-name">{site.title}</span>
+                  <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-cta">
+                    {site.cta} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <p class="test-disclaimer">{LEGAL_DISCLAIMER}</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="fe-noscript">需要开启 JavaScript 才能开始周五 17:55 倒计时逃生。</p>
+    </noscript>
+  </main>
+
+  <footer class="zone-footer fe-footer">
+    <span>工位研究所 · 周五 17:55 逃生模拟器</span>
+    <span class="zone-footer-legal">{LEGAL_DISCLAIMER}</span>
+  </footer>
+
+  <script>
+    import '../scripts/friday-escape';
+  </script>
+</BaseLayout>

@@ -15,7 +15,12 @@ export type SpecimenKind =
   | 'talent'
   | 'flyer'
   | 'shield'
-  | 'receipt';
+  | 'receipt'
+  | 'battery'
+  | 'manual'
+  | 'exitpass'
+  | 'permit'
+  | 'chillpass';
 
 export interface SiteEntry {
   slug: string;
@@ -216,6 +221,86 @@ export const SITE_CATALOG: SiteEntry[] = [
     zoneLabel: '隔壁 · 收银台',
     isNew: true,
   },
+  {
+    slug: 'social-battery',
+    title: '社交电量残余检测',
+    hook: '6 幕实时掉电，测你剩几格电',
+    category: '情绪续航',
+    accent: '#0284C7',
+    accentInk: '#0369A1',
+    accentSoft: '#E0F2FE',
+    mechanicLabel: '实时掉电',
+    duration: '约 45 秒',
+    specimen: 'battery',
+    featured: false,
+    cta: '去测社交电量',
+    zoneLabel: '隔壁 · 充电站',
+    isNew: true,
+  },
+  {
+    slug: 'comm-style',
+    title: '职场沟通风格诊断',
+    hook: '5 幕分歧沙盘，测你的沟通说明书',
+    category: '社交搭子',
+    accent: '#0369A1',
+    accentInk: '#075985',
+    accentSoft: '#E5F2FA',
+    mechanicLabel: '双轴分歧沙盘',
+    duration: '约 45 秒',
+    specimen: 'manual',
+    featured: false,
+    cta: '去测沟通风格',
+    zoneLabel: '隔壁 · 沟通室',
+    isNew: true,
+  },
+  {
+    slug: 'friday-escape',
+    title: '周五 17:55 逃生模拟器',
+    hook: '17:55 开跑，准点冲出公司',
+    category: '职场生存',
+    accent: '#15803D',
+    accentInk: '#166534',
+    accentSoft: '#DCFCE7',
+    mechanicLabel: '逐分钟倒计时',
+    duration: '约 40 秒',
+    specimen: 'exitpass',
+    featured: false,
+    cta: '去抢逃生通道',
+    zoneLabel: '隔壁 · 安全出口',
+    isNew: true,
+  },
+  {
+    slug: 'side-hustle',
+    title: '副业搞钱体质测试',
+    hook: '6 幕下班试水，领副业许可证',
+    category: '天赋搞钱',
+    accent: '#B45309',
+    accentInk: '#14532D',
+    accentSoft: '#F6EED8',
+    mechanicLabel: '下班试水模拟',
+    duration: '约 45 秒',
+    specimen: 'permit',
+    featured: false,
+    cta: '去领试水许可证',
+    zoneLabel: '隔壁 · 工商窗口',
+    isNew: true,
+  },
+  {
+    slug: 'chill-index',
+    title: '20+ 人生松弛感指数',
+    hook: '6 幕紧绷瞬间，测你的松弛感',
+    category: '情绪续航',
+    accent: '#4D7C6F',
+    accentInk: '#375F54',
+    accentSoft: '#E3EEE9',
+    mechanicLabel: '呼吸晴雨表',
+    duration: '约 45 秒',
+    specimen: 'chillpass',
+    featured: false,
+    cta: '去领通行证',
+    zoneLabel: '隔壁 · 松弛站',
+    isNew: true,
+  },
 ];
 
 export const LEGAL_DISCLAIMER =
@@ -236,21 +321,26 @@ export function getActiveCategories(): Category[] {
  */
 const RECOMMEND_RING = [
   'boss-decoder',
+  'company-fit',
+  'banwei-lab',
   'overthink-ct',
   'work-badge',
-  'work-buddy',
   'office-animal',
-  'hidden-talent',
-  'boundary-shield',
   'survive-ep',
-  'banwei-lab',
-  'company-fit',
+  'hidden-talent',
+  'work-buddy',
+  'boundary-shield',
   'salary-ratio',
+  'social-battery',
+  'comm-style',
+  'friday-escape',
+  'side-hustle',
+  'chill-index',
 ];
 
 /**
  * 跨测导流：根据当前 slug 沿轮换环顺时针取推荐，优先跨分类；
- * 同一当前测试的结果完全确定，全站 11 个测试彼此各被推荐 3 次。
+ * 同一当前测试的结果完全确定，全站每个测试彼此各被推荐 2–4 次。
  */
 export function getRecommendations(slug: string, limit = 3): SiteEntry[] {
   const current = getSite(slug);
