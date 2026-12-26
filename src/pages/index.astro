@@ -3,30 +3,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SpecimenArt from '../components/SpecimenArt.astro';
 import { withBase } from '../lib/url';
-import { LEGAL_DISCLAIMER, SITE_CATALOG, getActiveCategories } from '../data/catalog';
+import {
+  A_TIER_ORDER,
+  B_TIER_ORDER,
+  LEGAL_DISCLAIMER,
+  S_TIER_ORDER,
+  SITE_CATALOG,
+  getActiveCategories,
+  getSitesByOrder,
+} from '../data/catalog';
 import '../styles/home.css';
 
-const featured = SITE_CATALOG.find((site) => site.featured) ?? SITE_CATALOG[0];
-const ordered = [featured, ...SITE_CATALOG.filter((site) => site.slug !== featured.slug)];
+const sSites = getSitesByOrder(S_TIER_ORDER);
+const aSites = getSitesByOrder(A_TIER_ORDER);
+const bSites = getSitesByOrder(B_TIER_ORDER);
 const filters = ['全部', ...getActiveCategories()];
 ---
 
 <BaseLayout
   title="工位研究所 · 职场趣味测试集合站"
-  description={`工位研究所：${SITE_CATALOG.length} 场不正经职场趣味测试。听听老板话术的潜台词，测测你的出厂人格、班味浓度、职场土壤、工位野生动物、精神内耗、隐藏职场天赋，贴一张天选职场搭子寻人启事，测测你的职场边界防线，打一张工位赚钱性价比小票，检测一下你的社交电量还剩几格，领一份职场沟通说明书，抢一张周五 17:55 逃生通行证，领一张下班试水的副业许可证，查查你的 20+ 人生松弛感指数，再打一场 5 回合的加薪谈 Offer 气场战，给周一早晨做一次开机自检，测测你的职场发疯文学流派，校准你的职场决策直觉 vs 理性天平，最后领一张会议室存活角色席位卡。本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。`}
+  description={`工位研究所：${SITE_CATALOG.length} 场不正经职场趣味测试。先测 5 场王牌热门（打工人出厂设置、班味浓度化验单、职场野生动物图鉴、职场发疯文学体质鉴定、周一早晨开机体检），再逛 8 场口碑留存精选与 8 场更多实验室测试，全部支持真二维码双平台高清海报。本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。`}
   bodyClass="home-page"
   themeColor="#F6F7F9"
 >
   <div class="home-shell">
-    <SiteHeader variant="home" meta={`${SITE_CATALOG.length} 场不正经测试`} />
+    <SiteHeader variant="home" meta={`${SITE_CATALOG.length} 场职场趣味测试`} />
 
     <main class="home-main">
       <section class="home-intro" aria-labelledby="home-title">
-        <h1 class="home-title" id="home-title">
-          <span class="home-title-line">工位生存，</span>
-          <span class="home-title-line">先测为敬。</span>
-        </h1>
-        <p class="home-sub">{SITE_CATALOG.length} 场不正经测试，专治上班说不出口。</p>
+        <div class="home-intro-copy">
+          <p class="home-kicker">OFFICE LAB · 21 场工位标本馆</p>
+          <h1 class="home-title" id="home-title">
+            <span class="home-title-line">工位生存，</span><span class="home-title-line">先测为敬。</span>
+          </h1>
+          <p class="home-sub">先玩 5 场王牌热门，再逛 8 场口碑精选，都能出高清海报跟同事合拍。</p>
+        </div>
       </section>
 
       <section class="filter-bar" aria-label="按分类筛选测试">
@@ -45,61 +56,166 @@ const filters = ['全部', ...getActiveCategories()];
           }
         </div>
         <p class="filter-note" id="filter-note" role="status" aria-live="polite">
-          共 {SITE_CATALOG.length} 场 · 点卡片直接开测
+          王牌 {sSites.length} 场 · 精选 {aSites.length} 场 · 实验室 {bSites.length} 场
         </p>
       </section>
 
-      <section class="site-board" id="specimens" data-filter="全部" aria-label="全部测试">
-        {
-          ordered.map((site) => (
-            <a
-              class:list={['site-card', site.featured && 'site-card--featured']}
-              data-slug={site.slug}
-              data-category={site.category}
-              href={withBase(`/${site.slug}/`)}
-              style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-soft:${site.accentSoft}`}
+      <div class="home-sections" id="specimens" data-filter="全部">
+        <!-- ==================== 1. 王牌先测区（S 级 5 款） ==================== -->
+        <section class="tier-section tier-section--s" id="section-s" aria-labelledby="tier-s-title">
+          <header class="tier-head">
+            <div class="tier-head-main">
+              <span class="tier-index" aria-hidden="true">01</span>
+              <h2 class="tier-title" id="tier-s-title">王牌先测</h2>
+              <span class="tier-count" id="count-s">{sSites.length} 场</span>
+            </div>
+            <p class="tier-desc">高晒图率 · 全部支持 ?from= 双人合拍</p>
+          </header>
+
+          <div class="site-board site-board--s">
+            {
+              sSites.map((site, idx) => (
+                <a
+                  class:list={['site-card', 'site-card--s', idx === 0 && 'site-card--hero']}
+                  data-slug={site.slug}
+                  data-tier="S"
+                  data-category={site.category}
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <div class="site-stage">
+                    <div class="site-stage-top">
+                      <span class="site-cat">{site.category}</span>
+                      <span class="site-pin">
+                        <i aria-hidden="true" />
+                        {idx === 0 ? '站长首推' : '王牌热门'}
+                      </span>
+                    </div>
+                    <SpecimenArt
+                      kind={site.specimen}
+                      accent={site.accent}
+                      accentInk={site.accentInk}
+                      accentSoft={site.accentSoft}
+                    />
+                  </div>
+                  <div class="site-body">
+                    <h3 class="site-title">{site.title}</h3>
+                    <p class="site-hook">{site.hook}</p>
+                    <div class="site-foot">
+                      <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
+                      <span class="site-cta">
+                        {site.cta} <span class="site-arrow" aria-hidden="true">→</span>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- ==================== 2. 口碑留存精选区（A 级 8 款） ==================== -->
+        <section class="tier-section tier-section--a" id="section-a" aria-labelledby="tier-a-title">
+          <header class="tier-head">
+            <div class="tier-head-main">
+              <span class="tier-index" aria-hidden="true">02</span>
+              <h2 class="tier-title" id="tier-a-title">口碑精选</h2>
+              <span class="tier-count" id="count-a">{aSites.length} 场</span>
+            </div>
+            <p class="tier-desc">测完顺手再来 2 场 · 均有双人合拍与可抄话术</p>
+          </header>
+
+          <div class="site-board site-board--a">
+            {
+              aSites.map((site) => (
+                <a
+                  class="site-card site-card--a"
+                  data-slug={site.slug}
+                  data-tier="A"
+                  data-category={site.category}
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <div class="site-stage site-stage--a">
+                    <div class="site-stage-top">
+                      <span class="site-cat">{site.category}</span>
+                      <span class="site-tag-duo">可合拍</span>
+                    </div>
+                    <SpecimenArt
+                      kind={site.specimen}
+                      accent={site.accent}
+                      accentInk={site.accentInk}
+                      accentSoft={site.accentSoft}
+                    />
+                  </div>
+                  <div class="site-body">
+                    <h3 class="site-title">{site.title}</h3>
+                    <p class="site-hook">{site.hook}</p>
+                    <div class="site-foot">
+                      <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
+                      <span class="site-cta">
+                        {site.cta} <span class="site-arrow" aria-hidden="true">→</span>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- ==================== 3. 更多实验室测试（B 级 8 款，默认折叠） ==================== -->
+        <section class="tier-section tier-section--b" id="section-b" aria-labelledby="tier-b-title">
+          <div class="lab-drawer-head">
+            <div class="tier-head-main">
+              <span class="tier-index" aria-hidden="true">03</span>
+              <h2 class="tier-title" id="tier-b-title">更多实验室测试</h2>
+              <span class="tier-count" id="count-b">{bSites.length} 场</span>
+            </div>
+            <p class="lab-drawer-sub">话术听译、逃生剧场、职场土壤与电量专题，全部可直达。</p>
+            <button
+              type="button"
+              id="b-toggle"
+              class="lab-toggle-btn"
+              aria-expanded="false"
+              aria-controls="b-board"
             >
-              <div class="site-stage">
-                <div class="site-stage-top">
-                  <span class="site-cat">{site.category}</span>
-                  {site.featured && (
-                    <span class="site-pin">
-                      <i aria-hidden="true" />
-                      主推
-                    </span>
-                  )}
-                </div>
-                <SpecimenArt
-                  kind={site.specimen}
-                  accent={site.accent}
-                  accentInk={site.accentInk}
-                  accentSoft={site.accentSoft}
-                />
-              </div>
-              <div class="site-body">
-                <h2 class="site-title">
-                  {
-                    site.slug === 'company-fit' ? (
-                      <>
-                        大厂 / 小厂 /<br class="site-title-br" /> 自由职业适配度
-                      </>
-                    ) : (
-                      site.title
-                    )
-                  }
-                </h2>
-                <p class="site-hook">{site.hook}</p>
-                <div class="site-foot">
-                  <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
-                  <span class="site-cta">
+              <span id="b-toggle-label">展开更多实验室测试（{bSites.length} 场）</span>
+              <span class="lab-toggle-arrow" aria-hidden="true">↓</span>
+            </button>
+          </div>
+
+          <div class="site-board site-board--b" id="b-board" hidden>
+            {
+              bSites.map((site) => (
+                <a
+                  class="site-card site-card--b"
+                  data-slug={site.slug}
+                  data-tier="B"
+                  data-category={site.category}
+                  href={withBase(`/${site.slug}/`)}
+                  style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-soft:${site.accentSoft}`}
+                >
+                  <span class="site-b-stripe" aria-hidden="true" />
+                  <div class="site-b-main">
+                    <div class="site-b-top">
+                      <span class="site-cat">{site.category}</span>
+                      <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
+                    </div>
+                    <h3 class="site-title site-title--b">
+                      {site.slug === 'company-fit' ? '大厂 / 小厂 / 自由职业适配度' : site.title}
+                    </h3>
+                    <p class="site-hook site-hook--b">{site.hook}</p>
+                  </div>
+                  <span class="site-cta site-cta--b">
                     {site.cta} <span class="site-arrow" aria-hidden="true">→</span>
                   </span>
-                </div>
-              </div>
-            </a>
-          ))
-        }
-      </section>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="home-footer">
@@ -112,20 +228,58 @@ const filters = ['全部', ...getActiveCategories()];
     const track = document.getElementById('filter-track');
     const board = document.getElementById('specimens');
     const note = document.getElementById('filter-note');
+    const bToggle = document.getElementById('b-toggle') as HTMLButtonElement | null;
+    const bToggleLabel = document.getElementById('b-toggle-label');
+    const bBoard = document.getElementById('b-board');
+    const secS = document.getElementById('section-s');
+    const secA = document.getElementById('section-a');
+    const secB = document.getElementById('section-b');
+    const countS = document.getElementById('count-s');
+    const countA = document.getElementById('count-a');
+    const countB = document.getElementById('count-b');
 
     if (track && board && note) {
       const buttons = Array.from(track.querySelectorAll<HTMLButtonElement>('.filter-btn'));
       const cards = Array.from(board.querySelectorAll<HTMLElement>('.site-card'));
-      const total = cards.length;
+      let bManualOpen = false;
+      let currentFilter = '全部';
+
+      const syncBDrawer = (visibleB: number) => {
+        if (!bBoard || !bToggle || !bToggleLabel) return;
+        const isFiltered = currentFilter !== '全部';
+        const open = isFiltered ? visibleB > 0 : bManualOpen;
+        bBoard.hidden = !open;
+        bToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        bToggle.classList.toggle('is-open', open);
+        bToggle.hidden = isFiltered;
+        bToggleLabel.textContent = open
+          ? '收起实验室测试'
+          : `展开更多实验室测试（${visibleB} 场）`;
+      };
 
       const applyFilter = (value: string, focusButton = false) => {
-        let visible = 0;
+        currentFilter = value;
+        let visS = 0;
+        let visA = 0;
+        let visB = 0;
+
         for (const card of cards) {
           const show = value === '全部' || card.dataset.category === value;
           card.hidden = !show;
-          if (show) visible += 1;
+          if (!show) continue;
+          if (card.dataset.tier === 'S') visS += 1;
+          else if (card.dataset.tier === 'A') visA += 1;
+          else visB += 1;
         }
+
         board.dataset.filter = value;
+        if (secS) secS.hidden = visS === 0;
+        if (secA) secA.hidden = visA === 0;
+        if (secB) secB.hidden = visB === 0;
+        if (countS) countS.textContent = `${visS} 场`;
+        if (countA) countA.textContent = `${visA} 场`;
+        if (countB) countB.textContent = `${visB} 场`;
+        syncBDrawer(visB);
 
         for (const button of buttons) {
           const active = button.dataset.filter === value;
@@ -134,9 +288,18 @@ const filters = ['全部', ...getActiveCategories()];
           if (active && focusButton) button.focus();
         }
 
+        const totalVis = visS + visA + visB;
         note.textContent =
-          value === '全部' ? `共 ${total} 场 · 点卡片直接开测` : `${value} · ${visible} 场测试`;
+          value === '全部'
+            ? `王牌 ${visS} 场 · 精选 ${visA} 场 · 实验室 ${visB} 场`
+            : `${value} · 共 ${totalVis} 场测试（已全部展开）`;
       };
+
+      bToggle?.addEventListener('click', () => {
+        bManualOpen = !bManualOpen;
+        const visB = cards.filter((c) => c.dataset.tier === 'B' && !c.hidden).length;
+        syncBDrawer(visB);
+      });
 
       track.addEventListener('click', (event) => {
         const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.filter-btn');
@@ -153,6 +316,8 @@ const filters = ['全部', ...getActiveCategories()];
         const value = buttons[next].dataset.filter;
         if (value) applyFilter(value, true);
       });
+
+      applyFilter('全部');
     }
   </script>
 </BaseLayout>

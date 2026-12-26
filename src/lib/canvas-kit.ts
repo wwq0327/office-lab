@@ -99,6 +99,21 @@ export function drawBarcode(
   }
 }
 
+/** Render at 1x logical pixels: shared poster pipeline handles 1080 output + budget. */
+export function createPosterSourceCanvas(
+  width: number,
+  height: number,
+  paint: (ctx: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D 不可用');
+  paint(ctx);
+  return canvas;
+}
+
 /** Export a canvas as a PNG data URL with 2x-3x supersampling. */
 export function createCanvas(
   width: number,

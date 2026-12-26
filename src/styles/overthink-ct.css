@@ -198,6 +198,21 @@
   color: var(--ct-ink);
 }
 
+@media (max-width: 899px) {
+  .ct-view--cover {
+    align-items: flex-start;
+    padding-top: 14px;
+  }
+
+  .ct-cover {
+    gap: 12px;
+  }
+
+  .cover-film-foot {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Cover
    ========================================================================== */
@@ -239,6 +254,17 @@
   font-size: var(--fs-lead);
   line-height: 1.55;
   color: var(--ct-soft);
+}
+
+.ct-cover-invite {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ct-accent);
+  background: var(--ct-accent-soft);
+  color: var(--ct-accent-deep);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .ct-cover-visual {
@@ -992,6 +1018,37 @@
   text-align: right;
 }
 
+.ct-scanning {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ct-accent);
+  background: linear-gradient(135deg, #04242c 0%, #0b4352 100%);
+  color: #e8fbff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.ct-scanning-text {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ct-cyan-soft);
+}
+
+.ct-scan-skip {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgba(103, 232, 249, 0.55);
+  background: transparent;
+  color: var(--ct-cyan);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    Result: Brain CT Film Report Card
    ========================================================================== */
@@ -1031,6 +1088,109 @@
   font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--ct-soft);
+}
+
+.ct-rarity {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ct-accent-ink);
+}
+
+.ct-film-quote {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ct-cyan);
+  background: rgba(103, 232, 249, 0.12);
+  color: #f0fdff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.48;
+}
+
+.ct-duo {
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--ct-accent);
+  border-top: 4px solid var(--ct-accent-deep);
+  background: #ffffff;
+}
+
+.ct-duo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.ct-duo-kicker {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ct-accent-ink);
+}
+
+.ct-duo-badge {
+  padding: 2px 8px;
+  background: var(--ct-accent-soft);
+  color: var(--ct-accent-deep);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.ct-duo-pair {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ct-muted);
+}
+
+.ct-duo-title {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ct-ink);
+}
+
+.ct-duo-score {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ct-accent-ink);
+}
+
+.ct-duo-score b {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ct-duo-report {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ct-soft);
+}
+
+.ct-duo-tip {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ct-line-strong);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--ct-muted);
+}
+
+.ct-duo-tip b {
+  color: var(--ct-ink);
+  font-weight: 700;
 }
 
 .ct-result-science {

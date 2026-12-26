@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { CANVAS_SANS, createCanvas, fitFontSize, wrapLines } from './canvas-kit';
 import {
   DIM_KEYS,
@@ -11,6 +12,11 @@ import {
   type RaiseScore,
 } from './raise-battle-core';
 import { RAISE_PALETTE, drawBattleSeal } from './raise-battle-art';
+import {
+  buildRaiseDuoCaptionLine,
+  raiseRarityNote,
+  type RaiseDuoMatch,
+} from './raise-battle-duo';
 
 const {
   accent: ACCENT,
@@ -513,19 +519,35 @@ export interface RaiseBattleExport {
   height: number;
 }
 
-export async function createRaiseBattleExport(payload: RaiseBattleExportPayload): Promise<RaiseBattleExport> {
-  if (document.fonts?.ready) await document.fonts.ready;
-  const measure = measuringContext();
-  const layout = computeLayout(measure, payload);
-  const canvas = createCanvas(W, layout.height, (ctx) => {
-    paintPoster(ctx, payload, layout);
+// 由 renderBudgetPoster 统一执行 toDataURL('image/png') 的 1080 宽 PNG 导出
+export async function createRaiseBattleExport(
+  payload: RaiseBattleExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  const measureCanvas = document.createElement('canvas');
+  const measureCtx = measureCanvas.getContext('2d');
+  if (!measureCtx) throw new Error('Canvas 2D 不可用');
+  const layout = computeLayout(measureCtx, payload);
+  return renderBudgetPoster({
+    slug: 'raise-battle',
+    title: '加薪与谈 Offer 气场战',
+    platform,
+    from: payload.score.personaKey,
+    footerNote: raiseRarityNote(payload.score.personaKey),
+    filenameBase: `工位研究所-谈薪气场战报卡-${payload.score.persona.model}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#F7F1E7',
+    marginBg: '#F7F1E7',
+    paint: (ctx) => paintPoster(ctx, payload, layout),
+    footer: {
+      bg: '#FCF8EE',
+      ink: '#3A1B10',
+      muted: '#6D574B',
+      accent: '#9A3412',
+      border: '#E3D2BC',
+    },
   });
-  return {
-    dataUrl: canvas.toDataURL('image/png'),
-    filename: `工位研究所-谈薪气场战报卡-${payload.score.persona.model}.png`,
-    width: canvas.width,
-    height: canvas.height,
-  };
 }
 
 /** 供校验脚本静态检查：画布宽度、抬头高度与配色同源 */
@@ -547,20 +569,27 @@ export function buildRaiseBattleTemplates(payload: RaiseBattleExportPayload): st
   return `${result.scripts[0]}\n${result.scripts[1]}`;
 }
 
-export function buildRaiseBattleCaption(payload: RaiseBattleExportPayload): string {
+export function buildRaiseBattleCaption(
+  payload: RaiseBattleExportPayload,
+  duo?: RaiseDuoMatch | null,
+): string {
   const { score } = payload;
   const { persona: result, index, serial, dims } = score;
   const pct = dimsPercent(dims);
-  return [
+  const lines = [
     `【加薪与谈 Offer 气场战】我的谈薪气场是「${result.title}」——${result.truth}`,
     `谈薪气场指数 ${index} / 100 · 底气锚定 ${pct.anchor} / 证据表达 ${pct.evidence} / 抗压稳场 ${pct.composure} · NO. ${serial}`,
     `下次谈薪千万别说：${result.never}`,
     '可直接抄的 2 句谈薪稳场模板：',
     `01 ${result.scripts[0]}`,
     `02 ${result.scripts[1]}`,
-    `工位研究所 · 第 17 号《加薪与谈 Offer 气场战》，5 回合测测你会不会谈 👉 ${SHARE_URL}`,
+  ];
+  if (duo) lines.push(buildRaiseDuoCaptionLine(duo));
+  lines.push(
+    `工位研究所 · 第 17 号《加薪与谈 Offer 气场战》，来合拍测测谁是你的谈薪搭子 👉 ${SHARE_URL}?from=${result.key}`,
     SHARE_HASHTAGS.join(' '),
-  ].join('\n');
+  );
+  return lines.join('\n');
 }
 
 /** 仅用于校验：把结果数组收窄为可读类型 */

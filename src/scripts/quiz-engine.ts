@@ -2,7 +2,7 @@ import { getQuiz } from '../data/quizzes';
 import { LEGAL_DISCLAIMER, getRecommendations, getSite } from '../data/catalog';
 import { withBase } from '../lib/url';
 import { copyText } from '../lib/clipboard';
-import { openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 import { CARD_STYLE_LABEL, renderResultCard } from '../lib/quiz-engine/result-cards';
 import { createQuizExport } from '../lib/quiz-engine/export-canvas';
 import type { ExportPayload, ImQuiz, ResultProfile } from '../lib/quiz-engine/types';
@@ -203,6 +203,7 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
             </div>
           </div>
           <div class="qz-quiz-foot">
+            <button class="qz-text-btn" id="qz-im-back" type="button" ${sceneIndex === 0 ? 'disabled' : ''}>← 返回上一题</button>
             <span class="qz-quiz-hint" id="qz-im-hint">先点上方「听译这条消息」，破译老板的潜台词</span>
             <button class="qz-btn qz-btn--primary" id="qz-im-next" type="button" hidden>
               ${isLast ? '生成免疫证书 →' : '下一幕 →'}
@@ -220,18 +221,51 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
       const dock = root.querySelector<HTMLElement>('#qz-im-dock');
       const threadEl = root.querySelector<HTMLElement>('#qz-im-thread');
       const hintEl = root.querySelector<HTMLElement>('#qz-im-hint');
+      const backBtn = root.querySelector<HTMLButtonElement>('#qz-im-back');
       const nextBtn = root.querySelector<HTMLButtonElement>('#qz-im-next');
       const myToken = token;
+
+      const finishDecode = (): void => {
+        if (myToken !== token || decoded) return;
+        if (decodeTimer !== null) {
+          window.clearTimeout(decodeTimer);
+          decodeTimer = null;
+        }
+        decoding = false;
+        decoded = true;
+        decoder?.setAttribute('data-state', 'done');
+        if (decoderStatus) decoderStatus.textContent = '已破译';
+        if (decoderScreen) {
+          decoderScreen.innerHTML = `
+            <div class="qz-decoder-reveal">
+              <p class="qz-decoder-result-label">人话翻译</p>
+              <p class="qz-decoder-sub">${scene.subtext}</p>
+              <div class="qz-decoder-meter">
+                <div class="qz-decoder-meter-top">
+                  <span>画饼指数</span>
+                  <strong>${scene.pieLevel}<small>/100</small></strong>
+                </div>
+                <div class="qz-decoder-bar" aria-hidden="true"><i style="width:${scene.pieLevel}%"></i></div>
+              </div>
+              <p class="qz-decoder-note">${scene.decodeNote}</p>
+            </div>
+          `;
+        }
+        if (decodeBtn) decodeBtn.hidden = true;
+        if (dock) dock.hidden = false;
+        if (hintEl) hintEl.textContent = '选一句最像你的回复';
+        root.querySelector<HTMLButtonElement>('.qz-im-option')?.focus({ preventScroll: true });
+      };
 
       decodeBtn?.addEventListener('click', () => {
         if (decoded || decoding) return;
         decoding = true;
         decoder?.setAttribute('data-state', 'decoding');
-        if (decoderStatus) decoderStatus.textContent = '听译中';
+        if (decoderStatus) decoderStatus.textContent = '听译中（点此跳过）';
         if (decoderScreen) {
           decoderScreen.innerHTML = `
             <div class="qz-decoder-loading">
-              <p>正在听译老板潜台词…</p>
+              <p>正在听译老板潜台词…（轻点跳过）</p>
               <div class="qz-wave" aria-hidden="true">${waveBars(12)}</div>
             </div>
           `;
@@ -239,33 +273,24 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
         if (decodeBtn) decodeBtn.disabled = true;
         if (decodeLabel) decodeLabel.textContent = '正在听译…';
 
-        decodeTimer = window.setTimeout(() => {
-          if (myToken !== token) return;
-          decoding = false;
-          decoded = true;
-          decoder?.setAttribute('data-state', 'done');
-          if (decoderStatus) decoderStatus.textContent = '已破译';
-          if (decoderScreen) {
-            decoderScreen.innerHTML = `
-              <div class="qz-decoder-reveal">
-                <p class="qz-decoder-result-label">人话翻译</p>
-                <p class="qz-decoder-sub">${scene.subtext}</p>
-                <div class="qz-decoder-meter">
-                  <div class="qz-decoder-meter-top">
-                    <span>画饼指数</span>
-                    <strong>${scene.pieLevel}<small>/100</small></strong>
-                  </div>
-                  <div class="qz-decoder-bar" aria-hidden="true"><i style="width:${scene.pieLevel}%"></i></div>
-                </div>
-                <p class="qz-decoder-note">${scene.decodeNote}</p>
-              </div>
-            `;
-          }
-          if (decodeBtn) decodeBtn.hidden = true;
-          if (dock) dock.hidden = false;
-          if (hintEl) hintEl.textContent = '选一句最像你的回复';
-          root.querySelector<HTMLButtonElement>('.qz-im-option')?.focus({ preventScroll: true });
-        }, prefersReducedMotion() ? 60 : DECODE_MS);
+        decodeTimer = window.setTimeout(finishDecode, prefersReducedMotion() ? 60 : DECODE_MS);
+      });
+
+      decoder?.addEventListener('click', () => {
+        if (decoding && !decoded) finishDecode();
+      });
+
+      backBtn?.addEventListener('click', () => {
+        if (sceneIndex === 0) return;
+        if (decodeTimer !== null) {
+          window.clearTimeout(decodeTimer);
+          decodeTimer = null;
+        }
+        if (locked) answers.pop();
+        answers.pop();
+        sceneIndex -= 1;
+        render();
+        scrollTop();
       });
 
       const optionsEl = root.querySelector<HTMLElement>('#qz-im-options');
@@ -291,10 +316,12 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
 
           const reactionRow = document.createElement('div');
           reactionRow.className = 'qz-im-row qz-im-row--reaction qz-im-row--enter';
+          reactionRow.style.cursor = 'pointer';
           reactionRow.innerHTML = `
-            <span class="qz-im-reaction-tag">即时反应</span>
+            <span class="qz-im-reaction-tag">即时反应 · 点此跳过 →</span>
             <span class="qz-im-bubble">${choice.reaction}</span>
           `;
+          reactionRow.addEventListener('click', () => nextBtn?.click());
           threadEl.appendChild(reactionRow);
           threadEl.scrollTop = threadEl.scrollHeight;
         }
@@ -403,13 +430,10 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
       saveBtn.disabled = true;
       if (saveLabel) saveLabel.textContent = '正在生成高清证书…';
       try {
-        const file = await createQuizExport(payload);
-        triggerDownload(file.dataUrl, file.filename);
-        openPosterPreview({
-          dataUrl: file.dataUrl,
+        await downloadAndOpenDualPoster({
           title: `${result.title} · 免疫证书`,
-          hint: '已自动下载 · 手机端长按图片直接保存',
-          filename: file.filename,
+          hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+          build: (platform) => createQuizExport(payload, platform),
         });
       } catch {
         showToast('生成失败，请再试一次');

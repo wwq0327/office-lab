@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, createCanvas, fitFontSize, wrapLines } from './canvas-kit';
 import { COMM_PALETTE, TKI_GEOMETRY, tkiPoint } from './comm-style-art';
@@ -5,6 +6,7 @@ import {
   COMM_STYLE_CAPTION_HASHTAGS,
   COMM_STYLE_SHARE_URL,
   STYLE_ORDER,
+  commRarityNote,
   getDuoMatch,
   getStyleResult,
   type CommStyleScore,
@@ -677,19 +679,35 @@ export interface CommStyleExport {
   height: number;
 }
 
-export async function createCommStyleExport(payload: CommStyleExportPayload): Promise<CommStyleExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
+export async function createCommStyleExport(
+  payload: CommStyleExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-
-  const canvas = createCanvas(W, layout.height, (ctx) => paintManual(ctx, layout, payload));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-职场沟通说明书-${payload.style.model}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  return renderBudgetPoster({
+    slug: 'comm-style',
+    title: '职场沟通风格诊断',
+    platform,
+    from: payload.style.id,
+    footerNote: commRarityNote(payload.style.id),
+    filenameBase: `工位研究所-职场沟通说明书-${payload.style.model}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#F4F9FC',
+    marginBg: '#F4F9FC',
+    paint: (ctx) => paintManual(ctx, layout, payload),
+    footer: {
+      height: 140,
+      bg: '#F6FAFD',
+      ink: '#0B2A3A',
+      muted: '#4E6470',
+      accent: '#0369A1',
+      border: '#CCDDE8',
+    },
+  });
 }
 
 /** 供校验脚本静态检查：Canvas 几何常量与核心库同源 */

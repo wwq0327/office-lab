@@ -291,7 +291,7 @@ export const TYPES: DecisionType[] = [
     en: 'RADAR INTUITION SNIPER',
     focus: '直觉焦段 · 0.3 秒对焦',
     verdict:
-      '别人还在列 Excel，你的第一反应已经瞄准答案。直觉不是蒙，是你脑子里那台跑了很多年的雷达。',
+      '别人还在列 Excel，你的第一反应已经瞄准答案。那份笃定背后，是脑子里跑了好多年的经验雷达。',
     blindSpot: '过度自信 · 确认偏误',
     checklist: '拍板前先找 1 个反方理由：如果今天从零开始，我还会选它吗？',
     lensCode: 'F/1.4 · SHARP',
@@ -303,7 +303,7 @@ export const TYPES: DecisionType[] = [
     en: 'COLD TABULATION ACTUARY',
     focus: '理性焦段 · 全画幅解析',
     verdict:
-      '你不是不敢拍板，是不愿意在信息不够时拍板。每个选择都要过一遍表格、公式和三年后的自己。',
+      '信息没齐绝不盲押，你习惯把每个大决定都拉进表格、公式和三年后的自己里算一遍。',
     blindSpot: '分析瘫痪 · 沉没成本',
     checklist: '设一个决策截止时间：到点必须选，先选能回滚的那条路。',
     lensCode: 'F/8 · PRECISE',
@@ -315,7 +315,7 @@ export const TYPES: DecisionType[] = [
     en: 'DUAL-CORE SWITCHER',
     focus: '双核对焦 · 自动切换',
     verdict:
-      '该直觉时敢拍板，该算账时肯坐下。你不是没有立场，是能在两套系统之间自由换挡。',
+      '该凭直觉时敢拍板，该算账时肯坐下；你总能在快刀斩乱麻和精细复盘之间顺手换挡。',
     blindSpot: '决策疲劳 · 选项过载',
     checklist: '把选择分成「可回滚」和「不可回滚」：可回滚的 5 分钟拍板，不可回滚的才慢算。',
     lensCode: 'F/4 · DYNAMIC',

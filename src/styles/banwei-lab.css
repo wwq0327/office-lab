@@ -174,7 +174,7 @@
 .lab-text-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 8px;
   border: 0;
   background: none;
@@ -1390,5 +1390,136 @@
   .ind-row {
     grid-template-columns: minmax(0, 1fr) 52px 26px 64px;
     gap: 4px;
+  }
+}
+
+/* ==========================================================================
+   Wave 2 · S 级精修：返上一项 / 跳过过场 / 班味合拍 / 同类占比
+   ========================================================================== */
+.bw-invite-banner {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--lab-teal);
+  background: var(--lab-tint);
+  color: var(--lab-ink);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.bw-form-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bw-back-btn,
+.bw-skip-btn {
+  width: 100%;
+}
+
+.bw-skip-btn {
+  border-color: var(--lab-teal);
+  color: var(--lab-teal-ink);
+}
+
+.result-head {
+  padding: 14px 0 12px;
+}
+
+.result-rarity {
+  margin-top: 8px;
+  color: var(--lab-muted);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 9px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--lab-teal);
+  background: var(--lab-tint);
+  color: var(--lab-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.sheet-rarity {
+  margin-top: 4px;
+  color: var(--lab-teal-ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-result {
+  margin: 20px 0 28px;
+  padding: 20px 4px 22px;
+  border-top: 1.5px solid var(--lab-ink);
+  border-bottom: 1.5px solid var(--lab-ink);
+}
+
+.duo-result-kicker {
+  color: var(--lab-teal-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.duo-result-title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 5.6vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--lab-ink);
+}
+
+.duo-result-score {
+  margin-top: 8px;
+  color: var(--lab-teal-ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-result-comment {
+  margin-top: 10px;
+  color: var(--lab-ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.72;
+}
+
+.duo-result-tip {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--lab-line);
+  color: var(--lab-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+
+@media (min-width: 640px) {
+  .result-head {
+    padding: 26px 0 16px;
+  }
+
+  .bw-form-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .bw-back-btn,
+  .bw-skip-btn {
+    width: auto;
   }
 }

@@ -14,6 +14,7 @@ import '../styles/overthink-ct.css';
 
 const nextSites = getRecommendations('overthink-ct', 3);
 const scanMarkup = scanSvg();
+const basePath = import.meta.env.BASE_URL || '/';
 ---
 
 <BaseLayout
@@ -32,6 +33,7 @@ const scanMarkup = scanSvg();
           <p class="ct-cover-meta">情绪续航 · 脑内扫描 · 约 45 秒</p>
           <h1 class="ct-cover-title">精神内耗 CT 报告</h1>
           <p class="ct-cover-lead">5 幕脑内扫描，看看你的大脑内存被什么占满了。</p>
+          <p class="ct-cover-invite" id="ct-cover-invite" hidden></p>
         </div>
 
         <div class="ct-cover-visual" aria-hidden="true">
@@ -175,15 +177,20 @@ const scanMarkup = scanSvg();
           </button>
         </div>
         <p class="ct-nav-tip" id="ct-nav-tip">拖动或点选 4 档循环强度，实时看大脑内存变化</p>
+        <div class="ct-scanning" id="ct-scanning" role="status" aria-live="polite" hidden>
+          <p class="ct-scanning-text">正在冲印你的脑内 CT 胶片…</p>
+          <button id="ct-scan-skip" class="ct-scan-skip" type="button">跳过过渡，直接出片 →</button>
+        </div>
       </div>
     </section>
 
     <!-- ==================== 结果：脑内 CT 扫描胶片报告卡 ==================== -->
-    <section id="view-result" class="ct-view ct-view--result" aria-label="测试结果" hidden>
+    <section id="view-result" class="ct-view ct-view--result" aria-label="测试结果" data-base={basePath} hidden>
       <div class="ct-result">
         <div class="ct-result-head">
           <h2 class="ct-result-title" id="ct-result-title" tabindex="-1">你的脑内 CT 报告，已出片</h2>
-          <p class="ct-result-sub">存下这张胶片，@ 那个脑内循环的同事。</p>
+          <p class="ct-result-sub">存下这张胶片，@ 那个脑内循环的同事合拍看看谁给谁止痛。</p>
+          <p class="ct-rarity" id="ct-rarity">同类占比按 107,584 条脑内路径实测</p>
           <p class="ct-result-science">{OVERTHINK_RESULT_SCIENCE}</p>
         </div>
 
@@ -203,6 +210,7 @@ const scanMarkup = scanSvg();
                   <p class="ct-film-mood" id="ct-mood">内存告急 · 建议立刻关机</p>
                   <span class="ct-film-rule" aria-hidden="true"></span>
                   <h3 class="ct-film-name" id="ct-type-name">深夜考古学家</h3>
+                  <p class="ct-film-quote" id="ct-film-quote">别人早睡了，你还在替白天的自己写检讨。</p>
                   <p class="ct-film-role" id="ct-role">把旧聊天记录挖出来再埋回去</p>
                   <p class="ct-film-en" id="ct-type-en">MIDNIGHT ARCHAEOLOGIST</p>
                 </div>
@@ -263,11 +271,36 @@ const scanMarkup = scanSvg();
                 </div>
               </div>
 
+              <div class="ct-section ct-pair">
+                <div class="ct-pair-item">
+                  <p class="ct-kicker">内耗搭子 · 容易一起熬夜加戏</p>
+                  <p class="ct-pair-text" id="ct-pain-buddy"></p>
+                </div>
+                <div class="ct-pair-item">
+                  <p class="ct-kicker">止痛搭子 · 帮你给大脑拔电源</p>
+                  <p class="ct-pair-text" id="ct-relief-buddy"></p>
+                </div>
+              </div>
+
               <p class="ct-legal">{LEGAL_DISCLAIMER}</p>
             </div>
           </article>
 
           <aside class="ct-actions">
+            <section class="ct-duo" id="ct-duo" aria-label="双人内耗合拍报告" hidden>
+              <div class="ct-duo-head">
+                <span class="ct-duo-kicker">双人内耗合拍 · 脑电波对照</span>
+                <span class="ct-duo-badge" id="ct-duo-badge"></span>
+              </div>
+              <p class="ct-duo-pair" id="ct-duo-pair"></p>
+              <h3 class="ct-duo-title">
+                <span id="ct-duo-label"></span>
+                <span class="ct-duo-score">合拍 <b id="ct-duo-score">95</b>%</span>
+              </h3>
+              <p class="ct-duo-report" id="ct-duo-report"></p>
+              <p class="ct-duo-tip"><span>止痛小处方 · </span><b id="ct-duo-tip"></b></p>
+            </section>
+
             <div class="ct-action-card">
               <h3 class="ct-action-title">保存这张 CT 胶片</h3>
               <p class="ct-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
@@ -278,6 +311,14 @@ const scanMarkup = scanSvg();
                 </button>
                 <button id="ct-copy" class="ct-btn ct-btn--outline ct-btn--full" type="button">
                   <span id="ct-copy-label">复制配文</span>
+                </button>
+                <button
+                  id="ct-invite"
+                  class="ct-btn ct-btn--outline ct-btn--full"
+                  type="button"
+                  data-quick-invite
+                >
+                  <span id="ct-invite-label">邀请同事合拍 · 找找你的止痛搭子</span>
                 </button>
               </div>
               <div class="copy-toast" id="ct-toast" role="status" aria-live="polite" hidden></div>

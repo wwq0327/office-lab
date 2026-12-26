@@ -29,7 +29,7 @@ export interface BoundaryDimension {
 /** 职场自我保护三维度（参考框架） */
 export const BOUNDARY_DIMENSIONS: BoundaryDimension[] = [
   { key: 'time', label: '时间边界', en: 'TIME', short: '时间', weakHint: '先守住下班和周末' },
-  { key: 'duty', label: '职责边界', en: 'DUTY', short: '职责', weakHint: '不是你的活，别顺手接' },
+  { key: 'duty', label: '职责边界', en: 'DUTY', short: '职责', weakHint: '别人的 KPI，先问清分工再接' },
   { key: 'emotion', label: '情绪边界', en: 'EMOTION', short: '情绪', weakHint: '“为你好”也得先问你要不要' },
 ];
 
@@ -81,18 +81,18 @@ export const SCENES: BoundaryScene[] = [
     dim: 'time',
     options: [
       {
-        text: '微信回：到家 9 点前发你',
-        note: '给个明确时间，不无限待命',
+        text: '微信回：先看下背景，9点前答复',
+        note: '先给明确时间，既不失联也留出喘息',
         hardness: 1,
       },
       {
-        text: '立刻接起，蹲在地铁口改完',
-        note: '休息时间，被工作一口吞掉',
+        text: '怕耽误明早进度，先接起把急事聊完',
+        note: '先把急事按下去，代价是晚饭凉了一半',
         hardness: 0,
       },
       {
-        text: '静音不回，明早再处理',
-        note: '下班后的时间，归你自己',
+        text: '手机调成静音，明早一进工位再回电',
+        note: '下班时间归自己，哪怕明天得多解释句',
         hardness: 2,
       },
     ],
@@ -105,18 +105,18 @@ export const SCENES: BoundaryScene[] = [
     dim: 'duty',
     options: [
       {
-        text: '这不是我的活，你找负责人',
-        note: '不是你的 KPI，别急着接',
+        text: '手头排期已满，请按分工找对应接口',
+        note: '把权责线划明白，宁可冷场也不乱接锅',
         hardness: 2,
       },
       {
-        text: '可以帮一半，剩下的你收尾',
-        note: '帮是情分，帮多少你说了算',
+        text: '我可以帮你对一眼框架，明细你来补',
+        note: '留了人情也定了边界，帮多少自己说了算',
         hardness: 1,
       },
       {
-        text: '嘴上说忙，手已经接过来了',
-        note: '嘴上拒绝，身体却很诚实',
+        text: '看对方实在焦头烂额，顺手先接半天',
+        note: '顾念平时关系接了活，排期表悄悄红了',
         hardness: 0,
       },
     ],
@@ -129,18 +129,18 @@ export const SCENES: BoundaryScene[] = [
     dim: 'emotion',
     options: [
       {
-        text: '有点尴尬，报了个真实数字',
-        note: '隐私说出口，心里咯噔一下',
+        text: '气氛刚好聊到这，顺口报了大概区间',
+        note: '顺着话题交了底，聊完才觉有点透风',
         hardness: 0,
       },
       {
-        text: '“这个不太方便聊哦。”',
-        note: '不想说，就可以不说',
+        text: '笑着回一句：签了保密协议不太方便',
+        note: '搬出制度挡住隐私，礼貌又不好再追问',
         hardness: 2,
       },
       {
-        text: '“刚够喝奶茶，你呢？”',
-        note: '笑着打太极，把球踢回去',
+        text: '反问一句：刚好够喝奶茶，你那边呢',
+        note: '把问题轻巧抛回去，场面热闹但不露底',
         hardness: 1,
       },
     ],
@@ -153,18 +153,18 @@ export const SCENES: BoundaryScene[] = [
     dim: 'time',
     options: [
       {
-        text: '线上能做的，我在线上搞定',
-        note: '能给方案，但不一定到场',
+        text: '我先线上看一眼，能远程就不去现场',
+        note: '既没放鸽子，也没把整个周末交出去',
         hardness: 1,
       },
       {
-        text: '“今天有安排，周一一早处理”',
-        note: '休息日，本来就该先休息',
+        text: '回复周末有安排，周一早起优先办',
+        note: '把休息日留给自己，周一进门再硬扛',
         hardness: 2,
       },
       {
-        text: '两分钟换好衣服，出门',
-        note: '周末的闹钟，比上班还准',
+        text: '想着早点弄完早安心，收拾包去公司',
+        note: '换来群里一句辛苦，搭进去半个周六',
         hardness: 0,
       },
     ],
@@ -177,18 +177,18 @@ export const SCENES: BoundaryScene[] = [
     dim: 'duty',
     options: [
       {
-        text: '低头笑笑，散会继续干活',
-        note: '委屈咽下去，没人替你记得',
+        text: '不想让气氛僵掉，先记心里会后再说',
+        note: '保住了会议室体面，功劳差点被略过去',
         hardness: 0,
       },
       {
-        text: '接话：“数据是我跑的那版”',
-        note: '不抢功，但把事实摆上桌',
+        text: '顺话补一句：我把数据口径贴群里',
+        note: '借着补充细节留痕，温和但把名字写上',
         hardness: 1,
       },
       {
-        text: '当场翻出记录：“这块我做的”',
-        note: '你的功劳，不必等别人想起',
+        text: '打开进度表：核心模块是我牵头的',
+        note: '当场把贡献摊开，宁可显得直接也不隐身',
         hardness: 2,
       },
     ],
@@ -201,18 +201,18 @@ export const SCENES: BoundaryScene[] = [
     dim: 'emotion',
     options: [
       {
-        text: '“为我好，那先听听我的想法”',
-        note: '“为你好”，也得先问你要不要',
+        text: '回一句：谢谢提醒，我按自己节奏',
+        note: '把话语权留在自己手里，不怕气氛略冷',
         hardness: 2,
       },
       {
-        text: '连连点头，把委屈吞回去',
-        note: '“为你好”三个字，最难反驳',
+        text: '怕顶嘴显得不识好歹，先点头应下来',
+        note: '先稳住当下关系，代价是晚上越想越憋',
         hardness: 0,
       },
       {
-        text: '“谢谢关心，我按自己的节奏来”',
-        note: '接下好意，但方向盘归你',
+        text: '接话：建议我记下了，方案我来定',
+        note: '礼貌接住好意，方向盘依然攥在自己手里',
         hardness: 1,
       },
     ],

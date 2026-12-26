@@ -389,7 +389,7 @@ export const RESULTS: StyleResult[] = [
       '先对齐截止时间，再谈理想方案',
       '别翻旧账，我们只聊下一步怎么走',
     ],
-    reef: '折中不是和稀泥，碰到真正的底线，记得把立场说清。',
+    reef: '退让能省时间，但踩到你的底线时，记得把话摆上桌。',
   },
   {
     id: 'diplomat',
@@ -415,7 +415,7 @@ export const RESULTS: StyleResult[] = [
     tki: 'TKI 回避型',
     plane: '低立场 · 低协作',
     anchor: { assert: 0, coop: 0 },
-    truth: '不是没想法，是觉得说了也白说，不如先安静观察。',
+    truth: '心里早有主意，只是懒得在群里打字扯皮，先静音观察。',
     rules: [
       '急事请直接给截止时间，别连发十条',
       '先发文字说清重点，我会认真看完',
@@ -643,6 +643,29 @@ export function scoreCommStyle(choices: ArrayLike<number | null | undefined>): C
     style: getStyleResult(styleId),
     serial: serialForChoices(picks),
   };
+}
+
+export const COMM_PATH_TOTAL = 1024;
+
+/** 4⁵ = 1024 条沟通沙盘路径穷举实测 */
+export const COMM_RARITY_COUNTS: Record<StyleId, number> = {
+  straight: 179,
+  translator: 179,
+  compromiser: 308,
+  diplomat: 179,
+  silencer: 179,
+};
+
+export function commRarityPercent(id: StyleId): number {
+  return Math.round((COMM_RARITY_COUNTS[id] / COMM_PATH_TOTAL) * 1000) / 10;
+}
+
+export function commRarityText(id: StyleId): string {
+  return `同类占比 ${commRarityPercent(id).toFixed(1)}% · 按 4⁵ = 1024 条分歧路径实测（非人群抽样）`;
+}
+
+export function commRarityNote(id: StyleId): string {
+  return `同类占比 ${commRarityPercent(id).toFixed(1)}%`;
 }
 
 export const COMM_STYLE_SCIENCE_NOTE =

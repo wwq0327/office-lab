@@ -7,7 +7,17 @@ import {
   levelForIndex,
   liveForChoices,
   scoreRaiseBattle,
+  type PersonaKey,
 } from '../lib/raise-battle-core';
+import {
+  RAISE_PROFILES,
+  buildRaiseInviteUrl,
+  getRaiseDuo,
+  parseFromRaise,
+  raiseDuoHeadline,
+  raiseRarityText,
+  type RaiseDuoMatch,
+} from '../lib/raise-battle-duo';
 import { chipTicks } from '../lib/raise-battle-art';
 import {
   buildRaiseBattleCaption,
@@ -18,7 +28,7 @@ import {
   type RaiseBattleExportPayload,
 } from '../lib/raise-battle';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -37,12 +47,15 @@ function scrollTop(smooth = false): void {
 const DEFAULT_HINT = '选一个最像你会做的。';
 const DOWNLOAD_LABEL = '保存战报卡 PNG';
 const COPY_LABEL = '复制配文 · 晒我的谈薪气场';
+const INVITE_LABEL = '邀请同事合拍 · 找谈薪军师';
 const SCRIPTS_LABEL = '复制 2 句谈薪稳场模板';
 
 const viewCover = el<HTMLElement>('view-cover');
 const viewQuiz = el<HTMLElement>('view-quiz');
 const viewResult = el<HTMLElement>('view-result');
+const basePath = viewResult.dataset.base ?? '/office-lab/';
 
+const coverInviteEl = el<HTMLElement>('rb-cover-invite');
 const startBtn = el<HTMLButtonElement>('rb-start');
 const quitBtn = el<HTMLButtonElement>('rb-quit');
 const restartBtn = el<HTMLButtonElement>('rb-restart');
@@ -79,6 +92,7 @@ const backBtn = el<HTMLButtonElement>('rb-back');
 
 /* ---------- 结果战报卡 ---------- */
 const resultTitle = el<HTMLElement>('result-title');
+const rarityEl = el<HTMLElement>('rb-rarity');
 const cardEl = el<HTMLElement>('rb-card');
 const serialEl = el<HTMLElement>('rb-serial');
 const dateEl = el<HTMLElement>('rb-date');
@@ -91,19 +105,41 @@ const stanceEl = el<HTMLElement>('rb-stance');
 const truthEl = el<HTMLElement>('rb-truth');
 const scriptEls = [el<HTMLElement>('rb-script-0'), el<HTMLElement>('rb-script-1')];
 const neverEl = el<HTMLElement>('rb-never');
+const buddyEl = el<HTMLElement>('rb-buddy');
+const rivalEl = el<HTMLElement>('rb-rival');
 const dimEls = Object.fromEntries(
   DIM_KEYS.map((key) => [key, el<HTMLElement>(`rb-dim-${key}`)]),
 ) as Record<(typeof DIM_KEYS)[number], HTMLElement>;
 const templatesRawEl = el<HTMLElement>('rb-templates-raw');
 
+const duoEl = el<HTMLElement>('rb-duo');
+const duoBadgeEl = el<HTMLElement>('rb-duo-badge');
+const duoPairEl = el<HTMLElement>('rb-duo-pair');
+const duoLabelEl = el<HTMLElement>('rb-duo-label');
+const duoScoreEl = el<HTMLElement>('rb-duo-score');
+const duoReportEl = el<HTMLElement>('rb-duo-report');
+const duoTipEl = el<HTMLElement>('rb-duo-tip');
+
 const downloadBtn = el<HTMLButtonElement>('rb-download');
 const downloadLabel = el<HTMLElement>('rb-download-label');
 const copyBtn = el<HTMLButtonElement>('rb-copy');
 const copyLabel = el<HTMLElement>('rb-copy-label');
+const inviteBtn = el<HTMLButtonElement>('rb-invite');
+const inviteLabel = el<HTMLElement>('rb-invite-label');
 const copyScriptsBtn = el<HTMLButtonElement>('rb-copy-scripts');
 const copyScriptsLabel = el<HTMLElement>('rb-copy-scripts-label');
 const toastEl = el<HTMLElement>('rb-toast');
 const captionEl = el<HTMLElement>('rb-caption');
+
+const fromRaise: PersonaKey | null = parseFromRaise(
+  new URLSearchParams(window.location.search).get('from'),
+);
+
+if (fromRaise) {
+  const other = RAISE_PROFILES[fromRaise];
+  coverInviteEl.textContent = `你的同事发来谈薪合拍：TA 是「${other.title}」· 测完解锁你们的谈判桌默契`;
+  coverInviteEl.hidden = false;
+}
 
 let index = 0;
 let choices: Array<number | null> = Array<number | null>(SCENE_COUNT).fill(null);
@@ -112,6 +148,7 @@ let timers: number[] = [];
 let advanceFn: (() => void) | null = null;
 let toastTimer: number | null = null;
 let current: RaiseBattleExportPayload | null = null;
+let currentDuo: RaiseDuoMatch | null = null;
 let exporting = false;
 
 function clearTimers(): void {
@@ -316,12 +353,14 @@ function goBack(): void {
 
 /* ---------- 结果渲染 ---------- */
 
-function renderResult(payload: RaiseBattleExportPayload): void {
+function renderResult(payload: RaiseBattleExportPayload, duo: RaiseDuoMatch | null): void {
   const { score, date } = payload;
   const { persona, index: aura, dims } = score;
   const pct = dimsPercent(dims);
+  const profile = RAISE_PROFILES[persona.key];
 
   cardEl.setAttribute('aria-label', `谈薪气场战报卡：${persona.title}`);
+  rarityEl.textContent = raiseRarityText(persona.key);
   serialEl.textContent = score.serial;
   dateEl.textContent = date;
   indexOutEl.textContent = String(aura);
@@ -334,12 +373,27 @@ function renderResult(payload: RaiseBattleExportPayload): void {
   scriptEls[0].textContent = persona.scripts[0];
   scriptEls[1].textContent = persona.scripts[1];
   neverEl.textContent = persona.never;
+  buddyEl.textContent = profile.buddy;
+  rivalEl.textContent = profile.rival;
   for (const key of DIM_KEYS) dimEls[key].textContent = String(pct[key]);
 
-  captionEl.textContent = buildRaiseBattleCaption(payload);
+  if (duo) {
+    duoBadgeEl.textContent = duo.kind;
+    duoPairEl.textContent = raiseDuoHeadline(duo);
+    duoLabelEl.textContent = duo.label;
+    duoScoreEl.textContent = String(duo.score);
+    duoReportEl.textContent = duo.report;
+    duoTipEl.textContent = duo.tip;
+    duoEl.hidden = false;
+  } else {
+    duoEl.hidden = true;
+  }
+
+  captionEl.textContent = buildRaiseBattleCaption(payload, duo);
   templatesRawEl.textContent = buildRaiseBattleTemplates(payload);
   toastEl.hidden = true;
   copyLabel.textContent = COPY_LABEL;
+  inviteLabel.textContent = INVITE_LABEL;
   copyScriptsLabel.textContent = SCRIPTS_LABEL;
   downloadLabel.textContent = DOWNLOAD_LABEL;
 }
@@ -350,7 +404,8 @@ function finish(): void {
   locked = false;
   const picks = Array.from({ length: SCENE_COUNT }, (_, i) => choices[i] ?? 0);
   current = payloadFromScore(scoreRaiseBattle(picks), formatRaiseBattleDate(new Date()));
-  renderResult(current);
+  currentDuo = fromRaise ? getRaiseDuo(current.score.personaKey, fromRaise) : null;
+  renderResult(current, currentDuo);
   showView('result');
   scrollTop();
   resultTitle.focus({ preventScroll: true });
@@ -413,13 +468,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在落槌盖章…';
   try {
-    const { dataUrl, filename } = await createRaiseBattleExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: `${current.score.persona.title} · 谈薪气场战报卡已生成`,
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createRaiseBattleExport(current!, platform),
     });
   } catch (error) {
     console.error('谈薪气场战报卡导出失败', error);
@@ -433,12 +485,24 @@ downloadBtn.addEventListener('click', async () => {
 
 copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const ok = await copyText(buildRaiseBattleCaption(current));
+  const ok = await copyText(buildRaiseBattleCaption(current, currentDuo));
   if (ok) {
     copyLabel.textContent = '已复制 ✓';
     showToast('配文到手，去晒你的谈薪气场');
   } else {
     showToast('复制被拦了，手动选中上方配文吧');
+  }
+});
+
+inviteBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const url = buildRaiseInviteUrl(window.location.origin, basePath, current.score.personaKey);
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = '合拍链接已复制 ✓';
+    showToast(`合拍链接已复制，发给同事测谈薪搭子：${url}`);
+  } else {
+    showToast(`手动复制合拍链接：${url}`);
   }
 });
 

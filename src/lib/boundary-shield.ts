@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, CANVAS_SERIF, createCanvas, wrapLines } from './canvas-kit';
 import { drawShieldBadge, SHIELD_PALETTE } from './boundary-shield-art';
@@ -11,6 +12,11 @@ import {
   type BoundaryResult,
   type DimKey,
 } from './boundary-shield-core';
+import {
+  boundaryRarityNote,
+  buildBoundaryDuoCaptionLine,
+  type BoundaryDuoMatch,
+} from './boundary-shield-duo';
 
 const PAPER = '#FCFBFF';
 const INK = '#1E1633';
@@ -473,19 +479,26 @@ export interface BoundaryCaptionInput {
   scripts: string[];
 }
 
-export function buildBoundaryCaption(payload: BoundaryCaptionInput): string {
+export function buildBoundaryCaption(
+  payload: BoundaryCaptionInput,
+  duo?: BoundaryDuoMatch | null,
+): string {
   const { result, dims, defense, weakest, scripts } = payload;
   const weakDim = getDimension(weakest);
   const dimLine = BOUNDARY_DIMENSIONS.map((dim) => `${dim.label} ${dims[dim.key]}/4`).join(' · ');
-  return [
+  const lines = [
     `【边界防御说明书】我的边界人设是「${result.title}」——${result.verdict}`,
     `综合防御分：${defense} / 100 · 薄弱防线：${weakDim.label}`,
     `三维刻度：${dimLine}`,
     `送我自己 3 句高情商拒绝话术：`,
     ...scripts.map((script, index) => `${index + 1}. ${script}`),
-    `工位研究所 · 第 10 号边界防御说明书，测测你的边界有多硬 👉 ${BOUNDARY_SHARE_URL}`,
+  ];
+  if (duo) lines.push(buildBoundaryDuoCaptionLine(duo));
+  lines.push(
+    `工位研究所 · 第 10 号边界防御说明书，测测咱俩谁是边界搭子 👉 ${BOUNDARY_SHARE_URL}?from=${result.id}`,
     BOUNDARY_CAPTION_HASHTAGS,
-  ].join('\n');
+  );
+  return lines.join('\n');
 }
 
 export interface BoundaryExport {
@@ -495,17 +508,32 @@ export interface BoundaryExport {
   height: number;
 }
 
-export async function createBoundaryExport(payload: BoundaryExportPayload): Promise<BoundaryExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
+export async function createBoundaryExport(
+  payload: BoundaryExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-
-  const canvas = createCanvas(W, layout.height, (ctx) => paintCard(ctx, layout));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-边界防御说明书-${payload.result.title}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  return renderBudgetPoster({
+    slug: 'boundary-shield',
+    title: '职场边界感防御测试',
+    platform,
+    from: payload.result.id,
+    footerNote: boundaryRarityNote(payload.result.id),
+    filenameBase: `工位研究所-边界防御说明书-${payload.result.title}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#FCFBFF',
+    marginBg: '#FCFBFF',
+    paint: (ctx) => paintCard(ctx, layout),
+    footer: {
+      bg: '#FAF8FF',
+      ink: '#1E1633',
+      muted: '#655C7C',
+      accent: '#6D28D9',
+      border: '#DDD5F2',
+    },
+  });
 }

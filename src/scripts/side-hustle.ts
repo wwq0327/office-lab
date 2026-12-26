@@ -19,7 +19,7 @@ import {
   type SideHustleExportPayload,
 } from '../lib/side-hustle';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -403,13 +403,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在盖章出证…';
   try {
-    const { dataUrl, filename } = await createSideHustleExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: `${current.score.result.title} · 副业试水许可证已生成`,
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createSideHustleExport(current!, platform),
     });
   } catch (error) {
     console.error('副业试水许可证导出失败', error);

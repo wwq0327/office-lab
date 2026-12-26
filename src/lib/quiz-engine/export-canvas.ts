@@ -1,5 +1,6 @@
 import { LEGAL_DISCLAIMER, type ResultCardStyle } from '../../data/catalog';
-import { CANVAS_SANS, CANVAS_SERIF, createCanvas, fitFontSize, wrapLines } from '../canvas-kit';
+import { CANVAS_SANS, CANVAS_SERIF, fitFontSize, wrapLines } from '../canvas-kit';
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from '../poster-export';
 import type { ExportPayload } from './types';
 
 const INK = '#12161F';
@@ -268,24 +269,34 @@ const paintCertificate: Paint = (ctx, p) => {
 };
 
 const PAINTERS: Record<ResultCardStyle, { width: number; height: number; paint: Paint }> = {
-  editorial: { width: 900, height: 1720, paint: paintCertificate },
+  editorial: { width: 900, height: 1580, paint: paintCertificate },
 };
 
-export interface QuizExport {
-  dataUrl: string;
-  filename: string;
-  width: number;
-  height: number;
-}
+export type QuizExport = PosterVariant;
 
-export async function createQuizExport(payload: ExportPayload): Promise<QuizExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
+export async function createQuizExport(
+  payload: ExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<QuizExport> {
   const spec = PAINTERS[payload.meta.cardStyle] ?? PAINTERS.editorial;
-  const canvas = createCanvas(spec.width, spec.height, (ctx) => spec.paint(ctx, payload));
-  const dataUrl = canvas.toDataURL('image/png');
   const safe = (text: string) => text.replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 24);
-  const filename = `工位研究所-${safe(payload.meta.title)}-${safe(payload.result.title)}-免疫证书.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  const filenameBase = `工位研究所-${safe(payload.meta.title)}-${safe(payload.result.title)}-免疫证书`;
+  return renderBudgetPoster({
+    slug: payload.meta.slug,
+    title: payload.meta.title,
+    platform,
+    filenameBase,
+    logicalWidth: spec.width,
+    logicalHeight: spec.height,
+    bg: '#F7F9FC',
+    marginBg: '#F7F9FC',
+    paint: (ctx) => spec.paint(ctx, payload),
+    footer: {
+      bg: '#FBFBF8',
+      ink: '#12161F',
+      muted: '#5A6475',
+      accent: payload.meta.accent,
+      border: '#D8DEE8',
+    },
+  });
 }

@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, CANVAS_SERIF, createCanvas, wrapLines } from './canvas-kit';
 import {
@@ -9,6 +10,7 @@ import {
   type BuddyResult,
 } from './work-buddy-core';
 import { drawStamp } from './work-buddy-art';
+import { buddyRarityNote } from './work-buddy-duo';
 
 const PAPER = '#FCF6EA';
 const INK = '#1B1416';
@@ -478,15 +480,17 @@ export function formatBuddyDate(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-export function buildBuddyCaption(result: BuddyResult): string {
-  return [
+export function buildBuddyCaption(result: BuddyResult, duoLine?: string | null): string {
+  const lines = [
     `【寻搭启事】我的天选职场搭子是「${buddyName(result)}」——${result.tagline}`,
     `认人暗号：${result.signs[0]}；${result.signs[1]}`,
     `我能回馈：${result.give}`,
     `礼貌婉拒：${result.decline}`,
-    `工位研究所 · 第 09 号寻搭启事，直接转给 TA 对号入座 👉 ${BUDDY_SHARE_URL}`,
-    BUDDY_CAPTION_HASHTAGS,
-  ].join('\n');
+  ];
+  if (duoLine) lines.push(duoLine);
+  lines.push(`工位研究所 · 第 09 号寻搭启事，直接转给 TA 对号入座 👉 ${BUDDY_SHARE_URL}`);
+  lines.push(BUDDY_CAPTION_HASHTAGS);
+  return lines.join('\n');
 }
 
 export interface BuddyExportPayload {
@@ -501,17 +505,32 @@ export interface BuddyExport {
   height: number;
 }
 
-export async function createBuddyExport(payload: BuddyExportPayload): Promise<BuddyExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
+export async function createBuddyExport(
+  payload: BuddyExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload.result, payload.date);
-
-  const canvas = createCanvas(W, layout.height, (ctx) => paintBuddyCard(ctx, layout));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-寻搭启事-${payload.result.style}-${payload.result.job}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  return renderBudgetPoster({
+    slug: 'work-buddy',
+    title: '天选职场搭子寻人启事',
+    platform,
+    from: payload.result.id,
+    footerNote: buddyRarityNote(payload.result.id),
+    filenameBase: `工位研究所-寻搭启事-${payload.result.style}-${payload.result.job}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#FCF6EA',
+    marginBg: '#FCF6EA',
+    paint: (ctx) => paintBuddyCard(ctx, layout),
+    footer: {
+      bg: '#FCF6EA',
+      ink: '#1B1416',
+      muted: '#6B5A5E',
+      accent: '#E11D48',
+      border: '#E8D4C8',
+    },
+  });
 }

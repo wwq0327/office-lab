@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import {
   CANVAS_SANS,
@@ -315,14 +316,27 @@ export interface CompanyFitExport {
 
 export async function createCompanyFitExport(
   payload: CompanyFitExportPayload,
-): Promise<CompanyFitExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = createCanvas(W, H, (ctx) => paintBoardingPass(ctx, payload));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-职场土壤登机牌-${payload.result.name}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  return renderBudgetPoster({
+    slug: 'company-fit',
+    title: '大厂 / 小厂 / 自由职业适配度',
+    platform,
+    filenameBase: `工位研究所-职场土壤登机牌-${payload.result.name}`,
+    logicalWidth: W,
+    logicalHeight: H,
+    bg: '#F4F3FF',
+    marginBg: '#F1F0FF',
+    paint: (ctx) => paintBoardingPass(ctx, payload),
+    footer: {
+      height: 146,
+      bg: '#F8F7FF',
+      ink: '#141322',
+      muted: '#5C5A78',
+      accent: '#4F46E5',
+      border: '#D4D1F3',
+    },
+  });
 }
 
 export function buildExportFromScore(

@@ -17,6 +17,7 @@ import {
   scoreRaiseBattle,
 } from '../lib/raise-battle-core';
 import { battleSealSvg, chipTicks } from '../lib/raise-battle-art';
+import { raiseRarityText } from '../lib/raise-battle-duo';
 import {
   buildRaiseBattleCaption,
   buildRaiseBattleTemplates,
@@ -26,6 +27,7 @@ import {
 import '../styles/raise-battle.css';
 
 const nextSites = getRecommendations('raise-battle', 3);
+const basePath = import.meta.env.BASE_URL || '/';
 const initial = payloadFromScore(scoreRaiseBattle([0, 0, 0, 0, 0]), formatRaiseBattleDate(new Date()));
 const sampleScene = SCENES[0];
 const sealInline = battleSealSvg({ className: 'rb-seal-svg' });
@@ -55,6 +57,7 @@ const VERDICT = initial.score.persona;
             加薪与谈 Offer<br class="rb-cover-br" />气场战
           </h1>
           <p class="rb-cover-lead">5 回合谈薪攻防：看看你是稳场开价，还是一被夸就签字。</p>
+          <p class="rb-cover-invite" id="rb-cover-invite" hidden></p>
         </div>
 
         <div class="rb-cover-visual" aria-hidden="true">
@@ -185,13 +188,14 @@ const VERDICT = initial.score.persona;
     </section>
 
     <!-- ==================== 结果：谈薪气场战报卡 ==================== -->
-    <section id="view-result" class="rb-view rb-view--result" aria-label="测试结果" hidden>
+    <section id="view-result" class="rb-view rb-view--result" aria-label="测试结果" data-base={basePath} hidden>
       <div class="rb-result">
         <div class="rb-result-head">
           <h2 class="rb-result-title" id="result-title" tabindex="-1">
             <span class="rb-result-line">你的谈薪气场战报卡，</span><span class="rb-result-line">已落槌定音</span>
           </h2>
-          <p class="rb-result-sub">先存下这张战报卡，下次开口前照着念两句。</p>
+          <p class="rb-result-sub">先存下这张战报卡，下次开口前照着念两句，再约同事测谈薪合拍。</p>
+          <p class="rb-rarity" id="rb-rarity">{raiseRarityText(VERDICT.key)}</p>
           <p class="rb-result-science">{RESULT_SCIENCE}</p>
         </div>
 
@@ -277,6 +281,10 @@ const VERDICT = initial.score.persona;
                   下次谈薪千万别说的一句话 <span>NEVER SAY THIS</span>
                 </p>
                 <p class="rb-never" id="rb-never">{VERDICT.never}</p>
+                <div class="rb-relations">
+                  <p class="rb-rel-item"><span>谈薪搭子 · </span><b id="rb-buddy"></b></p>
+                  <p class="rb-rel-item"><span>最怕遇上的谈判对手 · </span><b id="rb-rival"></b></p>
+                </div>
               </section>
 
               <div class="rb-rule" aria-hidden="true"></div>
@@ -288,6 +296,20 @@ const VERDICT = initial.score.persona;
           </article>
 
           <aside class="rb-actions">
+            <section class="rb-duo" id="rb-duo" aria-label="双人谈薪合拍报告" hidden>
+              <div class="rb-duo-head">
+                <span class="rb-duo-kicker">双人谈薪合拍 · 谈判桌搭子</span>
+                <span class="rb-duo-badge" id="rb-duo-badge"></span>
+              </div>
+              <p class="rb-duo-pair" id="rb-duo-pair"></p>
+              <h3 class="rb-duo-title">
+                <span id="rb-duo-label"></span>
+                <span class="rb-duo-score">合拍 <b id="rb-duo-score">93</b>%</span>
+              </h3>
+              <p class="rb-duo-report" id="rb-duo-report"></p>
+              <p class="rb-duo-tip"><span>谈判前互助建议 · </span><b id="rb-duo-tip"></b></p>
+            </section>
+
             <div class="rb-action-card">
               <h3 class="rb-action-title">存下你的谈薪气场战报卡</h3>
               <p class="rb-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
@@ -298,6 +320,14 @@ const VERDICT = initial.score.persona;
                 </button>
                 <button id="rb-copy" class="rb-btn rb-btn--outline rb-btn--full" type="button">
                   <span id="rb-copy-label">复制配文 · 晒我的谈薪气场</span>
+                </button>
+                <button
+                  id="rb-invite"
+                  class="rb-btn rb-btn--outline rb-btn--full"
+                  type="button"
+                  data-quick-invite
+                >
+                  <span id="rb-invite-label">邀请同事合拍 · 找谈薪军师</span>
                 </button>
                 <button id="rb-copy-scripts" class="rb-btn rb-btn--template rb-btn--full" type="button">
                   <span id="rb-copy-scripts-label">复制 2 句谈薪稳场模板</span>

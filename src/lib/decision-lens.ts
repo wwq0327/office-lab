@@ -1,4 +1,6 @@
 import { LEGAL_DISCLAIMER } from '../data/catalog';
+import { drawQrMatrix } from './qr';
+import { canvasToIndexedPng } from './png-quantize';
 import { CANVAS_SANS, CANVAS_SERIF, fitFontSize, hashInt, wrapLines } from './canvas-kit';
 import {
   DECISION_BRAND_LINE,
@@ -35,6 +37,7 @@ const R = W - M;
 const CW = R - M;
 const PANEL_INSET = 18;
 const BEZEL_H = 56;
+const POSTER_SHORT_URL = `${DECISION_BRAND_SHORT_URL}/decision-lens`;
 const MAX_BYTES = 350 * 1024;
 const RENDER_SCALES = [1.2, 1.0, 0.86] as const;
 /** PNG 在低缩放仍超出 350KB 时的 JPEG 回退档（画质优先，逐档降级） */
@@ -206,72 +209,29 @@ function drawEmblem(ctx: CanvasRenderingContext2D, cx: number, cy: number, size:
 }
 
 /**
- * 朋友圈「品牌扫码区」：纯前端 Canvas 绘制的品牌扫码方块（非真实二维码，不依赖外链），
- * 三个定位角 + 确定性品牌模块 + 中心「工」字标。
+ * 真二维码扫码区：替代旧「品牌扫码区」装饰块，手机相机可真实解码（纯本地编码，无外链）。
  */
 function drawBrandScanBlock(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   size: number,
-  seed: string,
+  url: string,
 ): void {
-  const { grid, finder } = SCAN_BLOCK;
-  roundedRect(ctx, x, y, size, size, 8);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.save();
+  roundedRect(ctx, x - 4, y - 4, size + 8, size + 8, 8);
+  ctx.fillStyle = '#F1F6FA';
   ctx.fill();
-  roundedRect(ctx, x, y, size, size, 8);
+  roundedRect(ctx, x - 4, y - 4, size + 8, size + 8, 8);
   ctx.strokeStyle = CYAN;
   ctx.lineWidth = 2;
   ctx.stroke();
-
-  const pad = Math.round(size * 0.11);
-  const cell = (size - pad * 2) / grid;
-  const inFinder = (r: number, c: number): boolean => {
-    const zones = [
-      { r0: 0, c0: 0 },
-      { r0: 0, c0: grid - finder },
-      { r0: grid - finder, c0: 0 },
-    ];
-    return zones.some((zone) => r >= zone.r0 && r < zone.r0 + finder && c >= zone.c0 && c < zone.c0 + finder);
-  };
-  const inCenter = (r: number, c: number): boolean => {
-    const mid = Math.floor(grid / 2);
-    return Math.abs(r - mid) <= 1 && Math.abs(c - mid) <= 1;
-  };
-
-  ctx.fillStyle = ACCENT;
-  for (let r = 0; r < grid; r += 1) {
-    for (let c = 0; c < grid; c += 1) {
-      const px = x + pad + c * cell;
-      const py = y + pad + r * cell;
-      if (inCenter(r, c)) continue;
-      if (inFinder(r, c)) {
-        const zoneR = r >= grid - finder ? grid - finder : 0;
-        const zoneC = c >= grid - finder ? grid - finder : 0;
-        const dr = r - zoneR;
-        const dc = c - zoneC;
-        const ring = dr === 0 || dr === finder - 1 || dc === 0 || dc === finder - 1;
-        const core = dr === 1 && dc === 1;
-        if (ring || core) ctx.fillRect(px, py, cell + 0.4, cell + 0.4);
-        continue;
-      }
-      const bit = hashInt(`${seed}:${r}:${c}`) % 100;
-      if (bit < 46) ctx.fillRect(px, py, cell + 0.4, cell + 0.4);
-    }
-  }
-
-  const midSize = cell * 3;
-  roundedRect(ctx, x + size / 2 - midSize / 2, y + size / 2 - midSize / 2, midSize, midSize, 4);
-  ctx.fillStyle = CYAN;
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = font(900, Math.round(midSize * 0.62));
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('工', x + size / 2, y + size / 2 + 1);
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
+  ctx.restore();
+  drawQrMatrix(ctx, url, x, y, size, {
+    light: '#FFFFFF',
+    dark: '#0F172A',
+    quiet: 2,
+  });
 }
 
 export interface DecisionLensExportPayload {
@@ -422,8 +382,8 @@ function computeLayout(
   const metaBaseFoot = legalSecondBase + 24;
 
   const brandTop = rule5Y + 24;
-  const brandBlock = platform === 'moments' ? 88 : 0;
-  const brandHeight = platform === 'moments' ? 88 + 20 + 18 : 24 + 22;
+  const brandBlock = platform === 'moments' ? 104 : 0;
+  const brandHeight = platform === 'moments' ? 104 + 20 + 18 : 24 + 22;
   const legalBottom = metaBaseFoot + 6;
   const brandBottom = brandTop + brandHeight;
   const panelH = Math.max(legalBottom, brandBottom) + 22 + PANEL_INSET;
@@ -667,19 +627,19 @@ function paintPoster(
 
   if (platform === 'moments') {
     const brandX = R - layout.brandBlock;
-    drawBrandScanBlock(ctx, brandX, layout.brandTop, layout.brandBlock, `decision-lens:${type.id}`);
+    drawBrandScanBlock(ctx, brandX, layout.brandTop, layout.brandBlock, `https://wanqing.wang/office-lab/decision-lens/?from=${type.id}`);
     ctx.textAlign = 'right';
     ctx.fillStyle = INK;
     ctx.font = font(800, 13);
-    ctx.fillText('工位研究所 · 品牌扫码区', R, layout.brandTop + layout.brandBlock + 19);
+    ctx.fillText('扫码直达 · 真二维码', R, layout.brandTop + layout.brandBlock + 19);
     ctx.fillStyle = MUTED;
     ctx.font = font(600, 12);
-    ctx.fillText(DECISION_BRAND_SHORT_URL, R, layout.brandTop + layout.brandBlock + 36);
+    ctx.fillText(POSTER_SHORT_URL, R, layout.brandTop + layout.brandBlock + 36);
   } else {
     ctx.textAlign = 'right';
     ctx.fillStyle = CYAN;
-    ctx.font = font(800, 21);
-    trackedText(ctx, DECISION_BRAND_SHORT_URL, R, layout.brandTop + 22, 0.6, 'right');
+    ctx.font = font(800, 14);
+    trackedText(ctx, POSTER_SHORT_URL, R, layout.brandTop + 22, 0.3, 'right');
     ctx.fillStyle = MUTED;
     ctx.font = font(600, 12.5);
     ctx.fillText('小红书纯净版 · 工位研究所', R, layout.brandTop + 44);
@@ -725,10 +685,19 @@ export async function createDecisionLensExport(
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D 不可用');
+    ctx.fillStyle = CANVAS_BG;
+    ctx.fillRect(0, 0, width, height);
     ctx.scale(scale, scale);
     paintPoster(ctx, layout, payload, platform);
-    const dataUrl = canvas.toDataURL('image/png');
-    const bytes = exportBytesFromDataUrl(dataUrl);
+    let dataUrl = canvas.toDataURL('image/png');
+    let bytes = exportBytesFromDataUrl(dataUrl);
+    if (bytes > MAX_BYTES) {
+      const indexed = await canvasToIndexedPng(canvas, 256);
+      if (indexed && indexed.bytes < bytes) {
+        dataUrl = indexed.dataUrl;
+        bytes = indexed.bytes;
+      }
+    }
     last = {
       dataUrl,
       filename: `工位研究所-决策镜片校准报告卡-${payload.score.type.model}-${suffix}.png`,

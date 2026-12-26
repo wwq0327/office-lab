@@ -2,6 +2,7 @@ import {
   SCENES,
   axisForChoices,
   buildInviteUrl,
+  commRarityText,
   getStyleResult,
   parseFromStyle,
   scoreCommStyle,
@@ -17,7 +18,7 @@ import {
   type CommStyleExportPayload,
 } from '../lib/comm-style';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -83,6 +84,7 @@ const backBtn = el<HTMLButtonElement>('cm-back');
 
 /* ---------- 结果说明书 ---------- */
 const resultTitle = el<HTMLElement>('result-title');
+const rarityEl = el<HTMLElement>('cm-rarity');
 const cardEl = el<HTMLElement>('cm-card');
 const serialEl = el<HTMLElement>('cm-serial');
 const dateEl = el<HTMLElement>('cm-date');
@@ -306,6 +308,7 @@ function goBack(): void {
 function renderResult(payload: CommStyleExportPayload): void {
   const { style, match } = payload;
   cardEl.setAttribute('aria-label', `职场沟通说明书：${style.title}`);
+  rarityEl.textContent = commRarityText(style.id);
   serialEl.textContent = payload.serial;
   dateEl.textContent = payload.date;
   modelEl.textContent = style.model;
@@ -431,13 +434,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在生成说明书…';
   try {
-    const { dataUrl, filename } = await createCommStyleExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: current.match ? '你的职场沟通说明书已生成（含双人合拍）' : '你的职场沟通说明书已生成',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createCommStyleExport(current!, platform),
     });
   } catch (error) {
     console.error('职场沟通说明书导出失败', error);

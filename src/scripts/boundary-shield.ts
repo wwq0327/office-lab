@@ -7,9 +7,19 @@ import {
   meterStatus,
   scoreBoundary,
   type BoundaryDimScores,
+  type BoundaryId,
   type BoundaryPicks,
   type BoundaryScore,
 } from '../lib/boundary-shield-core';
+import {
+  BOUNDARY_PROFILES,
+  boundaryDuoHeadline,
+  boundaryRarityText,
+  buildBoundaryInviteUrl,
+  getBoundaryDuo,
+  parseFromBoundary,
+  type BoundaryDuoMatch,
+} from '../lib/boundary-shield-duo';
 import { shieldSvg } from '../lib/boundary-shield-art';
 import {
   buildBoundaryCaption,
@@ -18,7 +28,7 @@ import {
   type BoundaryExportPayload,
 } from '../lib/boundary-shield';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -39,13 +49,16 @@ const SCENE_TOTAL = SCENES.length;
 const DEFAULT_HINT = '凭第一反应选，别急着当好人。';
 const DOWNLOAD_LABEL = '保存防御说明书 PNG';
 const COPY_LABEL = '复制配文 · 发朋友圈立边界';
+const INVITE_LABEL = '邀请同事合拍 · 测边界搭子';
 const COPY_ALL_LABEL = '复制全套 3 句';
 const NEUTRAL_SCORE = 50;
 
 const viewCover = el<HTMLElement>('view-cover');
 const viewQuiz = el<HTMLElement>('view-quiz');
 const viewResult = el<HTMLElement>('view-result');
+const basePath = viewResult.dataset.base ?? '/office-lab/';
 
+const coverInviteEl = el<HTMLElement>('bs-cover-invite');
 const startBtn = el<HTMLButtonElement>('bs-start');
 const quitBtn = el<HTMLButtonElement>('bs-quit');
 const restartBtn = el<HTMLButtonElement>('bs-restart');
@@ -80,6 +93,7 @@ const backBtn = el<HTMLButtonElement>('bs-back');
 
 /* ---------- 结果卡 ---------- */
 const resultTitle = el<HTMLElement>('result-title');
+const rarityEl = el<HTMLElement>('bs-rarity');
 const cardEl = el<HTMLElement>('bs-card');
 const noEls = [el<HTMLElement>('bs-no'), el<HTMLElement>('bs-meta-no')];
 const dateEls = [el<HTMLElement>('bs-date'), el<HTMLElement>('bs-meta-date')];
@@ -98,18 +112,40 @@ const dimCells = Object.fromEntries(
   ]),
 ) as Record<(typeof DIM_ORDER)[number], Array<HTMLElement | null>>;
 const verdictEl = el<HTMLElement>('bs-verdict');
+const buddyEl = el<HTMLElement>('bs-buddy');
+const nemesisEl = el<HTMLElement>('bs-nemesis');
 const weakLabelEl = el<HTMLElement>('bs-weak-label');
 const scriptsSub = el<HTMLElement>('bs-scripts-sub');
 const scriptTexts = [0, 1, 2].map((i) => el<HTMLElement>(`bs-script-text-${i}`));
 const copyOneBtns = [0, 1, 2].map((i) => el<HTMLButtonElement>(`bs-copy-script-${i}`));
 const copyAllBtn = el<HTMLButtonElement>('bs-copy-all');
 
+const duoEl = el<HTMLElement>('bs-duo');
+const duoBadgeEl = el<HTMLElement>('bs-duo-badge');
+const duoPairEl = el<HTMLElement>('bs-duo-pair');
+const duoLabelEl = el<HTMLElement>('bs-duo-label');
+const duoScoreEl = el<HTMLElement>('bs-duo-score');
+const duoReportEl = el<HTMLElement>('bs-duo-report');
+const duoTipEl = el<HTMLElement>('bs-duo-tip');
+
 const downloadBtn = el<HTMLButtonElement>('bs-download');
 const downloadLabel = el<HTMLElement>('bs-download-label');
 const copyBtn = el<HTMLButtonElement>('bs-copy');
 const copyLabel = el<HTMLElement>('bs-copy-label');
+const inviteBtn = el<HTMLButtonElement>('bs-invite');
+const inviteLabel = el<HTMLElement>('bs-invite-label');
 const toastEl = el<HTMLElement>('bs-toast');
 const captionEl = el<HTMLElement>('bs-caption');
+
+const fromBoundary: BoundaryId | null = parseFromBoundary(
+  new URLSearchParams(window.location.search).get('from'),
+);
+
+if (fromBoundary) {
+  const other = BOUNDARY_PROFILES[fromBoundary];
+  coverInviteEl.textContent = `你的同事发来边界合拍：TA 是「${other.title}」· 测完解锁你们是边界搭子还是越界天敌`;
+  coverInviteEl.hidden = false;
+}
 
 let index = 0;
 let choices: Array<number | null> = Array<number | null>(SCENE_TOTAL).fill(null);
@@ -119,11 +155,14 @@ let toastTimer: number | null = null;
 let scriptTimers: Array<number | null> = [null, null, null];
 let copyAllTimer: number | null = null;
 let current: BoundaryExportPayload | null = null;
+let currentDuo: BoundaryDuoMatch | null = null;
 let exporting = false;
+let advanceCallback: (() => void) | null = null;
 
 function clearTimers(): void {
   for (const timer of timers) window.clearTimeout(timer);
   timers = [];
+  advanceCallback = null;
 }
 
 function showView(name: 'cover' | 'quiz' | 'result'): void {
@@ -274,7 +313,8 @@ function selectChoice(choice: number): void {
 
   const reduced = prefersReducedMotion();
   const feedbackMs = reduced ? 700 : 980;
-  const timer = window.setTimeout(() => {
+  const proceed = (): void => {
+    clearTimers();
     const next = i + 1;
     if (next >= SCENE_TOTAL) {
       finish();
@@ -288,7 +328,9 @@ function selectChoice(choice: number): void {
       const inTimer = window.setTimeout(() => stage.classList.remove('is-entering'), 240);
       timers.push(inTimer);
     }
-  }, feedbackMs);
+  };
+  advanceCallback = proceed;
+  const timer = window.setTimeout(proceed, feedbackMs);
   timers.push(timer);
 }
 
@@ -319,11 +361,13 @@ function resetScriptCopyState(): void {
   copyAllBtn.classList.remove('is-done');
 }
 
-function renderResult(payload: BoundaryExportPayload): void {
+function renderResult(payload: BoundaryExportPayload, duo: BoundaryDuoMatch | null): void {
   const { result, dims, defense, weakest, scripts, date } = payload;
   const weakDim = getDimension(weakest);
+  const profile = BOUNDARY_PROFILES[result.id];
 
   cardEl.setAttribute('aria-label', `职场边界防御说明书：${result.title}`);
+  rarityEl.textContent = boundaryRarityText(result.id);
   noEls.forEach((node) => {
     node.textContent = result.no;
   });
@@ -345,15 +389,30 @@ function renderResult(payload: BoundaryExportPayload): void {
   });
 
   verdictEl.textContent = result.verdict;
+  buddyEl.textContent = profile.buddy;
+  nemesisEl.textContent = profile.nemesis;
   weakLabelEl.textContent = weakDim.label;
   scriptsSub.textContent = `针对你的薄弱防线「${weakDim.label}」：${weakDim.weakHint}。`;
   scriptTexts.forEach((node, i) => {
     node.textContent = scripts[i] ?? '';
   });
 
-  captionEl.textContent = buildBoundaryCaption({ result, dims, defense, weakest, scripts });
+  if (duo) {
+    duoBadgeEl.textContent = duo.kind;
+    duoPairEl.textContent = boundaryDuoHeadline(duo);
+    duoLabelEl.textContent = duo.label;
+    duoScoreEl.textContent = String(duo.score);
+    duoReportEl.textContent = duo.report;
+    duoTipEl.textContent = duo.tip;
+    duoEl.hidden = false;
+  } else {
+    duoEl.hidden = true;
+  }
+
+  captionEl.textContent = buildBoundaryCaption({ result, dims, defense, weakest, scripts }, duo);
   toastEl.hidden = true;
   copyLabel.textContent = COPY_LABEL;
+  inviteLabel.textContent = INVITE_LABEL;
   downloadLabel.textContent = DOWNLOAD_LABEL;
   resetScriptCopyState();
 }
@@ -379,7 +438,8 @@ function finish(): void {
     scripts: score.scripts,
     date: formatBoundaryDate(new Date()),
   };
-  renderResult(current);
+  currentDuo = fromBoundary ? getBoundaryDuo(current.result.id, fromBoundary) : null;
+  renderResult(current, currentDuo);
   showView('result');
   scrollTop();
   resultTitle.focus({ preventScroll: true });
@@ -391,6 +451,9 @@ startBtn.addEventListener('click', startQuiz);
 quitBtn.addEventListener('click', quitToCover);
 restartBtn.addEventListener('click', startQuiz);
 backBtn.addEventListener('click', goBack);
+noteEl.addEventListener('click', () => {
+  if (advanceCallback) advanceCallback();
+});
 
 optionButtons.forEach((btn, choiceIndex) => {
   btn.addEventListener('click', () => selectChoice(choiceIndex));
@@ -480,13 +543,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在签发说明书…';
   try {
-    const { dataUrl, filename } = await createBoundaryExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的边界防御说明书已生成',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createBoundaryExport(current!, platform),
     });
   } catch (error) {
     console.error('边界防御说明书导出失败', error);
@@ -500,12 +560,24 @@ downloadBtn.addEventListener('click', async () => {
 
 copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const ok = await copyText(buildBoundaryCaption(current));
+  const ok = await copyText(buildBoundaryCaption(current, currentDuo));
   if (ok) {
     copyLabel.textContent = '已复制 ✓';
     showToast('配文到手，直接发朋友圈立边界');
   } else {
     showToast('复制被拦了，手动选中上方配文吧');
+  }
+});
+
+inviteBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const url = buildBoundaryInviteUrl(window.location.origin, basePath, current.result.id);
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = '合拍链接已复制 ✓';
+    showToast(`合拍链接已复制，发给同事测边界搭子：${url}`);
+  } else {
+    showToast(`手动复制合拍链接：${url}`);
   }
 });
 

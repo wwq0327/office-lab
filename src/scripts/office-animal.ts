@@ -11,7 +11,15 @@ import {
   formatAnimalDate,
 } from '../lib/office-animal';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import {
+  ANIMAL_TITLES,
+  animalRarityLabel,
+  buildAnimalDuoCaptionLine,
+  buildAnimalInviteUrl,
+  getAnimalDuo,
+  parseFromAnimal,
+} from '../lib/office-animal-duo';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -74,11 +82,25 @@ const copyBtn = el<HTMLButtonElement>('an-copy');
 const copyLabel = el<HTMLElement>('an-copy-label');
 const toastEl = el<HTMLElement>('an-toast');
 const captionEl = el<HTMLElement>('an-caption');
+const inviteBtn = el<HTMLButtonElement>('an-invite');
+const inviteLabel = el<HTMLElement>('an-invite-label');
+const coverInviteEl = el<HTMLElement>('an-cover-invite');
+const resultRarityEl = el<HTMLElement>('an-rarity');
+const specRarityEl = el<HTMLElement>('spec-rarity');
+const duoPillEl = el<HTMLElement>('an-duo-pill');
+const duoResultEl = el<HTMLElement>('an-duo-result');
+const duoTitleEl = el<HTMLElement>('an-duo-title');
+const duoScoreEl = el<HTMLElement>('an-duo-score');
+const duoCommentEl = el<HTMLElement>('an-duo-comment');
+const duoRelationEl = el<HTMLElement>('an-duo-relation');
+const duoTipEl = el<HTMLElement>('an-duo-tip');
+const inviter = parseFromAnimal(new URLSearchParams(window.location.search).get('from'));
 
 let index = 0;
 let choices: Array<number | null> = Array<number | null>(TOTAL).fill(null);
 let locked = false;
 let timers: number[] = [];
+let feedbackTimer: number | null = null;
 let toastTimer: number | null = null;
 let current: { result: AnimalResult; date: string } | null = null;
 let exporting = false;
@@ -86,6 +108,7 @@ let exporting = false;
 function clearTimers(): void {
   for (const timer of timers) window.clearTimeout(timer);
   timers = [];
+  feedbackTimer = null;
 }
 
 function showView(name: 'cover' | 'quiz' | 'result'): void {
@@ -200,23 +223,38 @@ function selectChoice(choice: number): void {
 
   const reduced = prefersReducedMotion();
   const feedbackMs = reduced ? 700 : 860;
-  const timer = window.setTimeout(() => {
-    if (i >= TOTAL - 1) {
-      finish();
-      return;
-    }
-    const next = i + 1;
-    renderQuestion(next);
-    locked = false;
-    if (!reduced) {
-      sceneStage.classList.add('is-entering');
-      const inTimer = window.setTimeout(() => {
-        sceneStage.classList.remove('is-entering');
-      }, 240);
-      timers.push(inTimer);
-    }
+  if (feedbackTimer !== null) window.clearTimeout(feedbackTimer);
+  feedbackTimer = window.setTimeout(() => {
+    feedbackTimer = null;
+    advanceFromFeedback(i, reduced);
   }, feedbackMs);
-  timers.push(timer);
+  timers.push(feedbackTimer);
+}
+
+function advanceFromFeedback(i: number, reduced: boolean): void {
+  if (!locked || index !== i) return;
+  feedbackTimer = null;
+  sceneNote.hidden = true;
+  sceneNote.classList.remove('is-show');
+  if (i >= TOTAL - 1) {
+    finish();
+    return;
+  }
+  renderQuestion(i + 1);
+  locked = false;
+  if (!reduced) {
+    sceneStage.classList.add('is-entering');
+    const inTimer = window.setTimeout(() => {
+      sceneStage.classList.remove('is-entering');
+    }, 240);
+    timers.push(inTimer);
+  }
+}
+
+function skipFeedback(): void {
+  if (!locked || feedbackTimer === null) return;
+  window.clearTimeout(feedbackTimer);
+  advanceFromFeedback(index, prefersReducedMotion());
 }
 
 function goBack(): void {
@@ -237,6 +275,40 @@ function goBack(): void {
 }
 
 /* ---------- 结果渲染 ---------- */
+
+function currentCaption(): string {
+  if (!current) return '';
+  const base = buildAnimalCaption(current.result);
+  if (!inviter) return base;
+  return `${base}\n${buildAnimalDuoCaptionLine(current.result.id, inviter)}`;
+}
+
+function renderAnimalDuo(result: AnimalResult): void {
+  if (!inviter) {
+    duoPillEl.hidden = true;
+    duoResultEl.hidden = true;
+    return;
+  }
+  const report = getAnimalDuo(result.id, inviter);
+  const otherTitle = ANIMAL_TITLES[inviter];
+  duoPillEl.hidden = false;
+  duoPillEl.textContent = `与「${otherTitle}」工位生态合拍 ${report.score}% · ${report.label}`;
+  duoResultEl.hidden = false;
+  duoTitleEl.textContent = `你 × ${otherTitle}：${report.headline}`;
+  duoScoreEl.textContent = `生态合拍指数 ${report.score}% · ${report.label}`;
+  duoCommentEl.textContent = report.comment;
+  duoRelationEl.textContent = `你的天选动物搭子：${result.buddy.name}（${result.buddy.note}）｜你的工位天敌：${result.rival}`;
+  duoTipEl.textContent = `观察员建议：${report.tip}`;
+}
+
+function renderCoverInvite(): void {
+  if (!inviter) {
+    coverInviteEl.hidden = true;
+    return;
+  }
+  coverInviteEl.hidden = false;
+  coverInviteEl.textContent = `收到「${ANIMAL_TITLES[inviter]}」发来的工位生态合拍邀请 · 测完自动解锁双人图鉴报告`;
+}
 
 function renderResult(payload: { result: AnimalResult; date: string }): void {
   const { result, date } = payload;
@@ -265,9 +337,13 @@ function renderResult(payload: { result: AnimalResult; date: string }): void {
     if (barEl) barEl.style.width = `${value}%`;
   });
 
-  captionEl.textContent = buildAnimalCaption(result);
+  resultRarityEl.textContent = `${animalRarityLabel(result.id)}（4,096 条作答路径口径，非真实人群抽样）`;
+  specRarityEl.textContent = `${animalRarityLabel(result.id)} · 4096 路径口径`;
+  captionEl.textContent = currentCaption();
+  renderAnimalDuo(result);
   toastEl.hidden = true;
   copyLabel.textContent = '复制配文';
+  inviteLabel.textContent = '邀请同事测合拍';
   downloadLabel.textContent = '保存图鉴卡 PNG';
 }
 
@@ -289,9 +365,39 @@ startBtn.addEventListener('click', startQuiz);
 quitBtn.addEventListener('click', quitToCover);
 restartBtn.addEventListener('click', startQuiz);
 backBtn.addEventListener('click', goBack);
+sceneNote.addEventListener('click', skipFeedback);
+sceneNote.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    skipFeedback();
+  }
+});
+renderCoverInvite();
 
 optionButtons.forEach((btn, choiceIndex) => {
   btn.addEventListener('click', () => selectChoice(choiceIndex));
+});
+
+inviteBtn.addEventListener('click', async () => {
+  if (!current) {
+    showToast('先测完 6 幕观察，才有你的动物合拍链接');
+    return;
+  }
+  const url = buildAnimalInviteUrl(
+    window.location.origin,
+    import.meta.env.BASE_URL ?? '/',
+    current.result.id,
+  );
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = '合拍链接已复制 ✓';
+    showToast('合拍链接已复制，发给同事测完自动解锁工位生态合拍');
+  } else {
+    showToast(`复制被拦了，手动复制：${url}`);
+  }
+  window.setTimeout(() => {
+    inviteLabel.textContent = '邀请同事测合拍';
+  }, 2200);
 });
 
 document.addEventListener('keydown', (event) => {
@@ -337,13 +443,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在制卡…';
   try {
-    const { dataUrl, filename } = await createOfficeAnimalExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的图鉴卡已生成',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createOfficeAnimalExport(current!, platform),
     });
   } catch (error) {
     console.error('图鉴卡导出失败', error);
@@ -357,8 +460,7 @@ downloadBtn.addEventListener('click', async () => {
 
 copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const caption = buildAnimalCaption(current.result);
-  const ok = await copyText(caption);
+  const ok = await copyText(currentCaption());
   if (ok) {
     copyLabel.textContent = '已复制 ✓';
     showToast('配文到手，配图发出去吧');

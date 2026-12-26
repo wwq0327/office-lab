@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { CANVAS_SANS, CANVAS_SERIF, createCanvas, fitFontSize, wrapLines } from './canvas-kit';
 import {
   DIM_KEYS,
@@ -423,19 +424,34 @@ export interface ChillIndexExport {
   height: number;
 }
 
-export async function createChillIndexExport(payload: ChillIndexExportPayload): Promise<ChillIndexExport> {
+export async function createChillIndexExport(
+  payload: ChillIndexExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   if (document.fonts?.ready) await document.fonts.ready;
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-  const canvas = createCanvas(W, layout.height, (ctx) => paintChillPass(ctx, layout, payload));
-  return {
-    dataUrl: canvas.toDataURL('image/png'),
-    filename: `工位研究所-人生松弛感通行证-${payload.score.result.model}.png`,
-    width: canvas.width,
-    height: canvas.height,
-  };
+  return renderBudgetPoster({
+    slug: 'chill-index',
+    title: '20+ 人生松弛感指数',
+    platform,
+    filenameBase: `工位研究所-人生松弛感通行证-${payload.score.result.model}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#F2F7F4',
+    marginBg: '#F2F7F4',
+    paint: (ctx) => paintChillPass(ctx, layout, payload),
+    footer: {
+      height: 138,
+      bg: '#F5F9F6',
+      ink: '#173029',
+      muted: '#536A63',
+      accent: '#4D7C6F',
+      border: '#CDDDD7',
+    },
+  });
 }
 
 export function buildChillCaption(payload: ChillIndexExportPayload): string {

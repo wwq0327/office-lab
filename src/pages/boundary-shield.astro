@@ -14,9 +14,11 @@ import {
   getDimension,
 } from '../lib/boundary-shield-core';
 import { shieldSvg } from '../lib/boundary-shield-art';
+import { boundaryRarityText } from '../lib/boundary-shield-duo';
 import '../styles/boundary-shield.css';
 
 const nextSites = getRecommendations('boundary-shield', 3);
+const basePath = import.meta.env.BASE_URL || '/';
 const LETTERS = ['A', 'B', 'C'] as const;
 const initial = RESULTS[0];
 const initialWeak = DIM_ORDER[0];
@@ -48,6 +50,7 @@ const coverBars = [
           <p class="bs-cover-meta">职场生存 · 6 幕越界现场 · 约 45 秒</p>
           <h1 class="bs-cover-title">职场边界感<br class="bs-cover-br" />防御测试</h1>
           <p class="bs-cover-lead">6 幕真实越界现场，3 档盾牌应对，测测你的边界防线有多硬。</p>
+          <p class="bs-cover-invite" id="bs-cover-invite" hidden></p>
         </div>
 
         <div class="bs-cover-visual" aria-hidden="true">
@@ -179,6 +182,7 @@ const coverBars = [
             <div class="bs-note" id="bs-note" role="status" aria-live="polite" hidden>
               <span class="bs-note-label" id="bs-note-label">防线反馈</span>
               <p class="bs-note-text" id="bs-note-text"></p>
+              <span class="bs-note-skip" aria-hidden="true">点一下跳过 →</span>
             </div>
           </div>
         </div>
@@ -194,13 +198,14 @@ const coverBars = [
     </section>
 
     <!-- ==================== 结果：职场边界防御说明书 ==================== -->
-    <section id="view-result" class="bs-view bs-view--result" aria-label="测试结果" hidden>
+    <section id="view-result" class="bs-view bs-view--result" aria-label="测试结果" data-base={basePath} hidden>
       <div class="bs-result">
         <div class="bs-result-head">
           <h2 class="bs-result-title" id="result-title" tabindex="-1">
             <span class="bs-result-line">你的边界防御说明书，</span><span class="bs-result-line">签发完毕</span>
           </h2>
-          <p class="bs-result-sub">先存下这张说明书，再把 3 句话术抄进聊天框。</p>
+          <p class="bs-result-sub">先存下这张说明书，把 3 句话术抄进聊天框，再约同事测边界合拍。</p>
+          <p class="bs-rarity" id="bs-rarity">{boundaryRarityText(initial.id)}</p>
           <p class="bs-result-science">{BOUNDARY_RESULT_SCIENCE}</p>
         </div>
 
@@ -260,6 +265,10 @@ const coverBars = [
             <section class="bs-sec bs-sec--verdict" aria-labelledby="bs-verdict-label">
               <p class="bs-kicker" id="bs-verdict-label">防线判词 <span>VERDICT</span></p>
               <p class="bs-verdict" id="bs-verdict">{initial.verdict}</p>
+              <div class="bs-relations">
+                <p class="bs-rel-item"><span>边界搭子 · </span><b id="bs-buddy"></b></p>
+                <p class="bs-rel-item"><span>越界天敌 · </span><b id="bs-nemesis"></b></p>
+              </div>
             </section>
 
             <section class="bs-sec bs-sec--scripts" aria-labelledby="bs-scripts-label">
@@ -309,6 +318,20 @@ const coverBars = [
           </article>
 
           <aside class="bs-actions">
+            <section class="bs-duo" id="bs-duo" aria-label="双人边界合拍报告" hidden>
+              <div class="bs-duo-head">
+                <span class="bs-duo-kicker">双人边界合拍 · 搭子还是天敌</span>
+                <span class="bs-duo-badge" id="bs-duo-badge"></span>
+              </div>
+              <p class="bs-duo-pair" id="bs-duo-pair"></p>
+              <h3 class="bs-duo-title">
+                <span id="bs-duo-label"></span>
+                <span class="bs-duo-score">默契 <b id="bs-duo-score">90</b>%</span>
+              </h3>
+              <p class="bs-duo-report" id="bs-duo-report"></p>
+              <p class="bs-duo-tip"><span>边界配合建议 · </span><b id="bs-duo-tip"></b></p>
+            </section>
+
             <div class="bs-action-card">
               <h3 class="bs-action-title">保存这张防御说明书</h3>
               <p class="bs-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
@@ -319,6 +342,14 @@ const coverBars = [
                 </button>
                 <button id="bs-copy" class="bs-btn bs-btn--outline bs-btn--full" type="button">
                   <span id="bs-copy-label">复制配文 · 发朋友圈立边界</span>
+                </button>
+                <button
+                  id="bs-invite"
+                  class="bs-btn bs-btn--outline bs-btn--full"
+                  type="button"
+                  data-quick-invite
+                >
+                  <span id="bs-invite-label">邀请同事合拍 · 测边界搭子</span>
                 </button>
               </div>
               <div class="copy-toast" id="bs-toast" role="status" aria-live="polite" hidden></div>

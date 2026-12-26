@@ -95,9 +95,10 @@ RESULTS.forEach((result, index) => {
   assert.ok(resultNames.has(result.partner.name), `${result.name} 的互补合伙人不是已知人设`);
   assert.notEqual(result.partner.name, result.name, `${result.name} 的互补合伙人不能是自己`);
   assert.ok(result.partner.note.length >= 14 && result.partner.note.length <= 30, `合伙人说明长度不合规（${result.partner.note.length}）：${result.partner.note}`);
+  assert.ok(result.blindSpot && result.blindSpot.length >= 16 && result.blindSpot.length <= 44, `盲点提醒长度不合规：${result.blindSpot}`);
 });
 
-assert.ok(TALENT_SCIENCE_NOTE.includes('盖洛普'), '科学依据应标注盖洛普参考框架');
+assert.ok(TALENT_SCIENCE_NOTE.includes('四大领域') && !TALENT_SCIENCE_NOTE.includes('盖洛普'), '科学依据应去掉第三方商标表述并写明四大领域');
 assert.ok(TALENT_SCIENCE_NOTE.includes('不作为医学或专业心理诊疗参考'), '科学依据应含免责声明');
 assert.ok(TALENT_RESULT_SCIENCE.includes('512'), '结果页依据应写明 512 条天赋路径');
 

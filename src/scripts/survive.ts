@@ -14,7 +14,7 @@ import {
   type Stats,
 } from '../lib/survive';
 import { copyText, scrollToTop } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -42,6 +42,7 @@ const sceneDeltas = el<HTMLElement>('scene-deltas');
 const sceneResultText = el<HTMLElement>('scene-result-text');
 const nextBtn = el<HTMLButtonElement>('ep-next');
 const nextLabel = el<HTMLElement>('ep-next-label');
+const backBtn = el<HTMLButtonElement>('ep-back');
 const killRollbackBtn = el<HTMLButtonElement>('kill-rollback');
 const killOverlay = el<HTMLElement>('wrap-overlay');
 const downloadBtn = el<HTMLButtonElement>('ep-download');
@@ -51,6 +52,7 @@ const toastEl = el<HTMLElement>('ep-toast');
 
 let stats: Stats = { ...INITIAL_STATS };
 let displayed: Stats = { ...INITIAL_STATS };
+let statsHistory: Stats[] = [];
 let roundIndex = 0;
 let locked = false;
 let killOpen = false;
@@ -166,6 +168,7 @@ function renderRound(index: number, focusFirstChoice = false): void {
   sceneResultText.textContent = '';
   sceneDeltas.replaceChildren();
   nextBtn.hidden = false;
+  backBtn.disabled = index === 0;
   renderChoices(index);
   showView('quiz');
 
@@ -190,6 +193,7 @@ function choose(choice: Choice, button: HTMLButtonElement): void {
     node.setAttribute('aria-pressed', node === button ? 'true' : 'false');
   });
 
+  statsHistory[roundIndex] = { ...stats };
   const next = applyDeltas(stats, choice.deltas);
   animateStats(next);
   stats = next;
@@ -229,6 +233,7 @@ function startShow(): void {
   closeKill();
   stats = { ...INITIAL_STATS };
   displayed = { ...INITIAL_STATS };
+  statsHistory = [];
   ending = null;
   resultStats = null;
   setStatNumbers(displayed);
@@ -276,6 +281,18 @@ el<HTMLButtonElement>('ep-quit').addEventListener('click', () => {
   showView('intro');
 });
 
+backBtn.addEventListener('click', () => {
+  if (roundIndex === 0) return;
+  const target = roundIndex - 1;
+  const restored = statsHistory[target] ?? { ...INITIAL_STATS };
+  statsHistory = statsHistory.slice(0, target);
+  stats = { ...restored };
+  displayed = { ...restored };
+  setStatNumbers(displayed);
+  setStatFills(displayed);
+  renderRound(target, true);
+});
+
 nextBtn.addEventListener('click', () => {
   if (roundIndex < TOTAL_ROUNDS - 1) {
     renderRound(roundIndex + 1);
@@ -308,13 +325,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   if (label) label.textContent = '正在冲印海报…';
   try {
-    const { dataUrl, filename } = await createSurviveExport(ending, resultStats);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的定档海报出炉了',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createSurviveExport(ending!, resultStats!, platform),
     });
   } catch (error) {
     console.error('海报导出失败', error);

@@ -69,6 +69,31 @@
   gap: 22px;
 }
 
+/* 390×844 首屏必须先看到开始按钮与耗时；样张海报顺延到 CTA 之后 */
+@media (max-width: 899px) {
+  .fe-cover {
+    gap: 14px;
+  }
+
+  .fe-cover-head {
+    order: 1;
+  }
+
+  .fe-cover-cta {
+    order: 2;
+    width: 100%;
+  }
+
+  .fe-cover-visual {
+    order: 3;
+    width: 100%;
+  }
+
+  .fe-science {
+    display: none;
+  }
+}
+
 .fe-cover-meta {
   font-size: var(--fs-sm);
   font-weight: 700;

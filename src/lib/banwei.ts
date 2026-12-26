@@ -1,3 +1,5 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
+import { banweiRarityNote, type BanweiCode } from './banwei-duo';
 import {
   CANVAS_SANS,
   CANVAS_SERIF,
@@ -138,12 +140,12 @@ export interface BanweiDiagnosis {
 const DIAGNOSES: BanweiDiagnosis[] = [
   {
     code: 'BW-01',
-    name: '班味过敏体质',
-    grade: '轻微（易感）',
+    name: '班味过敏星人',
+    grade: '轻微 · 易感',
     stamp: '班味易感',
     summary: '一闻到办公室空气就想跑。好消息：还没被腌入味。',
     advice:
-      '免疫系统还很灵，这是天赋。医嘱：继续保持下班就摘工牌，少替别人的情绪加班，一旦脱口而出「我们对齐一下」，立刻下楼晒十分钟太阳。',
+      '嗅觉还很灵，这是天赋。Dr. 下班处方：继续保持下班就摘工牌，少替别人的情绪加班，一旦脱口而出「我们对齐一下」，立刻下楼晒十分钟太阳。',
     caption: '对班味过敏是天赋，请保持下班失联。',
   },
   {
@@ -153,47 +155,47 @@ const DIAGNOSES: BanweiDiagnosis[] = [
     stamp: '轻度班味',
     summary: '只有周一早和周五晚冒点味，睡两觉就散了。',
     advice:
-      '目前可逆，周末睡饱基本能代谢干净。医嘱：工作提醒调静音，吃饭把手机反扣，每周认真做一件和 KPI 完全无关的事。',
-    caption: '周末睡饱两觉，班味基本能代谢干净。',
+      '目前可逆，周末睡饱基本能缓过来。Dr. 下班处方：工作提醒调静音，吃饭把手机反扣，每周认真做一件和 KPI 完全无关的事。',
+    caption: '周末睡饱两觉，班味基本能缓过来。',
   },
   {
     code: 'BW-03',
-    name: '班味中度浸润',
+    name: '班味中度上头',
     grade: '中度',
-    stamp: '中度班味',
+    stamp: '中度上头',
     summary: '班味钻进了口头禅，还好下班后你认得自己。',
     advice:
-      '班味已入侵语言系统，但还没攻占生活。医嘱：每天留一段「已读不回」的合法时间，午休离开工位走两步。你的价值，不等于响应速度。',
+      '班味开始入侵语言系统，但还没占领生活。Dr. 下班处方：每天留一段「已读不回」的合法时间，午休离开工位走两步。你的价值，不等于响应速度。',
     caption: '每天留点已读不回的时间，午休去走两步。',
   },
   {
     code: 'BW-04',
-    name: '班味重度超标',
-    grade: '重度',
-    stamp: '重度班味',
+    name: '班味深度入味',
+    grade: '偏重',
+    stamp: '深度入味',
     summary: '张口对齐、闭口闭环，周末回消息比上班还快。',
     advice:
-      '交感神经已经在工位上常驻。医嘱：今晚起下班群设免打扰，周末至少半天不碰红点；咖啡减半，睡眠加满，班味才肯退潮。',
+      '班味已经在工位常驻，但还没搬进你的生活。Dr. 下班处方：今晚起下班群设免打扰，周末至少半天不碰红点；咖啡减半，睡眠加满，班味才肯退潮。',
     caption: '今晚就设免打扰，周末半天不看红点。',
   },
   {
     code: 'BW-05',
-    name: '班味晚期综合征',
-    grade: '晚期',
-    stamp: '晚期班味',
+    name: '班味焊在工位',
+    grade: '重度',
+    stamp: '焊在工位',
     summary: '工牌像长在脖子上，连说梦话都在同步进度。',
     advice:
-      '肩颈僵硬、周日焦虑、心跳加速都在提醒你该检修了。医嘱：本周强制安排一天不碰电脑。工作永远做得完，人只有一个，先保住自己。',
-    caption: '本周强制一天不碰电脑，先保住自己。',
+      '肩颈发紧、周日犯愁、看到红点就心跳加速，都在提醒你该歇口气了。Dr. 下班处方：本周留一天不碰电脑。工作永远做得完，人只有一个，先把自己放回第一位。',
+    caption: '本周留一天不碰电脑，先把自己放回第一位。',
   },
   {
     code: 'BW-06',
-    name: '人形工牌 · 班味结晶',
-    grade: '爆表',
-    stamp: '班味爆表',
-    summary: '班味腌到骨髓，工牌快和你完成光合作用了。',
+    name: '行走的工牌 · 班味满格',
+    grade: '满格',
+    stamp: '班味满格',
+    summary: '班味腌进骨子里，工牌快和你完成光合作用了。',
     advice:
-      '爆表了，但能测出来就有救。医嘱：今晚准点关机，吃热饭洗热水澡，工牌锁进抽屉最深处。明天太阳照常升起，你不用再做全公司最懂事的人。',
+      '满格了，但能测出来说明你还没被完全同化。Dr. 下班处方：今晚准点关机，吃热饭洗热水澡，工牌锁进抽屉最深处。明天太阳照常升起，你不用再做全公司最懂事的人。',
     caption: '今晚准点关机，别再做全公司最懂事的人。',
   },
 ];
@@ -441,7 +443,7 @@ function drawPoster(ctx: CanvasRenderingContext2D, result: BanweiResult): void {
 
   ctx.fillStyle = MUTED;
   ctx.font = `700 13px ${CANVAS_SANS}`;
-  ctx.fillText('诊断结果', 512, 292);
+  ctx.fillText('检验结论', 512, 292);
 
   const nameSize = fitFontSize(
     ctx,
@@ -457,10 +459,10 @@ function drawPoster(ctx: CanvasRenderingContext2D, result: BanweiResult): void {
 
   ctx.fillStyle = TEAL_INK;
   ctx.font = `700 16px ${CANVAS_SANS}`;
-  ctx.fillText(`严重程度：${result.diagnosis.grade}`, 512, 368);
+  ctx.fillText(`班味程度：${result.diagnosis.grade}`, 512, 368);
   ctx.fillStyle = MUTED;
   ctx.font = `600 14px ${CANVAS_SANS}`;
-  ctx.fillText(`诊断编码  ${result.diagnosis.code}`, 512, 394);
+  ctx.fillText(`检验编码  ${result.diagnosis.code}`, 512, 394);
 
   // Summary line
   ctx.fillStyle = MUTED;
@@ -519,7 +521,7 @@ function drawPoster(ctx: CanvasRenderingContext2D, result: BanweiResult): void {
   ctx.textAlign = 'left';
   ctx.fillStyle = TEAL_INK;
   ctx.font = `700 14px ${CANVAS_SANS}`;
-  ctx.fillText('主治医师保命医嘱', 88, 766);
+  ctx.fillText('Dr. 下班保命医嘱', 88, 766);
 
   ctx.fillStyle = '#F6FBFA';
   ctx.strokeStyle = LINE;
@@ -542,7 +544,7 @@ function drawPoster(ctx: CanvasRenderingContext2D, result: BanweiResult): void {
 
   ctx.fillStyle = TEAL_INK;
   ctx.font = `700 14px ${CANVAS_SANS}`;
-  ctx.fillText('主治医师：Dr. 下班（工位研究所检验科）', 114, 898);
+  ctx.fillText('主检医师：Dr. 下班（工位研究所检验科）', 114, 898);
   ctx.textAlign = 'right';
   ctx.fillStyle = MUTED;
   ctx.font = `600 13px ${CANVAS_SANS}`;
@@ -611,12 +613,26 @@ export function renderBanweiCanvas(result: BanweiResult): HTMLCanvasElement {
 
 export async function createBanweiExport(
   result: BanweiResult,
-): Promise<{ dataUrl: string; filename: string }> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = renderBanweiCanvas(result);
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `班味浓度化验单-${result.concentration.toFixed(1)}%-${result.diagnosis.code}.png`;
-  return { dataUrl, filename };
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  return renderBudgetPoster({
+    slug: 'banwei-lab',
+    title: '班味浓度化验单',
+    platform,
+    from: result.diagnosis.code,
+    footerNote: banweiRarityNote(result.diagnosis.code as BanweiCode),
+    filenameBase: `班味浓度化验单-${result.concentration.toFixed(1)}%-${result.diagnosis.code}`,
+    logicalWidth: W,
+    logicalHeight: H,
+    bg: '#F5FAF8',
+    marginBg: '#F5FAF8',
+    paint: (ctx) => drawPoster(ctx, result),
+    footer: {
+      bg: '#F3F8F6',
+      ink: '#0B2B28',
+      muted: '#4F6B67',
+      accent: '#0F8B7D',
+      border: '#CFE3DF',
+    },
+  });
 }

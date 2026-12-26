@@ -1751,3 +1751,48 @@
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Wave 2 · S 级精修：移动端收紧封面（BIOS 画面 + 强钩子 + 首屏 CTA）
+   ========================================================================== */
+@media (max-width: 699px) {
+  .mv-cover {
+    gap: 12px;
+  }
+
+  .mv-cover-title {
+    margin-top: 4px;
+    font-size: clamp(2.15rem, 9.6vw, 2.75rem);
+  }
+
+  .mv-cover-lead {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .mv-cover-invite {
+    margin-top: 8px;
+    padding: 7px 10px;
+  }
+
+  .mv-cover-visual {
+    max-width: 100%;
+  }
+
+  .mv-post--cover .mv-post-rarity,
+  .mv-post--cover .mv-rule,
+  .mv-post--cover .mv-label,
+  .mv-post--cover .mv-verdict--cover,
+  .mv-post--cover .mv-post-cover-foot {
+    display: none;
+  }
+
+  .mv-post--cover .mv-post-body {
+    padding-bottom: 12px;
+  }
+
+  .mv-cover-cta {
+    gap: 6px;
+  }
+}

@@ -258,6 +258,26 @@
   color: #9fb3cc;
 }
 
+@media (max-width: 899px) {
+  .dl-cover {
+    gap: 12px;
+  }
+
+  .dl-spec--cover .dl-spec-body {
+    padding: 12px 14px;
+  }
+
+  .dl-spec--cover .dl-spec-meta,
+  .dl-spec--cover .dl-spec-rarity,
+  .dl-spec--cover .dl-rule,
+  .dl-spec--cover .dl-label,
+  .dl-spec--cover .dl-verdict--cover,
+  .dl-spec--cover .dl-spec-cover-foot,
+  .dl-science {
+    display: none;
+  }
+}
+
 .dl-spec-log {
   flex-basis: 100%;
   font-size: 0.8125rem;

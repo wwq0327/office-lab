@@ -1597,3 +1597,254 @@
     letter-spacing: 2px;
   }
 }
+
+/* ==========================================================
+   Wave 3：同类占比口径 / 邀请合拍 / 双人搭子合拍报告
+   ========================================================== */
+
+.wb-cover-invite {
+  max-width: 420px;
+  margin: 12px auto 0;
+  padding: 7px 12px;
+  border-left: 3px solid var(--wb-accent);
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent-deep);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.wb-rarity {
+  display: inline-block;
+  max-width: 100%;
+  margin: 8px auto 0;
+  padding: 4px 12px;
+  border-top: 1px dashed var(--wb-line-strong);
+  border-bottom: 1px dashed var(--wb-line-strong);
+  background: var(--wb-paper);
+  color: var(--wb-accent-deep);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.wb-btn--invite {
+  border-color: var(--wb-accent-ink);
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent-deep);
+}
+
+@media (hover: hover) {
+  .wb-btn--invite:hover:not(:disabled) {
+    background: var(--wb-accent-ink);
+    color: #fffaf4;
+  }
+}
+
+.wb-invite-note {
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--wb-muted);
+}
+
+.wb-note {
+  cursor: pointer;
+}
+
+.wb-note-skip {
+  align-self: flex-end;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--wb-accent-ink);
+}
+
+/* ---------- 双人搭子合拍（寻搭启事同款纸张 + 档案戳） ---------- */
+
+.wb-duo {
+  width: 100%;
+  max-width: 690px;
+  margin: 22px auto 0;
+  padding: 18px 16px 16px;
+  border: 1.5px solid var(--wb-ink);
+  border-top: 6px solid var(--wb-accent);
+  border-radius: 4px;
+  background-color: var(--wb-paper);
+  background-image: radial-gradient(rgba(120, 92, 64, 0.08) 0.6px, transparent 0.8px);
+  background-size: 16px 16px;
+  box-shadow: 6px 8px 0 rgba(190, 18, 60, 0.12);
+  color: var(--wb-ink);
+}
+
+.wb-duo-head {
+  text-align: center;
+}
+
+.wb-duo-kicker {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--wb-accent-ink);
+}
+
+.wb-duo-kicker span {
+  margin-left: 6px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--wb-muted);
+}
+
+.wb-duo-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 4.6vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.wb-duo-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--wb-line-strong);
+  border-bottom: 1px dashed var(--wb-line-strong);
+}
+
+.wb-duo-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.wb-duo-tag {
+  align-self: center;
+  padding: 1px 8px;
+  border: 1px solid var(--wb-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--wb-ink);
+}
+
+.wb-duo-name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--wb-ink);
+}
+
+.wb-duo-line {
+  font-size: var(--fs-sm);
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--wb-muted);
+}
+
+.wb-duo-index {
+  min-width: 86px;
+  padding: 4px 10px;
+  text-align: center;
+}
+
+.wb-duo-index-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wb-muted);
+}
+
+.wb-duo-index-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  margin: 2px 0;
+  color: var(--wb-accent-ink);
+}
+
+.wb-duo-index-score b {
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.wb-duo-index-score span {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+#wb-duo-index-level {
+  color: var(--wb-accent-deep);
+  font-size: 12.5px;
+}
+
+.wb-duo-report {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--wb-ink);
+}
+
+.wb-duo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 12px 0 0;
+}
+
+.wb-duo-cell {
+  padding: 9px 0;
+  border-top: 1px solid var(--wb-line);
+}
+
+.wb-duo-cell dt {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--wb-accent-ink);
+}
+
+.wb-duo-cell dd {
+  margin: 3px 0 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--wb-soft);
+}
+
+@media (min-width: 700px) {
+  .wb-duo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wb-duo {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .wb-duo-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wb-duo-index {
+    order: 3;
+    padding: 6px 0 2px;
+  }
+
+  .wb-duo-index-score b {
+    font-size: 2rem;
+  }
+}

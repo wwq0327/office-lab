@@ -16,7 +16,7 @@ import {
   type TalentExportPayload,
 } from '../lib/hidden-talent';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -87,6 +87,7 @@ const starResume = el<HTMLElement>('ht-resume');
 const starScene = el<HTMLElement>('ht-scene');
 const starPartner = el<HTMLElement>('ht-partner');
 const starPartnerNote = el<HTMLElement>('ht-partner-note');
+const starBlindSpot = el<HTMLElement>('ht-blindspot');
 const starDate = el<HTMLElement>('ht-date');
 const starMeta = el<HTMLElement>('ht-meta');
 
@@ -362,6 +363,7 @@ function renderResult(payload: TalentExportPayload): void {
   starScene.textContent = result.scene;
   starPartner.textContent = result.partner.name;
   starPartnerNote.textContent = result.partner.note;
+  starBlindSpot.textContent = result.blindSpot;
   starDate.textContent = `STAR MAP ${date}`;
   starMeta.textContent = `${result.no} · ${date}`;
 
@@ -467,13 +469,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在点亮星图…';
   try {
-    const { dataUrl, filename } = await createTalentExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的天赋星图卡已生成',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createTalentExport(current!, platform),
     });
   } catch (error) {
     console.error('星图卡导出失败', error);

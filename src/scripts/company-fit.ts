@@ -13,7 +13,7 @@ import {
   type CompanyFitExportPayload,
 } from '../lib/company-fit';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -34,6 +34,7 @@ const viewQuiz = el<HTMLElement>('view-quiz');
 const viewResult = el<HTMLElement>('view-result');
 
 const startBtn = el<HTMLButtonElement>('fit-start');
+const backBtn = el<HTMLButtonElement>('fit-back');
 const quitBtn = el<HTMLButtonElement>('fit-quit');
 const restartBtn = el<HTMLButtonElement>('fit-restart');
 
@@ -79,6 +80,7 @@ const TOTAL = QUESTIONS.length;
 let answers: number[] = [];
 let locked = false;
 let timers: number[] = [];
+let advanceFn: (() => void) | null = null;
 let toastTimer: number | null = null;
 let current: CompanyFitExportPayload | null = null;
 let exporting = false;
@@ -86,6 +88,7 @@ let exporting = false;
 function clearTimers(): void {
   for (const timer of timers) window.clearTimeout(timer);
   timers = [];
+  advanceFn = null;
 }
 
 function showView(name: 'cover' | 'quiz' | 'result'): void {
@@ -141,6 +144,7 @@ function renderQuestion(index: number): void {
   qComment.classList.remove('is-show');
   pair.classList.remove('is-swipe-a', 'is-swipe-b');
   qStage.classList.remove('is-leaving', 'is-entering');
+  backBtn.disabled = index === 0;
 
   renderProgress(index);
   updateScale(answers.slice(0, index));
@@ -193,14 +197,17 @@ function selectChoice(choice: number): void {
   });
   pair.classList.remove('is-swipe-a', 'is-swipe-b');
 
-  qComment.textContent = question.options[choice].comment;
+  qComment.textContent = `${question.options[choice].comment}（点此跳过 →）`;
   qComment.classList.add('is-show');
+  qComment.style.cursor = 'pointer';
+  backBtn.disabled = false;
 
   const reduced = prefersReducedMotion();
   const flashMs = reduced ? 280 : 620;
   const switchMs = reduced ? 0 : 160;
 
-  const flashTimer = window.setTimeout(() => {
+  const proceed = (): void => {
+    clearTimers();
     if (answers.length >= TOTAL) {
       finish();
       return;
@@ -219,7 +226,9 @@ function selectChoice(choice: number): void {
       timers.push(inTimer);
     }, switchMs);
     timers.push(outTimer);
-  }, flashMs);
+  };
+  advanceFn = proceed;
+  const flashTimer = window.setTimeout(proceed, flashMs);
   timers.push(flashTimer);
 }
 
@@ -274,6 +283,17 @@ function finish(): void {
 /* ---------- 事件 ---------- */
 
 startBtn.addEventListener('click', startQuiz);
+backBtn.addEventListener('click', () => {
+  if (viewQuiz.hidden || answers.length === 0) return;
+  clearTimers();
+  if (locked) answers.pop();
+  else answers.pop();
+  locked = false;
+  renderQuestion(answers.length);
+});
+qComment.addEventListener('click', () => {
+  if (advanceFn) advanceFn();
+});
 quitBtn.addEventListener('click', quitToCover);
 restartBtn.addEventListener('click', startQuiz);
 
@@ -350,13 +370,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在出票…';
   try {
-    const { dataUrl, filename } = await createCompanyFitExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的职场登机牌已出票',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createCompanyFitExport(current!, platform),
     });
   } catch (error) {
     console.error('登机牌导出失败', error);

@@ -46,7 +46,7 @@ const DEFAULT_HINT = '选第一反应，别替自己圆场。';
 const DOWNLOAD_LABEL = '保存高清书签卡';
 const COPY_LABEL = '复制配文 · 晒我的发疯流派';
 const QUOTE_LABEL = '一键复制这句发疯金句';
-const INVITE_LABEL = '合拍链接';
+const INVITE_LABEL = '再测一位搭子';
 
 const inviter: SchoolId | null = parseFromSchool(new URLSearchParams(window.location.search).get('from'));
 
@@ -102,6 +102,8 @@ const quoteAttrEl = el<HTMLElement>('cs-quote-attr');
 const quoteSceneEl = el<HTMLElement>('cs-quote-scene');
 const copyQuoteBtn = el<HTMLButtonElement>('cs-copy-quote');
 const copyQuoteLabel = el<HTMLElement>('cs-copy-quote-label');
+const copyQuoteQuickBtn = el<HTMLButtonElement>('cs-copy-quote-quick');
+const copyQuoteQuickLabel = el<HTMLElement>('cs-copy-quote-quick-label');
 const buddyNameEl = el<HTMLElement>('cs-buddy-name');
 const buddyScoreEl = el<HTMLElement>('cs-buddy-score');
 const rivalNameEl = el<HTMLElement>('cs-rival-name');
@@ -571,16 +573,29 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
-copyQuoteBtn.addEventListener('click', async () => {
+async function copyQuote(labelEl?: HTMLElement | null): Promise<void> {
   if (!current) return;
   const school = getSchool(current.score.schoolId);
   const ok = await copyText(school.quote);
   if (ok) {
     copyQuoteLabel.textContent = '金句已复制 ✓';
+    if (labelEl) labelEl.textContent = '金句已复制 ✓';
     showToast('金句到手，去发朋友圈');
   } else {
     showToast('复制被拦了，长按金句手动复制吧');
   }
+  window.setTimeout(() => {
+    copyQuoteLabel.textContent = QUOTE_LABEL;
+    if (labelEl) labelEl.textContent = '一键复制发疯金句';
+  }, 2000);
+}
+
+copyQuoteBtn.addEventListener('click', () => {
+  void copyQuote(copyQuoteLabel);
+});
+
+copyQuoteQuickBtn.addEventListener('click', () => {
+  void copyQuote(copyQuoteQuickLabel);
 });
 
 inviteBtn.addEventListener('click', async () => {

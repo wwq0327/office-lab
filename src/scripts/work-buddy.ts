@@ -1,4 +1,4 @@
-import { SCENES, scoreBuddy, type BuddyPicks, type BuddyScore } from '../lib/work-buddy-core';
+import { SCENES, scoreBuddy, type BuddyId, type BuddyPicks, type BuddyScore } from '../lib/work-buddy-core';
 import { stampSvg } from '../lib/work-buddy-art';
 import {
   buildBuddyCaption,
@@ -6,8 +6,18 @@ import {
   formatBuddyDate,
   type BuddyExportPayload,
 } from '../lib/work-buddy';
+import {
+  BUDDY_DUO_TITLES,
+  buddyDuoHeadline,
+  buddyRarityText,
+  buildBuddyDuoCaptionLine,
+  buildBuddyInviteUrl,
+  getBuddyDuo,
+  parseFromBuddy,
+  type BuddyDuoMatch,
+} from '../lib/work-buddy-duo';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -73,8 +83,33 @@ const downloadBtn = el<HTMLButtonElement>('wb-download');
 const downloadLabel = el<HTMLElement>('wb-download-label');
 const copyBtn = el<HTMLButtonElement>('wb-copy');
 const copyLabel = el<HTMLElement>('wb-copy-label');
+const inviteBtn = el<HTMLButtonElement>('wb-invite');
+const inviteLabel = el<HTMLElement>('wb-invite-label');
 const toastEl = el<HTMLElement>('wb-toast');
 const captionEl = el<HTMLElement>('wb-caption');
+
+const coverInvite = el<HTMLElement>('wb-cover-invite');
+const rarityEl = el<HTMLElement>('wb-rarity');
+const duoSection = el<HTMLElement>('wb-duo');
+const duoTitle = el<HTMLElement>('wb-duo-title');
+const duoMeName = el<HTMLElement>('wb-duo-me-name');
+const duoMeLine = el<HTMLElement>('wb-duo-me-line');
+const duoOtherTag = el<HTMLElement>('wb-duo-other-tag');
+const duoOtherName = el<HTMLElement>('wb-duo-other-name');
+const duoOtherLine = el<HTMLElement>('wb-duo-other-line');
+const duoIndex = el<HTMLElement>('wb-duo-index');
+const duoIndexLevel = el<HTMLElement>('wb-duo-index-level');
+const duoReport = el<HTMLElement>('wb-duo-report');
+const duoBest = el<HTMLElement>('wb-duo-best');
+const duoRisk = el<HTMLElement>('wb-duo-risk');
+const duoTip = el<HTMLElement>('wb-duo-tip');
+
+const INVITE_LABEL = '邀请 TA 测合拍 · 复制专属链接';
+/** 邀请人型号（?from=<buddyId>），非法或缺省时为 null */
+let inviter: BuddyId | null = parseFromBuddy(new URLSearchParams(window.location.search).get('from'));
+let inviteTimer: number | null = null;
+const INVITE_HINT = '合拍链接已复制，甩给那位「对号入座」的同事吧';
+const NO_DUO_HINT = '邀请链接已复制，对方测完就能解锁你们的双人合拍';
 
 let index = 0;
 let choices: Array<number | null> = Array<number | null>(SCENE_TOTAL).fill(null);
@@ -83,10 +118,13 @@ let timers: number[] = [];
 let toastTimer: number | null = null;
 let current: BuddyExportPayload | null = null;
 let exporting = false;
+/** 当前题目「选完反馈」期间可点击跳过，立即进入下一幕 */
+let pendingAdvance: (() => void) | null = null;
 
 function clearTimers(): void {
   for (const timer of timers) window.clearTimeout(timer);
   timers = [];
+  pendingAdvance = null;
 }
 
 function showView(name: 'cover' | 'quiz' | 'result'): void {
@@ -206,7 +244,8 @@ function selectChoice(choice: number): void {
 
   const reduced = prefersReducedMotion();
   const feedbackMs = reduced ? 700 : 980;
-  const timer = window.setTimeout(() => {
+  const advance = (): void => {
+    pendingAdvance = null;
     const next = i + 1;
     if (next >= SCENE_TOTAL) {
       finish();
@@ -220,7 +259,9 @@ function selectChoice(choice: number): void {
       const inTimer = window.setTimeout(() => stage.classList.remove('is-entering'), 240);
       timers.push(inTimer);
     }
-  }, feedbackMs);
+  };
+  pendingAdvance = advance;
+  const timer = window.setTimeout(advance, feedbackMs);
   timers.push(timer);
 }
 
@@ -254,10 +295,44 @@ function renderResult(payload: BuddyExportPayload): void {
   declineEl.textContent = result.decline;
   buddyStamp.innerHTML = stampSvg(result.id, { className: 'wb-stamp-svg' });
 
-  captionEl.textContent = buildBuddyCaption(result);
+  rarityEl.textContent = buddyRarityText(result.id);
+
+  const duo = inviter ? renderDuo(result.id, inviter) : null;
+  captionEl.textContent = buildBuddyCaption(result, duo ? buildBuddyDuoCaptionLine(duo) : null);
   toastEl.hidden = true;
   copyLabel.textContent = COPY_LABEL;
   downloadLabel.textContent = DOWNLOAD_LABEL;
+  inviteLabel.textContent = INVITE_LABEL;
+}
+
+/* ---------- 双人合拍报告 ---------- */
+
+function renderDuo(mine: BuddyId, other: BuddyId): BuddyDuoMatch {
+  const duo = getBuddyDuo(mine, other);
+  duoSection.hidden = false;
+  duoTitle.textContent = buddyDuoHeadline(duo);
+  duoMeName.textContent = BUDDY_DUO_TITLES[duo.a.id];
+  duoMeLine.textContent = duo.a.tagline;
+  duoOtherTag.textContent = duo.same ? '同款搭子' : '邀请人';
+  duoOtherName.textContent = BUDDY_DUO_TITLES[duo.b.id];
+  duoOtherLine.textContent = duo.b.tagline;
+  duoIndex.textContent = String(duo.score);
+  duoIndexLevel.textContent = duo.label;
+  duoReport.textContent = duo.report;
+  duoBest.textContent = duo.best;
+  duoRisk.textContent = duo.risk;
+  duoTip.textContent = duo.tip;
+  duoSection.dataset.same = duo.same ? 'true' : 'false';
+  return duo;
+}
+
+function renderCoverInvite(): void {
+  if (!inviter) {
+    coverInvite.hidden = true;
+    return;
+  }
+  coverInvite.textContent = `「${BUDDY_DUO_TITLES[inviter]}」发来一张寻搭启事：测完看你们合不合，解锁双人搭子合拍与合拍指数。`;
+  coverInvite.hidden = false;
 }
 
 function finish(): void {
@@ -333,13 +408,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在张贴寻人启事…';
   try {
-    const { dataUrl, filename } = await createBuddyExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的寻搭启事已生成',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createBuddyExport(current!, platform),
     });
   } catch (error) {
     console.error('寻搭启事导出失败', error);
@@ -353,7 +425,7 @@ downloadBtn.addEventListener('click', async () => {
 
 copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const ok = await copyText(buildBuddyCaption(current.result));
+  const ok = await copyText(buildBuddyCaption(current.result, currentDuoLine()));
   if (ok) {
     copyLabel.textContent = '已复制 ✓';
     showToast('配文到手，直接发群里捞搭子');
@@ -362,4 +434,41 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
+function currentDuoLine(): string | null {
+  if (!current || !inviter) return null;
+  return buildBuddyDuoCaptionLine(getBuddyDuo(current.result.id, inviter));
+}
+
+function inviteUrlFor(id: BuddyId): string {
+  return buildBuddyInviteUrl(window.location.origin, import.meta.env.BASE_URL, id);
+}
+
+inviteBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const url = inviteUrlFor(current.result.id);
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = '合拍链接已复制 ✓';
+    showToast(inviter ? INVITE_HINT : NO_DUO_HINT);
+  } else {
+    inviteLabel.textContent = url.replace(/^https?:\/\//, '');
+    showToast(`复制被拦了，手动复制：${url}`);
+  }
+  if (inviteTimer !== null) window.clearTimeout(inviteTimer);
+  inviteTimer = window.setTimeout(() => {
+    inviteLabel.textContent = INVITE_LABEL;
+    inviteTimer = null;
+  }, 2800);
+});
+
+/* 选完反馈期间点一下即可跳过，立即进入下一幕 / 出结果 */
+noteEl.addEventListener('click', () => {
+  if (!locked || !pendingAdvance) return;
+  const advance = pendingAdvance;
+  clearTimers();
+  locked = false;
+  advance();
+});
+
+renderCoverInvite();
 renderQuestion(0);

@@ -5,9 +5,21 @@ import {
   liveReceipt,
   pointsForLevel,
   scoreSalaryRatio,
+  type BillId,
+  type Level,
   type MetricKey,
   type SalaryPicks,
 } from '../lib/salary-ratio-core';
+import {
+  BILL_DUO_PROFILES,
+  OPTION_DISPLAY_ORDER,
+  billDuoHeadline,
+  billRarityText,
+  buildSalaryInviteUrl,
+  getBillDuo,
+  parseFromBill,
+  type BillDuoMatch,
+} from '../lib/salary-ratio-duo';
 import { barcodeSvg } from '../lib/salary-ratio-art';
 import {
   buildSalaryRatioCaption,
@@ -17,7 +29,7 @@ import {
   type SalaryExportPayload,
 } from '../lib/salary-ratio';
 import { copyText } from '../lib/clipboard';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster } from '../lib/poster-preview';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -38,12 +50,15 @@ const LEVEL_TOTAL = 4;
 const DEFAULT_HINT = '凭第一体感选，别替老板省钱。';
 const DOWNLOAD_LABEL = '保存性价比小票 PNG';
 const COPY_LABEL = '复制配文 · 晒晒你的性价比';
+const INVITE_LABEL = '邀请同事对账 · 比比谁更回本';
 const LIVE_EMPTY = '收银台待扫码 · 每录 1 项，小票即时多 1 行';
 
 const viewCover = el<HTMLElement>('view-cover');
 const viewQuiz = el<HTMLElement>('view-quiz');
 const viewResult = el<HTMLElement>('view-result');
+const basePath = viewResult.dataset.base ?? '/office-lab/';
 
+const coverInviteEl = el<HTMLElement>('sr-cover-invite');
 const startBtn = el<HTMLButtonElement>('sr-start');
 const quitBtn = el<HTMLButtonElement>('sr-quit');
 const restartBtn = el<HTMLButtonElement>('sr-restart');
@@ -63,9 +78,8 @@ const sceneCode = el<HTMLElement>('sr-scene-code');
 const sceneBadge = el<HTMLElement>('sr-scene-badge');
 const sceneTitle = el<HTMLElement>('sr-scene-title');
 const promptEl = el<HTMLElement>('sr-prompt');
-const optionButtons = Array.from({ length: LEVEL_TOTAL }, (_, level) => el<HTMLButtonElement>(`sr-opt-${level}`));
-const optionTexts = Array.from({ length: LEVEL_TOTAL }, (_, level) => el<HTMLElement>(`sr-opt-text-${level}`));
-const optionPts = Array.from({ length: LEVEL_TOTAL }, (_, level) => el<HTMLElement>(`sr-opt-pts-${level}`));
+const optionButtons = Array.from({ length: LEVEL_TOTAL }, (_, slot) => el<HTMLButtonElement>(`sr-opt-${slot}`));
+const optionTexts = Array.from({ length: LEVEL_TOTAL }, (_, slot) => el<HTMLElement>(`sr-opt-text-${slot}`));
 const hintEl = el<HTMLElement>('sr-hint');
 const noteEl = el<HTMLElement>('sr-note');
 const noteLabel = el<HTMLElement>('sr-note-label');
@@ -74,6 +88,7 @@ const backBtn = el<HTMLButtonElement>('sr-back');
 
 /* ---------- 结果小票 ---------- */
 const resultTitle = el<HTMLElement>('result-title');
+const rarityEl = el<HTMLElement>('sr-rarity');
 const cardEl = el<HTMLElement>('sr-card');
 const serialEls = [el<HTMLElement>('sr-serial'), el<HTMLElement>('sr-barcode-serial')];
 const dateEls = [el<HTMLElement>('sr-date')];
@@ -95,24 +110,47 @@ const lossEl = el<HTMLElement>('sr-loss');
 const fixEl = el<HTMLElement>('sr-fix');
 const barcodeEl = el<HTMLElement>('sr-barcode');
 
+/* ---------- 双人对账 ---------- */
+const duoEl = el<HTMLElement>('sr-duo');
+const duoBadgeEl = el<HTMLElement>('sr-duo-badge');
+const duoPairEl = el<HTMLElement>('sr-duo-pair');
+const duoTitleEl = el<HTMLElement>('sr-duo-title');
+const duoReportEl = el<HTMLElement>('sr-duo-report');
+const duoTipEl = el<HTMLElement>('sr-duo-tip');
+
 const downloadBtn = el<HTMLButtonElement>('sr-download');
 const downloadLabel = el<HTMLElement>('sr-download-label');
 const copyBtn = el<HTMLButtonElement>('sr-copy');
 const copyLabel = el<HTMLElement>('sr-copy-label');
+const inviteBtn = el<HTMLButtonElement>('sr-invite');
+const inviteLabel = el<HTMLElement>('sr-invite-label');
 const toastEl = el<HTMLElement>('sr-toast');
 const captionEl = el<HTMLElement>('sr-caption');
 
+const fromBill: BillId | null = parseFromBill(
+  new URLSearchParams(window.location.search).get('from'),
+);
+
+if (fromBill) {
+  const other = BILL_DUO_PROFILES[fromBill];
+  coverInviteEl.textContent = `你的同事发来对账单：TA 是「${other.title}」· 测完解锁你们俩谁更回本`;
+  coverInviteEl.hidden = false;
+}
+
 let index = 0;
-let choices: Array<number | null> = Array<number | null>(SCENE_TOTAL).fill(null);
+let choices: Array<Level | null> = Array<Level | null>(SCENE_TOTAL).fill(null);
 let locked = false;
 let timers: number[] = [];
 let toastTimer: number | null = null;
 let current: SalaryExportPayload | null = null;
+let currentDuo: BillDuoMatch | null = null;
 let exporting = false;
+let advanceCallback: (() => void) | null = null;
 
 function clearTimers(): void {
   for (const timer of timers) window.clearTimeout(timer);
   timers = [];
+  advanceCallback = null;
 }
 
 function showView(name: 'cover' | 'quiz' | 'result'): void {
@@ -151,7 +189,7 @@ function renderLive(freshIndex: number | null = null): void {
   liveReward.textContent = `+${receipt.reward}`;
 }
 
-/* ---------- 题目渲染 ---------- */
+/* ---------- 题目渲染（选项隐藏明码分数 + 自然打散顺序） ---------- */
 
 function renderProgress(activeIndex: number | null): void {
   const doneCount = choices.filter((choice) => choice !== null).length;
@@ -172,22 +210,21 @@ function renderQuestion(nextIndex: number): void {
 
   const scene = SCENES[index];
   if (!scene) return;
+  const order = OPTION_DISPLAY_ORDER[scene.key];
   const prev = choices[index];
 
   sceneCode.textContent = scene.code;
-  sceneBadge.textContent = `${KIND_LABEL[scene.kind]} · 最高 ${
-    scene.kind === 'cost' ? '−' : '+'
-  }${scene.weight} 分`;
+  sceneBadge.textContent = `${KIND_LABEL[scene.kind]} · 扫码后计入小票`;
   sceneBadge.classList.toggle('is-reward', scene.kind === 'reward');
   sceneTitle.textContent = scene.title;
   promptEl.textContent = scene.prompt;
 
-  optionButtons.forEach((btn, level) => {
+  optionButtons.forEach((btn, slot) => {
+    const level = order[slot];
     const option = scene.levels[level];
-    const points = pointsForLevel(scene, level);
     const isPrev = prev === level;
-    optionTexts[level].textContent = option.text;
-    optionPts[level].textContent = formatSignedPoints(scene.kind, points);
+    btn.dataset.level = String(level);
+    optionTexts[slot].textContent = option.text;
     btn.disabled = false;
     btn.classList.remove('is-picked', 'is-out');
     btn.classList.toggle('is-prev', isPrev);
@@ -195,14 +232,13 @@ function renderQuestion(nextIndex: number): void {
     btn.setAttribute('aria-pressed', isPrev ? 'true' : 'false');
     btn.setAttribute(
       'aria-label',
-      `第 ${level + 1} 档：${option.text}（${scene.kind === 'cost' ? '付出' : '回报'} ${points} 分）${
-        isPrev ? '，上次选择，可改选' : ''
-      }`,
+      `选项 ${slot + 1}：${option.text}${isPrev ? '，上次选择，可改选' : ''}`,
     );
   });
 
   hintEl.hidden = false;
-  hintEl.textContent = prev === null ? DEFAULT_HINT : `上次选了第 ${prev + 1} 档 · 点任意档位可改档`;
+  hintEl.textContent =
+    prev === null ? DEFAULT_HINT : '上次已录入此项 · 点任意选项可重新扫码';
   noteEl.hidden = true;
   noteEl.classList.remove('is-show');
   noteText.textContent = '';
@@ -214,9 +250,10 @@ function renderQuestion(nextIndex: number): void {
 
 function startQuiz(): void {
   clearTimers();
-  choices = Array<number | null>(SCENE_TOTAL).fill(null);
+  choices = Array<Level | null>(SCENE_TOTAL).fill(null);
   locked = false;
   current = null;
+  currentDuo = null;
   renderQuestion(0);
   showView('quiz');
   scrollTop();
@@ -224,7 +261,7 @@ function startQuiz(): void {
 
 function quitToCover(): void {
   clearTimers();
-  choices = Array<number | null>(SCENE_TOTAL).fill(null);
+  choices = Array<Level | null>(SCENE_TOTAL).fill(null);
   index = 0;
   locked = false;
   stage.classList.remove('is-entering');
@@ -233,14 +270,17 @@ function quitToCover(): void {
   scrollTop();
 }
 
-/* ---------- 选择、自动流转与返回上一题 ---------- */
+/* ---------- 选择、自动流转（支持点击反馈跳过）与返回上一题 ---------- */
 
-function selectChoice(level: number): void {
+function selectSlot(slot: number): void {
   if (locked || viewQuiz.hidden || index >= SCENE_TOTAL) return;
   const i = index;
   const scene = SCENES[i];
-  const option = scene?.levels[level];
-  if (!scene || !option) return;
+  if (!scene) return;
+  const order = OPTION_DISPLAY_ORDER[scene.key];
+  const level = order[slot];
+  const option = scene.levels[level];
+  if (!option) return;
 
   locked = true;
   choices[i] = level;
@@ -249,17 +289,13 @@ function selectChoice(level: number): void {
   optionButtons.forEach((btn, j) => {
     btn.disabled = true;
     btn.classList.remove('is-prev');
-    btn.classList.toggle('is-picked', j === level);
-    btn.classList.toggle('is-out', j !== level);
-    btn.setAttribute('aria-pressed', j === level ? 'true' : 'false');
+    btn.classList.toggle('is-picked', j === slot);
+    btn.classList.toggle('is-out', j !== slot);
+    btn.setAttribute('aria-pressed', j === slot ? 'true' : 'false');
   });
 
-  const points = pointsForLevel(scene, level);
   hintEl.hidden = true;
-  noteLabel.textContent = `已录入小票 · ${scene.kind === 'cost' ? '付出' : '回报'} ${formatSignedPoints(
-    scene.kind,
-    points,
-  )}`;
+  noteLabel.textContent = `已录入实时小票 · ${option.short}`;
   noteText.textContent = option.note;
   noteEl.hidden = false;
   noteEl.classList.remove('is-show');
@@ -272,7 +308,8 @@ function selectChoice(level: number): void {
 
   const reduced = prefersReducedMotion();
   const feedbackMs = reduced ? 520 : 760;
-  const timer = window.setTimeout(() => {
+  const proceed = (): void => {
+    clearTimers();
     const next = i + 1;
     if (next >= SCENE_TOTAL) {
       finish();
@@ -286,7 +323,9 @@ function selectChoice(level: number): void {
       const inTimer = window.setTimeout(() => stage.classList.remove('is-entering'), 220);
       timers.push(inTimer);
     }
-  }, feedbackMs);
+  };
+  advanceCallback = proceed;
+  const timer = window.setTimeout(proceed, feedbackMs);
   timers.push(timer);
 }
 
@@ -301,10 +340,11 @@ function goBack(): void {
 
 /* ---------- 结果渲染 ---------- */
 
-function renderResult(payload: SalaryExportPayload): void {
+function renderResult(payload: SalaryExportPayload, duo: BillDuoMatch | null): void {
   const { result } = payload;
 
   cardEl.setAttribute('aria-label', `工位赚钱性价比小票：${result.title}`);
+  rarityEl.textContent = billRarityText(result.id);
   serialEls.forEach((node) => {
     node.textContent = payload.serial;
   });
@@ -330,9 +370,22 @@ function renderResult(payload: SalaryExportPayload): void {
   lossEl.textContent = payload.biggestLossText;
   fixEl.textContent = payload.tip;
   barcodeEl.innerHTML = barcodeSvg({ seed: payload.serial, className: 'sr-barcode-svg' });
-  captionEl.textContent = buildSalaryRatioCaption(payload);
+
+  if (duo) {
+    duoBadgeEl.textContent = `${duo.winnerBadge} · ${duo.gapLabel}`;
+    duoPairEl.textContent = billDuoHeadline(duo);
+    duoTitleEl.textContent = duo.title;
+    duoReportEl.textContent = duo.report;
+    duoTipEl.textContent = duo.tip;
+    duoEl.hidden = false;
+  } else {
+    duoEl.hidden = true;
+  }
+
+  captionEl.textContent = buildSalaryRatioCaption(payload, duo);
   toastEl.hidden = true;
   copyLabel.textContent = COPY_LABEL;
+  inviteLabel.textContent = INVITE_LABEL;
   downloadLabel.textContent = DOWNLOAD_LABEL;
 }
 
@@ -349,7 +402,8 @@ function finish(): void {
   ];
   const score = scoreSalaryRatio(picks);
   current = payloadFromScore(score, formatSalaryRatioDate(new Date()));
-  renderResult(current);
+  currentDuo = fromBill ? getBillDuo(current.result.id, fromBill) : null;
+  renderResult(current, currentDuo);
   showView('result');
   scrollTop();
   resultTitle.focus({ preventScroll: true });
@@ -361,9 +415,12 @@ startBtn.addEventListener('click', startQuiz);
 quitBtn.addEventListener('click', quitToCover);
 restartBtn.addEventListener('click', startQuiz);
 backBtn.addEventListener('click', goBack);
+noteEl.addEventListener('click', () => {
+  if (advanceCallback) advanceCallback();
+});
 
-optionButtons.forEach((btn, level) => {
-  btn.addEventListener('click', () => selectChoice(level));
+optionButtons.forEach((btn, slot) => {
+  btn.addEventListener('click', () => selectSlot(slot));
 });
 
 document.addEventListener('keydown', (event) => {
@@ -378,17 +435,23 @@ document.addEventListener('keydown', (event) => {
     quitToCover();
     return;
   }
-  if (locked) return;
+  if (locked) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (advanceCallback) advanceCallback();
+    }
+    return;
+  }
   const key = event.key.toLowerCase();
   if (['1', '2', '3', '4'].includes(key)) {
     event.preventDefault();
-    selectChoice(Number(key) - 1);
+    selectSlot(Number(key) - 1);
     return;
   }
   const letterIndex = ['a', 'b', 'c', 'd'].indexOf(key);
   if (letterIndex >= 0) {
     event.preventDefault();
-    selectChoice(letterIndex);
+    selectSlot(letterIndex);
   }
 });
 
@@ -409,13 +472,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   downloadLabel.textContent = '正在打印小票…';
   try {
-    const { dataUrl, filename } = await createSalaryRatioExport(current);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的工位性价比小票已出单',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createSalaryRatioExport(current!, platform),
     });
   } catch (error) {
     console.error('性价比小票导出失败', error);
@@ -429,12 +489,24 @@ downloadBtn.addEventListener('click', async () => {
 
 copyBtn.addEventListener('click', async () => {
   if (!current) return;
-  const ok = await copyText(buildSalaryRatioCaption(current));
+  const ok = await copyText(buildSalaryRatioCaption(current, currentDuo));
   if (ok) {
     copyLabel.textContent = '已复制 ✓';
     showToast('配文到手，去晒你的工位性价比');
   } else {
     showToast('复制被拦了，手动选中上方配文吧');
+  }
+});
+
+inviteBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const url = buildSalaryInviteUrl(window.location.origin, basePath, current.result.id);
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = '对账链接已复制 ✓';
+    showToast(`合拍链接已复制，发给同事比比谁更回本：${url}`);
+  } else {
+    showToast(`手动复制对账链接：${url}`);
   }
 });
 

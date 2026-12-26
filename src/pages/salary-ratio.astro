@@ -12,6 +12,7 @@ import {
   pointsForLevel,
   scoreSalaryRatio,
 } from '../lib/salary-ratio-core';
+import { OPTION_DISPLAY_ORDER, billRarityText } from '../lib/salary-ratio-duo';
 import { barcodeSvg } from '../lib/salary-ratio-art';
 import { formatSalaryRatioDate, payloadFromScore } from '../lib/salary-ratio';
 import '../styles/salary-ratio.css';
@@ -30,13 +31,13 @@ const initialRows = SCENES.map((scene, index) => {
     pointsText: formatSignedPoints(scene.kind, pointsForLevel(scene, level)),
   };
 });
-const initialOptions = firstScene.levels.map((option, level) => ({
-  text: option.text,
-  pointsText: formatSignedPoints(firstScene.kind, pointsForLevel(firstScene, level)),
+const firstOrder = OPTION_DISPLAY_ORDER[firstScene.key];
+const initialOptions = firstOrder.map((level) => ({
+  level,
+  text: firstScene.levels[level].text,
 }));
-const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
-  firstScene.kind === 'cost' ? '−' : '+'
-}${firstScene.weight} 分`;
+const initialBadge = `${KIND_LABEL[firstScene.kind]} · 扫码后计入小票`;
+const basePath = import.meta.env.BASE_URL || '/';
 ---
 
 <BaseLayout
@@ -55,6 +56,7 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
           <p class="sr-cover-meta">天赋搞钱 · 收银台扫码核算 · 约 45 秒</p>
           <h1 class="sr-cover-title">你的工位<br class="sr-cover-br" />赚钱性价比小票</h1>
           <p class="sr-cover-lead">5 项体感扫码，立刻打印你的工位回本账单。</p>
+          <p class="sr-cover-invite" id="sr-cover-invite" hidden></p>
         </div>
 
         <div class="sr-cover-visual" aria-hidden="true">
@@ -155,20 +157,18 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
 
           <div class="sr-options" id="sr-options" role="group" aria-labelledby="sr-prompt">
             {
-              initialOptions.map((option, level) => (
+              initialOptions.map((option, slot) => (
                 <button
                   class:list={['sr-option', firstScene.kind === 'reward' && 'sr-option--reward']}
-                  id={`sr-opt-${level}`}
-                  data-level={level}
+                  id={`sr-opt-${slot}`}
+                  data-slot={slot}
+                  data-level={option.level}
                   type="button"
                   aria-pressed="false"
                 >
-                  <span class="sr-opt-key" aria-hidden="true">{level + 1}</span>
-                  <span class="sr-opt-text" id={`sr-opt-text-${level}`}>
+                  <span class="sr-opt-key" aria-hidden="true">{slot + 1}</span>
+                  <span class="sr-opt-text" id={`sr-opt-text-${slot}`}>
                     {option.text}
-                  </span>
-                  <span class="sr-opt-pts" id={`sr-opt-pts-${level}`}>
-                    {option.pointsText}
                   </span>
                 </button>
               ))
@@ -180,6 +180,7 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
             <div class="sr-note" id="sr-note" role="status" aria-live="polite" hidden>
               <span class="sr-note-label" id="sr-note-label">已录入小票</span>
               <p class="sr-note-text" id="sr-note-text"></p>
+              <span class="sr-note-skip" aria-hidden="true">点一下跳过 →</span>
             </div>
           </div>
         </div>
@@ -195,13 +196,14 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
     </section>
 
     <!-- ==================== 结果：热敏小票 · 工位性价比账单 ==================== -->
-    <section id="view-result" class="sr-view sr-view--result" aria-label="测试结果" hidden>
+    <section id="view-result" class="sr-view sr-view--result" aria-label="测试结果" data-base={basePath} hidden>
       <div class="sr-result">
         <div class="sr-result-head">
           <h2 class="sr-result-title" id="result-title" tabindex="-1">
             <span class="sr-result-line">你的工位性价比小票，</span><span class="sr-result-line">已出单</span>
           </h2>
-          <p class="sr-result-sub">先存下这张小票，再转给总说「还行吧」的同事。</p>
+          <p class="sr-result-sub">先存下这张小票，再转给总说「还行吧」的同事对对账。</p>
+          <p class="sr-rarity" id="sr-rarity">{billRarityText(initial.result.id)}</p>
           <p class="sr-result-science">{SALARY_RESULT_SCIENCE}</p>
         </div>
 
@@ -214,6 +216,20 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
                 流水号 NO. <b id="sr-serial">{initial.serial}</b> · 核算日期 <b id="sr-date">{initialDate}</b>
               </p>
             </header>
+
+            <div class="sr-r-rule sr-r-rule--double" aria-hidden="true"></div>
+
+            <section class="sr-r-verdict" aria-label="综合性价比指数与账单结论">
+              <p class="sr-r-label">综合性价比指数 · VALUE RATIO</p>
+              <p class="sr-r-score"><b id="sr-score">{initial.ratio}</b><span>分</span></p>
+              <div class="sr-r-verdict-head">
+                <h3 class="sr-r-title" id="sr-title">{initial.result.title}</h3>
+                <span class="sr-stamp" id="sr-stamp" aria-hidden="true">{initial.result.stamp}</span>
+              </div>
+              <p class="sr-r-en-title" id="sr-en">{initial.result.en}</p>
+              <p class="sr-r-verdict-text" id="sr-verdict">{initial.result.verdict}</p>
+              <p class="sr-r-range" id="sr-range">{initial.result.range}</p>
+            </section>
 
             <div class="sr-r-rule sr-r-rule--dash" aria-hidden="true"></div>
             <div class="sr-r-cols" aria-hidden="true">
@@ -248,19 +264,6 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
               </div>
             </div>
 
-            <div class="sr-r-rule sr-r-rule--double" aria-hidden="true"></div>
-
-            <section class="sr-r-verdict" aria-label="综合性价比指数与账单结论">
-              <p class="sr-r-label">综合性价比指数 · VALUE RATIO</p>
-              <p class="sr-r-score"><b id="sr-score">{initial.ratio}</b><span>分</span></p>
-              <div class="sr-r-verdict-head">
-                <h3 class="sr-r-title" id="sr-title">{initial.result.title}</h3>
-                <span class="sr-stamp" id="sr-stamp" aria-hidden="true">{initial.result.stamp}</span>
-              </div>
-              <p class="sr-r-en-title" id="sr-en">{initial.result.en}</p>
-              <p class="sr-r-verdict-text" id="sr-verdict">{initial.result.verdict}</p>
-              <p class="sr-r-range" id="sr-range">{initial.result.range}</p>
-            </section>
 
             <div class="sr-r-rule sr-r-rule--dash" aria-hidden="true"></div>
 
@@ -289,6 +292,17 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
           </article>
 
           <aside class="sr-actions">
+            <section class="sr-duo" id="sr-duo" aria-label="双人工位性价比对比" hidden>
+              <div class="sr-duo-head">
+                <span class="sr-duo-kicker">双人对账 · 谁更回本</span>
+                <span class="sr-duo-badge" id="sr-duo-badge"></span>
+              </div>
+              <p class="sr-duo-pair" id="sr-duo-pair"></p>
+              <h3 class="sr-duo-title" id="sr-duo-title"></h3>
+              <p class="sr-duo-report" id="sr-duo-report"></p>
+              <p class="sr-duo-tip"><span>饭桌对账建议 · </span><b id="sr-duo-tip"></b></p>
+            </section>
+
             <div class="sr-action-card">
               <h3 class="sr-action-title">保存这张性价比小票</h3>
               <p class="sr-action-note">自动下载高清 PNG；手机点一下弹出图片，长按直接存。</p>
@@ -299,6 +313,14 @@ const initialBadge = `${KIND_LABEL[firstScene.kind]} · 最高 ${
                 </button>
                 <button id="sr-copy" class="sr-btn sr-btn--outline sr-btn--full" type="button">
                   <span id="sr-copy-label">复制配文 · 晒晒你的性价比</span>
+                </button>
+                <button
+                  id="sr-invite"
+                  class="sr-btn sr-btn--outline sr-btn--full"
+                  type="button"
+                  data-quick-invite
+                >
+                  <span id="sr-invite-label">邀请同事对账 · 比比谁更回本</span>
                 </button>
               </div>
               <div class="copy-toast" id="sr-toast" role="status" aria-live="polite" hidden></div>

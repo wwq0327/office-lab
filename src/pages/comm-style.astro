@@ -7,6 +7,7 @@ import {
   COMM_STYLE_RESULT_SCIENCE,
   COMM_STYLE_SCIENCE_NOTE,
   SCENES,
+  commRarityText,
   scoreCommStyle,
 } from '../lib/comm-style-core';
 import { tkiSvg } from '../lib/comm-style-art';
@@ -85,7 +86,6 @@ const initialCaption = buildCommStyleCaption(initial);
             <span aria-hidden="true">→</span>
           </button>
           <p class="cm-cover-note">5 幕 × 4 选项 · 可返回上一题 · 双轴实时更新</p>
-          <p class="cm-science">{COMM_STYLE_SCIENCE_NOTE}</p>
         </div>
       </div>
     </section>
@@ -202,7 +202,8 @@ const initialCaption = buildCommStyleCaption(initial);
             <span class="cm-result-line">你的职场沟通说明书，</span><span class="cm-result-line">已生成</span>
           </h2>
           <p class="cm-result-sub">先存下这张说明书，再把合拍链接甩给最常跟你开会的那位。</p>
-          <p class="cm-result-science">{COMM_STYLE_RESULT_SCIENCE}</p>
+          <p class="cm-rarity" id="cm-rarity">{commRarityText(initial.style.id)}</p>
+          <p class="cm-result-science">{COMM_STYLE_RESULT_SCIENCE} {COMM_STYLE_SCIENCE_NOTE}</p>
         </div>
 
         <div class="cm-result-layout">
@@ -293,7 +294,12 @@ const initialCaption = buildCommStyleCaption(initial);
                 <button id="cm-copy" class="cm-btn cm-btn--outline cm-btn--full" type="button">
                   <span id="cm-copy-label">复制配文 · 发「沟通说明书」</span>
                 </button>
-                <button id="cm-invite" class="cm-btn cm-btn--invite cm-btn--full" type="button">
+                <button
+                  id="cm-invite"
+                  class="cm-btn cm-btn--invite cm-btn--full"
+                  type="button"
+                  data-quick-invite
+                >
                   <span id="cm-invite-label">邀请同事测合拍 · 复制专属链接</span>
                 </button>
               </div>

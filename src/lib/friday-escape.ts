@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, createCanvas, fitFontSize, wrapLines } from './canvas-kit';
 import { ESCAPE_PALETTE } from './friday-escape-art';
@@ -372,19 +373,33 @@ export interface EscapeExport {
   height: number;
 }
 
-export async function createEscapeExport(payload: EscapeExportPayload): Promise<EscapeExport> {
-  if (document.fonts?.ready) await document.fonts.ready;
+export async function createEscapeExport(
+  payload: EscapeExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-  const canvas = createCanvas(W, layout.height, (ctx) => paintPass(ctx, layout, payload));
-  return {
-    dataUrl: canvas.toDataURL('image/png'),
-    filename: `工位研究所-周五逃生通行证-${payload.score.ending.model}.png`,
-    width: canvas.width,
-    height: canvas.height,
-  };
+  return renderBudgetPoster({
+    slug: 'friday-escape',
+    title: '周五 17:55 逃生模拟器',
+    platform,
+    filenameBase: `工位研究所-周五逃生通行证-${payload.score.ending.model}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#F2F8F3',
+    marginBg: '#F2F8F3',
+    paint: (ctx) => paintPass(ctx, layout, payload),
+    footer: {
+      height: 140,
+      bg: '#F5FAF6',
+      ink: '#102819',
+      muted: '#54665B',
+      accent: '#15803D',
+      border: '#C9DECF',
+    },
+  });
 }
 
 /** 供校验脚本静态检查：核心配色与几何同源 */

@@ -1457,3 +1457,158 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   Wave 2 · S 级精修：生态合拍 / 稀有度 / 点击跳过 / 放大主视觉
+   ========================================================================== */
+.an-invite-banner {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--an-accent);
+  background: var(--an-tint);
+  color: var(--an-ink);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.scene-note {
+  cursor: pointer;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scene-note:focus-visible {
+  outline: 2.5px solid var(--an-accent);
+  outline-offset: 2px;
+}
+
+.scene-note-skip {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--an-accent-ink);
+  white-space: nowrap;
+}
+
+.an-view--result {
+  padding-top: 14px;
+}
+
+.an-result-head {
+  margin-bottom: 10px;
+}
+
+.an-result-rarity {
+  margin-top: 8px;
+  color: var(--an-muted);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--an-accent-ink);
+  background: var(--an-tint);
+  color: var(--an-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.spec-rarity {
+  margin-top: 6px;
+  color: var(--an-accent-ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 放大原创动物图版，首屏第一眼先看见「我是什么动物」（仅移动端，不影响桌面端版式） */
+@media (max-width: 699px) {
+  .spec-hero {
+    grid-template-columns: 142px minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 0 10px;
+  }
+
+  .spec-plate-arch {
+    border-radius: 71px 71px 3px 3px;
+  }
+
+  .spec-name {
+    font-size: clamp(1.95rem, 8.2vw, 2.6rem);
+  }
+}
+
+.duo-result {
+  margin: 8px 0 28px;
+  padding: 20px 4px 22px;
+  border-top: 1.5px solid var(--an-ink);
+  border-bottom: 1.5px solid var(--an-ink);
+}
+
+.duo-result-kicker {
+  color: var(--an-accent-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.duo-result-title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 5.6vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--an-ink);
+}
+
+.duo-result-score {
+  margin-top: 8px;
+  color: var(--an-accent-ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-result-comment,
+.duo-result-relation {
+  margin-top: 10px;
+  color: var(--an-ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+
+.duo-result-tip {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--an-line);
+  color: var(--an-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+
+@media (min-width: 480px) and (max-width: 699px) {
+  .spec-hero {
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .spec-plate-arch {
+    border-radius: 88px 88px 3px 3px;
+  }
+}

@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import {
   CANVAS_SANS,
@@ -13,6 +14,11 @@ import {
   type DimScores,
   type OverthinkResult,
 } from './overthink-ct-core';
+import {
+  buildOverthinkDuoCaptionLine,
+  overthinkRarityNote,
+  type OverthinkDuoMatch,
+} from './overthink-ct-duo';
 import {
   SCAN_CENTER,
   SCAN_RINGS,
@@ -381,23 +387,30 @@ export function formatOverthinkDate(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-export function buildOverthinkCaption(payload: {
-  result: OverthinkResult;
-  dims: DimScores;
-  memory: number;
-}): string {
+export function buildOverthinkCaption(
+  payload: {
+    result: OverthinkResult;
+    dims: DimScores;
+    memory: number;
+  },
+  duo?: OverthinkDuoMatch | null,
+): string {
   const { result, dims, memory } = payload;
   const dimLine = DIMENSIONS.map((dimension) => `${dimension.short} ${dims[dimension.key]}`).join(
     ' · ',
   );
-  return [
+  const lines = [
     `我的大脑 CT 报告出来了：「${result.name}」——${result.role}。`,
     `大脑内存占用率 ${memory}% ｜ ${result.verdict}`,
     `四维反刍指数：${dimLine}`,
     `今晚先做这件小事：${result.ritual}`,
-    `来给大脑扫个 CT 👉 https://wanqing.wang/office-lab/overthink-ct/`,
+  ];
+  if (duo) lines.push(buildOverthinkDuoCaptionLine(duo));
+  lines.push(
+    `来给大脑扫个 CT，看看咱俩是内耗搭子还是止痛搭子 👉 https://wanqing.wang/office-lab/overthink-ct/?from=${result.id}`,
     OVERTHINK_CAPTION_HASHTAGS,
-  ].join('\n');
+  );
+  return lines.join('\n');
 }
 
 export interface OverthinkExportPayload {
@@ -416,12 +429,27 @@ export interface OverthinkExport {
 
 export async function createOverthinkExport(
   payload: OverthinkExportPayload,
-): Promise<OverthinkExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = createCanvas(W, H, (ctx) => paintReportCard(ctx, payload));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-精神内耗CT报告-${payload.result.name}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  return renderBudgetPoster({
+    slug: 'overthink-ct',
+    title: '精神内耗 CT 报告',
+    platform,
+    from: payload.result.id,
+    footerNote: overthinkRarityNote(payload.result.id),
+    filenameBase: `工位研究所-精神内耗CT报告-${payload.result.name}`,
+    logicalWidth: W,
+    logicalHeight: H,
+    bg: '#F7FBFB',
+    marginBg: '#EEF6F7',
+    paint: (ctx) => paintReportCard(ctx, payload),
+    footer: {
+      height: 148,
+      bg: '#F7FBFC',
+      ink: '#0B2027',
+      muted: '#5B737D',
+      accent: '#0E7490',
+      border: '#CFE0E6',
+    },
+  });
 }

@@ -1,5 +1,7 @@
 export type Category = '职场生存' | '情绪续航' | '天赋搞钱' | '社交搭子';
 
+export type Tier = 'S' | 'A' | 'B';
+
 export type EngineId = 'im';
 
 export type ResultCardStyle = 'editorial';
@@ -39,6 +41,7 @@ export interface SiteEntry {
   mechanicLabel: string;
   duration: string;
   specimen: SpecimenKind;
+  tier: Tier;
   featured: boolean;
   cta: string;
   zoneLabel: string;
@@ -63,7 +66,8 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '消息听译',
     duration: '约 45 秒',
     specimen: 'chat',
-    featured: true,
+    tier: 'B',
+    featured: false,
     cta: '立即听译',
     zoneLabel: '隔壁 · 听译室',
     engine: 'im',
@@ -80,7 +84,8 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '消息弹窗',
     duration: '约 60 秒',
     specimen: 'badge',
-    featured: false,
+    tier: 'S',
+    featured: true,
     cta: '去领工牌',
     zoneLabel: '隔壁 · 工牌科',
   },
@@ -95,6 +100,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '滑块化验',
     duration: '约 45 秒',
     specimen: 'lab',
+    tier: 'S',
     featured: false,
     cta: '去验班味',
     zoneLabel: '隔壁 · 化验室',
@@ -110,6 +116,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '剧情冒险',
     duration: '约 50 秒',
     specimen: 'clap',
+    tier: 'B',
     featured: false,
     cta: '进片场开拍',
     zoneLabel: '隔壁 · 片场',
@@ -125,6 +132,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '极速二选一',
     duration: '约 35 秒',
     specimen: 'pass',
+    tier: 'B',
     featured: false,
     cta: '去测适配度',
     zoneLabel: '隔壁 · 登机口',
@@ -141,6 +149,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '情景投射',
     duration: '约 50 秒',
     specimen: 'guide',
+    tier: 'S',
     featured: false,
     cta: '进图鉴观察',
     zoneLabel: '隔壁 · 标本馆',
@@ -157,6 +166,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '脑内扫描',
     duration: '约 45 秒',
     specimen: 'ct',
+    tier: 'A',
     featured: false,
     cta: '去扫脑内耗',
     zoneLabel: '隔壁 · 影像科',
@@ -173,6 +183,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '直觉选择',
     duration: '约 45 秒',
     specimen: 'talent',
+    tier: 'B',
     featured: false,
     cta: '去点亮天赋',
     zoneLabel: '隔壁 · 天赋室',
@@ -189,6 +200,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '情景快选',
     duration: '约 40 秒',
     specimen: 'flyer',
+    tier: 'A',
     featured: false,
     cta: '去贴寻人启事',
     zoneLabel: '隔壁 · 布告栏',
@@ -205,6 +217,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '情景防御',
     duration: '约 45 秒',
     specimen: 'shield',
+    tier: 'A',
     featured: false,
     cta: '去测边界防线',
     zoneLabel: '隔壁 · 防线站',
@@ -221,6 +234,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '扫码核算',
     duration: '约 45 秒',
     specimen: 'receipt',
+    tier: 'A',
     featured: false,
     cta: '去打印小票',
     zoneLabel: '隔壁 · 收银台',
@@ -237,6 +251,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '实时掉电',
     duration: '约 45 秒',
     specimen: 'battery',
+    tier: 'B',
     featured: false,
     cta: '去测社交电量',
     zoneLabel: '隔壁 · 充电站',
@@ -253,6 +268,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '双轴分歧沙盘',
     duration: '约 45 秒',
     specimen: 'manual',
+    tier: 'A',
     featured: false,
     cta: '去测沟通风格',
     zoneLabel: '隔壁 · 沟通室',
@@ -269,6 +285,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '逐分钟倒计时',
     duration: '约 40 秒',
     specimen: 'exitpass',
+    tier: 'B',
     featured: false,
     cta: '去抢逃生通道',
     zoneLabel: '隔壁 · 安全出口',
@@ -285,6 +302,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '下班试水模拟',
     duration: '约 45 秒',
     specimen: 'permit',
+    tier: 'B',
     featured: false,
     cta: '去领试水许可证',
     zoneLabel: '隔壁 · 工商窗口',
@@ -301,6 +319,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '呼吸晴雨表',
     duration: '约 45 秒',
     specimen: 'chillpass',
+    tier: 'B',
     featured: false,
     cta: '去领通行证',
     zoneLabel: '隔壁 · 松弛站',
@@ -317,6 +336,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '谈薪攻防模拟',
     duration: '约 45 秒',
     specimen: 'battlecard',
+    tier: 'A',
     featured: false,
     cta: '去领谈薪战报卡',
     zoneLabel: '隔壁 · 谈判桌',
@@ -333,6 +353,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '早高峰开机自检',
     duration: '约 40 秒',
     specimen: 'bios',
+    tier: 'S',
     featured: false,
     cta: '去测周一开机速度',
     zoneLabel: '隔壁 · 周一开机自检室',
@@ -349,6 +370,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '双层发疯语录',
     duration: '约 40 秒',
     specimen: 'quote',
+    tier: 'S',
     featured: false,
     cta: '去测你的发疯流派',
     zoneLabel: '隔壁 · 发疯文学编辑部',
@@ -365,6 +387,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '光学焦距校准',
     duration: '约 45 秒',
     specimen: 'lens',
+    tier: 'A',
     featured: false,
     cta: '去校准决策天平',
     zoneLabel: '隔壁 · 决策光学室',
@@ -381,6 +404,7 @@ export const SITE_CATALOG: SiteEntry[] = [
     mechanicLabel: '会议计时推演',
     duration: '约 40 秒',
     specimen: 'seat',
+    tier: 'A',
     featured: false,
     cta: '去领席位卡',
     zoneLabel: '隔壁 · 会议室观察席',
@@ -390,6 +414,42 @@ export const SITE_CATALOG: SiteEntry[] = [
 
 export const LEGAL_DISCLAIMER =
   '本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考';
+
+export const S_TIER_ORDER = [
+  'work-badge',
+  'banwei-lab',
+  'office-animal',
+  'crazy-style',
+  'monday-vibe',
+] as const;
+
+export const A_TIER_ORDER = [
+  'work-buddy',
+  'salary-ratio',
+  'overthink-ct',
+  'comm-style',
+  'boundary-shield',
+  'raise-battle',
+  'decision-lens',
+  'meeting-role',
+] as const;
+
+export const B_TIER_ORDER = [
+  'boss-decoder',
+  'survive-ep',
+  'company-fit',
+  'hidden-talent',
+  'social-battery',
+  'friday-escape',
+  'side-hustle',
+  'chill-index',
+] as const;
+
+export function getSitesByOrder(slugs: readonly string[]): SiteEntry[] {
+  return slugs
+    .map((slug) => getSite(slug))
+    .filter((site): site is SiteEntry => Boolean(site));
+}
 
 export function getSite(slug: string): SiteEntry | undefined {
   return SITE_CATALOG.find((site) => site.slug === slug);

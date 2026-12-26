@@ -205,6 +205,8 @@
 .cm-manual {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 16px 16px 14px;
   border: 1.5px solid var(--cm-line-strong);
   border-radius: 6px;
@@ -539,12 +541,19 @@
    ========================================================================== */
 .cm-cover {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'head'
     'visual'
     'cta';
   gap: 16px;
   width: min(1040px, 100%);
+  min-width: 0;
+}
+
+.cm-cover > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cm-cover-head {
@@ -626,10 +635,45 @@
 
 .cm-cover-card {
   width: min(338px, 100%);
+  max-width: 100%;
   margin: 6px 0;
   padding: 14px 14px 12px;
   transform: rotate(-1.1deg);
   box-shadow: 6px 7px 0 rgba(3, 105, 161, 0.12), 0 22px 38px -28px rgba(11, 27, 43, 0.5);
+}
+
+.cm-rarity {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cm-accent-ink);
+}
+
+@media (max-width: 899px) {
+  .cm-view--cover {
+    align-items: flex-start;
+    padding-top: 14px;
+    overflow-x: clip;
+  }
+
+  .cm-cover {
+    gap: 12px;
+  }
+
+  .cm-cover-card {
+    transform: none;
+    margin: 2px 0;
+    padding: 12px 12px 10px;
+  }
+
+  .cm-cover-card .cm-sub,
+  .cm-cover-card .cm-rule,
+  .cm-cover-card .cm-section-label,
+  .cm-cover-card .cm-cover-truth,
+  .cm-cover-card .cm-cover-foot {
+    display: none;
+  }
 }
 
 .cm-cover-card .cm-sub {
@@ -1430,9 +1474,53 @@
 }
 
 @media (max-width: 360px) {
+  .cm-page,
+  .cm-main,
+  .cm-view--result,
+  .cm-result {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .cm-view--cover,
   .cm-view--result {
     padding-left: 12px;
     padding-right: 12px;
+  }
+
+  .cm-manual--result,
+  .cm-actions,
+  .cm-action-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .cm-cover-head,
+  .cm-cover-visual {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cm-cover-card .cm-head,
+  .cm-cover-card .cm-hero {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cm-cover-card .cm-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .cm-cover-card .cm-brand {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cm-cover-card .cm-sub {
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
   }
 
   .cm-manual {

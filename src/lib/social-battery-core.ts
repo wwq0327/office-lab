@@ -83,7 +83,7 @@ export const SCENES: DrainScene[] = [
         note: '不硬聊，反而省下一格电',
       },
       {
-        text: '硬聊天气和通勤，手心冒汗',
+        text: '怕太冷场，主动聊起天气和周末安排',
         tag: '硬聊一路',
         delta: -20,
         note: '三十秒像过了半小时',
@@ -129,7 +129,7 @@ export const SCENES: DrainScene[] = [
     dimLabel: '寒暄阻力',
     options: [
       {
-        text: '秒摘耳机，热情接住话头',
+        text: '怕对方觉得冷淡，立刻摘耳机聊起来',
         tag: '秒摘耳机',
         delta: -26,
         note: '耳朵摘了，电也一下掉没',
@@ -187,7 +187,7 @@ export const SCENES: DrainScene[] = [
     dimLabel: '寒暄阻力',
     options: [
       {
-        text: '硬撑陪聊到午休结束',
+        text: '不好意思扫兴，笑着陪聊完整个午休',
         tag: '硬撑陪聊',
         delta: -22,
         note: '饭吃完了，电也耗没了',
@@ -216,7 +216,7 @@ export const SCENES: DrainScene[] = [
     dimLabel: '高频社交',
     options: [
       {
-        text: '全程找话题，坚决不让冷场',
+        text: '怕空气太安静，一路主动找话题接梗',
         tag: '死撑不冷场',
         delta: -28,
         note: '下车嗓子干了，电也清零',

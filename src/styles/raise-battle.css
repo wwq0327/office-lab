@@ -216,6 +216,158 @@
   color: var(--rb-muted);
 }
 
+.rb-cover-invite {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--rb-accent);
+  background: rgba(180, 83, 9, 0.1);
+  color: var(--rb-deep);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.rb-rarity {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--rb-accent-ink);
+}
+
+.rb-relations {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rb-rule-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rb-rel-item {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--rb-muted);
+}
+
+.rb-rel-item b {
+  color: var(--rb-ink);
+  font-weight: 650;
+}
+
+.rb-duo {
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--rb-deep);
+  border-top: 4px solid var(--rb-accent);
+  background: var(--rb-paper);
+}
+
+.rb-duo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.rb-duo-kicker {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--rb-accent-ink);
+}
+
+.rb-duo-badge {
+  padding: 2px 8px;
+  background: rgba(180, 83, 9, 0.12);
+  color: var(--rb-deep);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.rb-duo-pair {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--rb-muted);
+}
+
+.rb-duo-title {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--rb-deep);
+}
+
+.rb-duo-score {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--rb-accent-ink);
+}
+
+.rb-duo-score b {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.rb-duo-report {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--rb-ink);
+}
+
+.rb-duo-tip {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rb-rule-strong);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--rb-muted);
+}
+
+.rb-duo-tip b {
+  color: var(--rb-deep);
+  font-weight: 700;
+}
+
+@media (max-width: 899px) {
+  .rb-cover {
+    gap: 12px;
+  }
+
+  .rb-card--cover .rb-card-bar {
+    padding: 10px 14px;
+  }
+
+  .rb-card--cover .rb-card-body {
+    padding: 12px 14px;
+  }
+
+  .rb-card--cover .rb-registry,
+  .rb-card--cover .rb-rule,
+  .rb-card--cover .rb-persona-meta,
+  .rb-card--cover .rb-stance,
+  .rb-card--cover .rb-label:nth-of-type(2),
+  .rb-card--cover .rb-truth--cover,
+  .rb-card--cover .rb-meta-foot,
+  .rb-science {
+    display: none;
+  }
+
+  .rb-card--cover .rb-index--cover b {
+    font-size: 2.8rem;
+  }
+}
+
 .rb-cover-visual {
   max-width: 620px;
 }

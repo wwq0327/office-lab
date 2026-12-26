@@ -1,9 +1,9 @@
 /**
- * 《你的隐藏职场天赋 · 盖洛普轻量版》核心数据与计分
+ * 《你的隐藏职场天赋 · 职场优势识别轻量版》核心数据与计分
  * 纯函数、零依赖：可在浏览器、Canvas 导出与 Node 校验脚本中共用。
  *
  * 参考框架：
- * - 盖洛普优势识别器（CliftonStrengths）四大优势领域：
+ * - 职场优势识别四大领域（非官方轻量版）：
  *   执行力（Executing）/ 影响力（Influencing）/ 关系力（Relationship Building）/ 战略力（Strategic Thinking）
  * - 前 5 幕为「职场高光瞬间两难直觉选择」（A/B 均为体面优势行为，没有坏选项）
  * - 第 6 幕为「终极底牌」：从 4 项顺手绝活里按顺序勾选 1–2 项
@@ -35,7 +35,7 @@ export interface DimMeta {
   aceText: string;
 }
 
-/** 顺序对齐盖洛普四大领域：执行力 / 影响力 / 关系力 / 战略力 */
+/** 顺序对齐四大优势领域：执行力 / 影响力 / 关系力 / 战略力 */
 export const DIMENSIONS: DimMeta[] = [
   {
     key: 'execution',
@@ -204,6 +204,8 @@ export interface TalentResult {
   resume: string;
   /** 最容易被你忽略的天赋场景 */
   scene: string;
+  /** 温和真实的盲点提醒（打破纯夸夸感） */
+  blindSpot: string;
   /** 最佳互补合伙人 */
   partner: { name: string; note: string };
 }
@@ -221,6 +223,7 @@ export const RESULTS: TalentResult[] = [
     resume:
       '擅长把复杂模糊的需求拆解成可执行的步骤，在高压节点稳住节奏、按期交付结果。',
     scene: '群里消息炸锅、没人知道从哪下手时，你顺手列出的那张 1-2-3 清单。',
+    blindSpot: '容易默认别人也跟得上你的拆解速度，偶尔停两秒确认大家有没有掉队。',
     partner: { name: '破局点金手', note: '你负责拆，TA 负责推，项目直接从「想想」变成「上线」。' },
   },
   {
@@ -235,6 +238,7 @@ export const RESULTS: TalentResult[] = [
     resume:
       '擅长在关键节点推动决策落地，快速对齐资源与人心，让停在讨论里的事真正动起来。',
     scene: '跨部门踢皮球的会上，你一开口就把负责人和截止时间定下来的瞬间。',
+    blindSpot: '推得太快时容易让慢热型同事觉得有压迫感，先多问一句「你那边卡点在哪」会更顺。',
     partner: { name: '静默定海针', note: '你在前面冲锋，TA 在后面兜底，越打越稳。' },
   },
   {
@@ -249,6 +253,7 @@ export const RESULTS: TalentResult[] = [
     resume:
       '靠谱执行力与团队信任感兼具，交代的事件件有回音，也能照顾到协作方的节奏。',
     scene: '新同事第一次交活前，偷偷来问你「这样对不对」的那份依赖。',
+    blindSpot: '太靠谱的代价是脏活累活总先找上你，记得把你兜住的成果也写进周报。',
     partner: { name: '局势预言家', note: '你负责稳住当下，TA 负责看清方向，合起来就是稳准。' },
   },
   {
@@ -263,6 +268,7 @@ export const RESULTS: TalentResult[] = [
     resume:
       '具备敏锐的趋势判断与观点表达能力，能提前识别变化并把判断讲清楚，帮团队少走弯路。',
     scene: '复盘会上，你半年前的预警被翻出来，大家问「当时你怎么知道」。',
+    blindSpot: '脑子已经跑去下一季了，容易对眼前琐碎执行失去耐心，留个搭档帮你收尾。',
     partner: { name: '拆弹架构师', note: '你负责看准方向，TA 负责把方向拆成能落地的路。' },
   },
   {
@@ -277,6 +283,7 @@ export const RESULTS: TalentResult[] = [
     resume:
       '擅长连接不同背景的人与资源，能把话说到位、把气氛带起来，让协作从各干各的变成一起干成。',
     scene: '跨组协作没人接话时，你随口一句就把两个陌生人聊成队友的那个瞬间。',
+    blindSpot: '顾着照顾全场气氛和人情时，容易透支自己电量，下班记得给自己留一段静音时间。',
     partner: { name: '人间翻译官', note: '你负责点燃气氛，TA 负责听懂弦外之音，一个热场一个暖心。' },
   },
   {
@@ -291,6 +298,7 @@ export const RESULTS: TalentResult[] = [
     resume:
       '共情力与洞察力兼具，能听懂各方真实诉求并转译成共识，是团队里稀缺的沟通枢纽。',
     scene: '客户和老板各说各话，只有你听出他们其实在说同一件事的那一刻。',
+    blindSpot: '太擅长体谅每一方的难处，有时反而忘了先亮明自己的立场，该拍板时别犹豫。',
     partner: { name: '跨界催化师', note: '你负责听懂每个人，TA 负责把大家拉到一起，话就顺了。' },
   },
 ];
@@ -430,11 +438,11 @@ export function scoreTalent(answers: TalentAnswers): TalentScore {
 }
 
 export const TALENT_SCIENCE_NOTE =
-  '参考盖洛普优势识别器（CliftonStrengths）四大优势领域——执行力、影响力、关系力、战略力，做成 6 幕轻量趣味版。非专业人才测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。';
+  '参考职场优势识别四大领域（非官方轻量版）——执行力、影响力、关系力、战略力，做成 6 幕轻量趣味自测。非专业人才测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考。';
 
 export const TALENT_RESULT_SCIENCE =
   '依据：5 幕高光瞬间二选一（2⁵）× 第 6 幕底牌绝活 1–2 项（16 种点选顺序）· 共 512 条天赋路径 · 四维星图按 6 条边对应 6 种高光人设 · 仅供娱乐与自我觉察。';
 
-export const TALENT_CAPTION_HASHTAGS = '#工位研究所 #隐藏职场天赋 #盖洛普轻量版 #天赋搞钱 #职场测试';
+export const TALENT_CAPTION_HASHTAGS = '#工位研究所 #隐藏职场天赋 #优势识别轻量版 #天赋搞钱 #职场测试';
 
 export const TALENT_SHARE_URL = 'https://wanqing.wang/office-lab/hidden-talent/';

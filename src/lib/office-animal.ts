@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import {
   CANVAS_SANS,
@@ -12,6 +13,7 @@ import {
   type AnimalResult,
 } from './office-animal-core';
 import { drawAnimalArt } from './office-animal-art';
+import { animalRarityNote } from './office-animal-duo';
 
 const PAPER = '#FBF6EC';
 const PAPER_DEEP = '#F3E7D0';
@@ -286,12 +288,27 @@ export interface OfficeAnimalExport {
 
 export async function createOfficeAnimalExport(
   payload: OfficeAnimalExportPayload,
-): Promise<OfficeAnimalExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = createCanvas(W, H, (ctx) => paintSpecimenCard(ctx, payload));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-职场野生动物图鉴-${payload.result.name}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  return renderBudgetPoster({
+    slug: 'office-animal',
+    title: '职场野生动物图鉴',
+    platform,
+    from: payload.result.id,
+    footerNote: animalRarityNote(payload.result.id),
+    filenameBase: `工位研究所-职场野生动物图鉴-${payload.result.name}`,
+    logicalWidth: W,
+    logicalHeight: H,
+    bg: '#FBF6EC',
+    marginBg: '#F7EFDF',
+    paint: (ctx) => paintSpecimenCard(ctx, payload),
+    footer: {
+      height: 144,
+      bg: '#FBF6EC',
+      ink: '#2B2118',
+      muted: '#7A6A55',
+      accent: '#D97706',
+      border: '#E5D5BA',
+    },
+  });
 }

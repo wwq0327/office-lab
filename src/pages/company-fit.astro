@@ -84,7 +84,10 @@ const nextSites = getRecommendations('company-fit', 3);
         <header class="fit-quiz-head">
           <div class="q-head-row">
             <span class="q-step">第 <strong id="q-current">1</strong> / 8 组</span>
-            <button id="fit-quit" class="fit-text-btn" type="button">退出重测</button>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button id="fit-back" class="fit-text-btn" type="button" disabled>← 返回上一题</button>
+              <button id="fit-quit" class="fit-text-btn" type="button">退出重测</button>
+            </div>
           </div>
 
           <div class="fit-scale" id="fit-scale" aria-hidden="true">

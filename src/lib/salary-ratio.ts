@@ -1,5 +1,7 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, createCanvas, wrapLines } from './canvas-kit';
+import { billRarityNote, buildBillDuoCaptionLine, type BillDuoMatch } from './salary-ratio-duo';
 import {
   BARCODE_UNITS,
   RECEIPT_PALETTE,
@@ -580,21 +582,28 @@ export function formatSalaryRatioDate(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-export function buildSalaryRatioCaption(payload: SalaryExportPayload): string {
+export function buildSalaryRatioCaption(
+  payload: SalaryExportPayload,
+  duo?: BillDuoMatch | null,
+): string {
   const { result, ratio, cost, reward, levels, biggestLossText, tip } = payload;
   const details = SCENES.map((scene, index) => {
     const points = pointsForLevel(scene, levels[index]);
     return `${scene.title} ${formatSignedPoints(scene.kind, points)}`;
   }).join(' · ');
-  return [
+  const lines = [
     `【工位性价比小票】我的账单结论是「${result.title}」——${result.verdict}`,
     `综合性价比指数：${ratio} 分（付出 ${cost === 0 ? '0' : `−${cost}`} / 回报 +${reward}）`,
     `核算明细：${details}`,
     `本单最大扣分项：${biggestLossText}`,
     `立刻回本小建议：${tip}`,
-    `工位研究所 · 第 11 号工位性价比小票，来算算你的工位值不值 👉 ${SALARY_SHARE_URL}`,
+  ];
+  if (duo) lines.push(buildBillDuoCaptionLine(duo));
+  lines.push(
+    `工位研究所 · 第 11 号工位性价比小票，来算算你的工位值不值 👉 ${SALARY_SHARE_URL}?from=${result.id}`,
     SALARY_CAPTION_HASHTAGS,
-  ].join('\n');
+  );
+  return lines.join('\n');
 }
 
 export interface SalaryExport {
@@ -604,17 +613,32 @@ export interface SalaryExport {
   height: number;
 }
 
-export async function createSalaryRatioExport(payload: SalaryExportPayload): Promise<SalaryExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
+export async function createSalaryRatioExport(
+  payload: SalaryExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-
-  const canvas = createCanvas(W, layout.height, (ctx) => paintReceipt(ctx, layout));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-工位性价比小票-${payload.result.no}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  return renderBudgetPoster({
+    slug: 'salary-ratio',
+    title: '你的工位赚钱性价比小票',
+    platform,
+    from: payload.result.id,
+    footerNote: billRarityNote(payload.result.id),
+    filenameBase: `工位研究所-工位性价比小票-${payload.result.no}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#EDF3F0',
+    marginBg: '#EDF3F0',
+    paint: (ctx) => paintReceipt(ctx, layout),
+    footer: {
+      bg: '#F3F8F6',
+      ink: '#102B27',
+      muted: '#4F6762',
+      accent: '#0F766E',
+      border: '#CBDDD7',
+    },
+  });
 }

@@ -1,7 +1,16 @@
 import { emblemSvg } from '../lib/emblems';
 import { isBadgeLayout, renderBadgeMarkup, type BadgeLayout } from '../lib/badge-layouts';
 import { createBadgeExport } from '../lib/export-png';
-import { isPosterPreviewOpen, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import {
+  BADGE_DUO_TITLES,
+  badgeRarityLabel,
+  buildBadgeDuoCaptionLine,
+  buildBadgeInviteUrl,
+  getBadgeDuo,
+  parseFromBadge,
+  type BadgeDuoTypeId,
+} from '../lib/work-badge-duo';
+import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 import {
   DIMENSIONS,
   PERSONALITIES,
@@ -72,6 +81,18 @@ let badgeLayout: BadgeLayout = 'editorial';
 const testDate = todayString();
 const layoutSwitch = el<HTMLElement>('layout-switch');
 const resultBadge = el<HTMLElement>('result-badge');
+const coverInviteEl = el<HTMLElement>('wb-cover-invite');
+const resultRarityEl = el<HTMLElement>('result-rarity');
+const duoPillEl = el<HTMLElement>('duo-pill');
+const duoResultEl = el<HTMLElement>('duo-result');
+const duoResultTitle = el<HTMLElement>('duo-result-title');
+const duoResultScore = el<HTMLElement>('duo-result-score');
+const duoResultComment = el<HTMLElement>('duo-result-comment');
+const duoResultTip = el<HTMLElement>('duo-result-tip');
+const btnInviteDuo = el<HTMLButtonElement>('btn-invite-duo');
+const inviteDuoLabel = el<HTMLElement>('invite-duo-label');
+const initialParams = new URLSearchParams(window.location.search);
+const inviter = parseFromBadge(initialParams.get('from'));
 
 let reacting = false;
 let reactionShown = false;
@@ -424,7 +445,7 @@ function choose(optionIndex: number): void {
     tag.textContent = `● 旁白 · ${option.reaction.moodTag}`;
     const skip = document.createElement('span');
     skip.className = 'narrator-skip';
-    skip.textContent = current === QUESTIONS.length - 1 ? '轻点领工牌 →' : '轻点下一幕 →';
+    skip.textContent = current === QUESTIONS.length - 1 ? '跳过反馈 · 轻点领工牌 →' : '跳过反馈 · 轻点下一幕 →';
     head.append(tag, skip);
 
     const text = document.createElement('p');
@@ -488,10 +509,38 @@ function applyLayout(next: BadgeLayout, syncUrl = true): void {
   }
 }
 
+function currentCaption(): string {
+  if (!result) return '';
+  const id = result.personality.id as BadgeDuoTypeId;
+  const base = `${buildShareCaption(nickname, result)}\n📊 稀有度：${badgeRarityLabel(id)}（1,048,576 条路径口径）`;
+  if (!inviter) return base;
+  return `${base}\n${buildBadgeDuoCaptionLine(id, inviter)}`;
+}
+
+function renderRarityAndDuo(): void {
+  if (!result) return;
+  const id = result.personality.id as BadgeDuoTypeId;
+  resultRarityEl.textContent = `稀有度 · ${badgeRarityLabel(id)}（按 1,048,576 条作答路径口径）`;
+  if (!inviter) {
+    duoPillEl.hidden = true;
+    duoResultEl.hidden = true;
+    return;
+  }
+  const report = getBadgeDuo(id, inviter);
+  const otherTitle = BADGE_DUO_TITLES[inviter];
+  duoPillEl.hidden = false;
+  duoPillEl.textContent = `与「${otherTitle}」合拍 ${report.score}% · ${report.label}`;
+  duoResultEl.hidden = false;
+  duoResultTitle.textContent = `你 × ${otherTitle}：${report.headline}`;
+  duoResultScore.textContent = `合拍指数 ${report.score}% · ${report.label}`;
+  duoResultComment.textContent = report.comment;
+  duoResultTip.textContent = `相处提示：${report.tip}`;
+}
+
 function renderResultIdentity(): void {
   if (!result) return;
   renderBadge();
-  captionPreview.textContent = buildShareCaption(nickname, result);
+  captionPreview.textContent = currentCaption();
 }
 
 function buildPreviewResult(): MatchResult {
@@ -516,6 +565,7 @@ function renderResult(): void {
   el<HTMLElement>('result-code').textContent = p.code;
   updateLayoutTabs();
   renderResultIdentity();
+  renderRarityAndDuo();
 
   const dimEl = el<HTMLElement>('dimension-summary');
   dimEl.replaceChildren();
@@ -700,18 +750,15 @@ btnDownload.addEventListener('click', async () => {
   btnDownload.disabled = true;
   btnDownload.textContent = '正在印制工牌…';
   try {
-    const { dataUrl, filename } = await createBadgeExport({
+    await downloadAndOpenDualPoster({
+      title: '你的工牌印好了',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createBadgeExport({
       nickname,
       date: testDate,
-      result,
+      result: result!,
       layout: badgeLayout,
-    });
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
-      title: '你的工牌印好了',
-      hint: '已自动下载 · 手机长按图片直接存',
+    }, platform),
     });
   } catch (error) {
     console.error('工牌导出失败', error);
@@ -724,8 +771,7 @@ btnDownload.addEventListener('click', async () => {
 
 btnCopyCaption.addEventListener('click', async () => {
   if (!result) return;
-  const caption = buildShareCaption(nickname, result);
-  const copied = await copyText(caption);
+  const copied = await copyText(currentCaption());
   if (copied) {
     copyCaptionLabel.textContent = '已复制 ✓';
     copyCaptionSub.textContent = '去发图';
@@ -733,6 +779,28 @@ btnCopyCaption.addEventListener('click', async () => {
   } else {
     showCopyToast('复制被拦了，手动选中上方配文吧');
   }
+});
+
+btnInviteDuo.addEventListener('click', async () => {
+  if (!result) {
+    showCopyToast('先测完这一轮，才有你的专属合拍链接');
+    return;
+  }
+  const url = buildBadgeInviteUrl(
+    window.location.origin,
+    import.meta.env.BASE_URL ?? '/',
+    result.personality.id as BadgeDuoTypeId,
+  );
+  const copied = await copyText(url);
+  if (copied) {
+    inviteDuoLabel.textContent = '合拍链接已复制 ✓';
+    showCopyToast('合拍链接已复制，发给同事测完自动解锁双人合拍');
+  } else {
+    showCopyToast(`复制被拦了，手动复制：${url}`);
+  }
+  window.setTimeout(() => {
+    inviteDuoLabel.textContent = '邀请同事测合拍';
+  }, 2200);
 });
 
 el<HTMLButtonElement>('btn-edit-name').addEventListener('click', () => {
@@ -811,7 +879,17 @@ layoutSwitch.querySelectorAll<HTMLButtonElement>('.layout-tab').forEach((tab) =>
 
 setupTilt();
 
-const initialParams = new URLSearchParams(window.location.search);
+function renderCoverInvite(): void {
+  if (!inviter) {
+    coverInviteEl.hidden = true;
+    return;
+  }
+  coverInviteEl.hidden = false;
+  coverInviteEl.textContent = `收到「${BADGE_DUO_TITLES[inviter]}」发来的工场合拍邀请 · 测完自动解锁双人合拍报告`;
+}
+
+renderCoverInvite();
+
 const initialLayout = initialParams.get('layout');
 if (isBadgeLayout(initialLayout)) badgeLayout = initialLayout;
 

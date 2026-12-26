@@ -32,6 +32,8 @@ const nextSites = getRecommendations('work-badge', 3);
               <strong>10 条工位消息</strong>，领张属于你的工牌。
             </p>
 
+            <p class="wb-invite-banner" id="wb-cover-invite" hidden></p>
+
             <div class="cover-form">
               <label class="field-label" for="nickname">
                 <span>工牌姓名</span>
@@ -139,7 +141,7 @@ const nextSites = getRecommendations('work-badge', 3);
 
         <div class="quiz-bottom">
           <button id="btn-prev" class="btn btn-ghost" type="button">← 上一幕</button>
-          <span class="quiz-tip" id="quiz-tip">选完看实时反馈 · 轻点消息窗跳下一幕</span>
+          <span class="quiz-tip" id="quiz-tip">选完看实时反馈 · 轻点消息窗可跳过反馈直接下一幕</span>
         </div>
       </section>
 
@@ -149,19 +151,21 @@ const nextSites = getRecommendations('work-badge', 3);
           <div class="result-head-main">
             <h2>你的出厂工牌已就绪</h2>
             <p class="result-sub">10 幕反应验完了，专属红章已盖好。</p>
+            <p class="result-rarity" id="result-rarity"></p>
+            <p class="duo-pill" id="duo-pill" hidden></p>
           </div>
           <div class="result-code" id="result-code"></div>
         </div>
 
         <div class="result-layout">
           <div class="badge-stage" id="badge-stage">
+            <div class="lanyard lanyard-result" aria-hidden="true"><span class="lanyard-clip"></span></div>
+            <div class="badge badge-result" id="result-badge" data-layout="editorial"></div>
             <div class="layout-switch" id="layout-switch" role="group" aria-label="工牌排版样式">
               <button type="button" class="layout-tab" data-layout="editorial" aria-pressed="true">大字封面</button>
               <button type="button" class="layout-tab" data-layout="spec" aria-pressed="false">精密铭牌</button>
               <button type="button" class="layout-tab" data-layout="quote" aria-pressed="false">金句手账</button>
             </div>
-            <div class="lanyard lanyard-result" aria-hidden="true"><span class="lanyard-clip"></span></div>
-            <div class="badge badge-result" id="result-badge" data-layout="editorial"></div>
           </div>
 
           <aside class="result-actions">
@@ -180,6 +184,10 @@ const nextSites = getRecommendations('work-badge', 3);
                   <span id="copy-caption-label">复制配文</span>
                   <span class="btn-sub" id="copy-caption-sub">自带梗</span>
                 </button>
+                <button id="btn-invite-duo" class="btn btn-outline btn-full" type="button" data-quick-invite>
+                  <span id="invite-duo-label">邀请同事测合拍</span>
+                  <span class="btn-sub">专属链接</span>
+                </button>
               </div>
 
               <div class="copy-toast" id="copy-toast" role="status" aria-live="polite" hidden></div>
@@ -197,6 +205,14 @@ const nextSites = getRecommendations('work-badge', 3);
             <div class="dimension-summary" id="dimension-summary"></div>
           </aside>
         </div>
+
+        <section class="duo-result" id="duo-result" hidden aria-labelledby="duo-result-title">
+          <p class="duo-result-kicker">双人合拍报告 · DUO BADGE</p>
+          <h3 class="duo-result-title" id="duo-result-title"></h3>
+          <p class="duo-result-score" id="duo-result-score"></p>
+          <p class="duo-result-comment" id="duo-result-comment"></p>
+          <p class="duo-result-tip" id="duo-result-tip"></p>
+        </section>
 
         <section class="cross-next" aria-labelledby="cross-title-badge">
           <h3 class="cross-title" id="cross-title-badge">测完顺手测隔壁</h3>

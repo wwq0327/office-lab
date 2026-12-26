@@ -2,9 +2,12 @@ import { drawEmblem } from './emblems';
 import { splitStampLines, statEntries, topStat, type BadgeLayout } from './badge-layouts';
 import { STAT_LABELS, type MatchResult } from './quiz';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
+import { badgeRarityPercent, type BadgeDuoTypeId } from './work-badge-duo';
 
 const W = 900;
 const H = 1456;
+const BADGE_PATH_TOTAL_LABEL = '104.9 万';
 
 const SERIF = '"Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC", Georgia, serif';
 const SANS =
@@ -33,10 +36,7 @@ export interface ExportPayload {
   layout: BadgeLayout;
 }
 
-export interface BadgeExport {
-  dataUrl: string;
-  filename: string;
-}
+export type BadgeExport = PosterVariant;
 
 function hashText(text: string): number {
   let hash = 2166136261;
@@ -933,13 +933,38 @@ export function renderBadgeCanvas(payload: ExportPayload): HTMLCanvasElement {
   return canvas;
 }
 
-export async function createBadgeExport(payload: ExportPayload): Promise<BadgeExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = renderBadgeCanvas(payload);
-  const dataUrl = canvas.toDataURL('image/png');
+export async function createBadgeExport(
+  payload: ExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<BadgeExport> {
   const safeName = payload.nickname.replace(/[\\/:*?"<>|]/g, '').slice(0, 16) || '匿名打工人';
-  const filename = `打工人出厂设置-${safeName}-${payload.result.personality.code}-${LAYOUT_FILE_LABEL[payload.layout]}.png`;
-  return { dataUrl, filename };
+  const filenameBase = `打工人出厂设置-${safeName}-${payload.result.personality.code}-${LAYOUT_FILE_LABEL[payload.layout]}`;
+  const typeId = payload.result.personality.id as BadgeDuoTypeId;
+  const rarityNote = `稀有度 ${badgeRarityPercent(typeId).toFixed(1)}%（${BADGE_PATH_TOTAL_LABEL}条路径口径）`;
+  return renderBudgetPoster({
+    slug: 'work-badge',
+    title: '打工人出厂设置',
+    platform,
+    from: typeId,
+    filenameBase,
+    footerNote: rarityNote,
+    logicalWidth: W,
+    // Extra 84px keeps the footer clear of the badge card's bottom border (card ends at 1410).
+    logicalHeight: H + 86,
+    bg: '#F3EFE6',
+    marginBg: '#F3EFE6',
+    paint: (ctx) => {
+      if (payload.layout === 'spec') renderSpec(ctx, payload);
+      else if (payload.layout === 'quote') renderQuote(ctx, payload);
+      else renderEditorial(ctx, payload);
+    },
+    footer: {
+      height: 126,
+      bg: '#FBF8F1',
+      ink: '#1E1D1A',
+      muted: '#6A655A',
+      accent: payload.result.personality.color,
+      border: '#DDD6C7',
+    },
+  });
 }

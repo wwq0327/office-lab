@@ -258,6 +258,28 @@
   font-weight: 700;
 }
 
+@media (max-width: 899px) {
+  .mr-cover {
+    gap: 12px;
+  }
+
+  .mr-card--cover .mr-card-body {
+    padding: 12px 14px;
+  }
+
+  .mr-card--cover .mr-card-meta,
+  .mr-card--cover .mr-card-belbin,
+  .mr-card--cover .mr-card-signature,
+  .mr-card--cover .mr-card-rarity,
+  .mr-card--cover .mr-rule,
+  .mr-card--cover .mr-label,
+  .mr-card--cover .mr-card-tip--cover,
+  .mr-card--cover .mr-card-cover-foot,
+  .mr-science {
+    display: none;
+  }
+}
+
 .mr-card-body {
   padding: 15px 16px 14px;
   background: var(--mr-paper);

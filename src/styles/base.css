@@ -567,3 +567,232 @@ a.topbar-meta:hover {
   line-height: 1.6;
   color: var(--cross-muted, #5a6475);
 }
+
+/* ==========================================================================
+   Wave 1 · Shared dual-platform poster modal + result quickbar + folded science
+   ========================================================================== */
+.poster-modal-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 10px;
+  background: #ffffff;
+}
+
+.poster-modal-tab {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1.5px solid #d5dbe5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #5a6475;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.poster-modal-tab.is-active {
+  border-color: #12161f;
+  background: #12161f;
+  color: #ffffff;
+}
+
+.poster-modal-tab:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.poster-modal-meta {
+  margin: 0;
+  padding: 9px 16px 10px;
+  border-top: 1px solid #e6e9ef;
+  background: #ffffff;
+  color: #5a6475;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.poster-modal--dual .poster-modal-body {
+  padding-top: 8px;
+}
+
+.result-quickbar {
+  position: sticky;
+  top: 56px;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 8px;
+  border: 1.5px solid #12161f;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 26px -18px rgba(8, 11, 18, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.result-quickbar-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.result-quickbar-btn:hover {
+  transform: translateY(-1px);
+}
+
+.result-quickbar-btn--primary {
+  flex: 1.25 1 auto;
+  border: 1.5px solid #12161f;
+  background: #12161f;
+  color: #ffffff;
+}
+
+.result-quickbar-btn--primary:hover {
+  background: #232a38;
+}
+
+.result-quickbar-btn--outline {
+  flex: 0 1 132px;
+  border: 1.5px solid #c9d0dc;
+  background: #ffffff;
+  color: #12161f;
+}
+
+.result-quickbar-btn--outline:hover {
+  border-color: #12161f;
+  background: #f6f7f9;
+}
+
+.result-quickbar-sub {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.72;
+}
+
+.result-science-fold {
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 1px solid rgba(18, 22, 31, 0.12);
+}
+
+.result-science-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  color: #5a6475;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.result-science-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.result-science-fold > summary::before {
+  content: '＋';
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(18, 22, 31, 0.2);
+  border-radius: 50%;
+  color: #12161f;
+  font-size: 14px;
+  line-height: 1;
+  flex: none;
+}
+
+.result-science-fold[open] > summary::before {
+  content: '－';
+}
+
+.result-science-fold-body {
+  padding: 0 0 8px;
+}
+
+.result-science-fold-body > p {
+  margin: 0;
+  color: #5a6475;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  line-height: 1.72;
+}
+
+.result-quickbar--triple {
+  gap: 6px;
+  padding: 7px 6px;
+}
+
+.result-quickbar--triple .result-quickbar-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 14px;
+}
+
+.result-quickbar--triple .result-quickbar-btn--primary {
+  flex: 1.12 1 0;
+}
+
+.result-quickbar--triple .result-quickbar-sub {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Pages with an existing top save bar only need the missing copy action. */
+.result-quickbar--single {
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.result-quickbar--single .result-quickbar-btn--outline {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px -14px rgba(8, 11, 18, 0.55);
+}
+
+@media (max-width: 420px) {
+  .result-quickbar {
+    top: 52px;
+    margin-bottom: 12px;
+    padding: 7px;
+  }
+
+  .result-quickbar-btn--outline {
+    flex-basis: 112px;
+  }
+}

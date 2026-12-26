@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import {
   CANVAS_SANS,
@@ -397,12 +398,27 @@ export interface TalentExport {
   height: number;
 }
 
-export async function createTalentExport(payload: TalentExportPayload): Promise<TalentExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = createCanvas(W, H, (ctx) => paintTalentCard(ctx, payload));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-隐藏职场天赋-${payload.result.name}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+export async function createTalentExport(
+  payload: TalentExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  return renderBudgetPoster({
+    slug: 'hidden-talent',
+    title: '你的隐藏职场天赋',
+    platform,
+    filenameBase: `工位研究所-隐藏职场天赋-${payload.result.name}`,
+    logicalWidth: W,
+    logicalHeight: H,
+    bg: '#FBF8F2',
+    marginBg: '#F5EFE4',
+    paint: (ctx) => paintTalentCard(ctx, payload),
+    footer: {
+      height: 180,
+      bg: '#FBF8F2',
+      ink: '#141B2D',
+      muted: '#5B6475',
+      accent: '#B45309',
+      border: '#E5D9C2',
+    },
+  });
 }

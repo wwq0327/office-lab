@@ -38,6 +38,7 @@ const initialStamp = stampSvg(initial.id, { className: 'wb-stamp-svg' });
           <p class="wb-cover-meta">社交搭子 · 场景快选 · 约 40 秒</p>
           <h1 class="wb-cover-title">你的天选职场搭子<br class="wb-cover-br" />寻人启事</h1>
           <p class="wb-cover-lead">5 幕工位名场面，4 选 1 贴出寻搭启事，看谁该对号入座。</p>
+          <p class="wb-cover-invite" id="wb-cover-invite" hidden></p>
         </div>
 
         <div class="wb-cover-visual" aria-hidden="true">
@@ -147,6 +148,7 @@ const initialStamp = stampSvg(initial.id, { className: 'wb-stamp-svg' });
             <div class="wb-note" id="wb-note" role="status" aria-live="polite" hidden>
               <span class="wb-note-label">雷达提示 · 对上了</span>
               <p class="wb-note-text" id="wb-note-text"></p>
+              <span class="wb-note-skip" aria-hidden="true">点一下跳过 →</span>
             </div>
           </div>
         </div>
@@ -167,6 +169,7 @@ const initialStamp = stampSvg(initial.id, { className: 'wb-stamp-svg' });
         <div class="wb-result-head">
           <h2 class="wb-result-title" id="result-title" tabindex="-1">你的寻搭启事，可以贴出去了</h2>
           <p class="wb-result-sub">存下这张寻人启事，直接转给那个「对号入座」的人。</p>
+          <p class="wb-rarity" id="wb-rarity">同类占比按 4⁵ = 1024 条寻搭路径实测</p>
           <p class="wb-result-science">{BUDDY_RESULT_SCIENCE}</p>
         </div>
 
@@ -252,8 +255,19 @@ const initialStamp = stampSvg(initial.id, { className: 'wb-stamp-svg' });
                 <button id="wb-copy" class="wb-btn wb-btn--outline wb-btn--full" type="button">
                   <span id="wb-copy-label">复制配文 · 发群里捞搭子</span>
                 </button>
+                <button
+                  id="wb-invite"
+                  class="wb-btn wb-btn--invite wb-btn--full"
+                  type="button"
+                  data-quick-invite
+                >
+                  <span id="wb-invite-label">邀请 TA 测合拍 · 复制专属链接</span>
+                </button>
               </div>
               <div class="copy-toast" id="wb-toast" role="status" aria-live="polite" hidden></div>
+              <p class="wb-invite-note">
+                合拍玩法：专属链接带上你的搭子型号，对方打开测完，就能看到你们「我们合不合」的双人合拍报告。
+              </p>
               <p class="caption-label">配文预览（直接复制发群里捞搭子）</p>
               <div class="caption-preview" id="wb-caption"></div>
               <div class="wb-action-secondary">
@@ -264,6 +278,45 @@ const initialStamp = stampSvg(initial.id, { className: 'wb-stamp-svg' });
             </div>
           </aside>
         </div>
+
+        <section class="wb-duo" id="wb-duo" aria-labelledby="wb-duo-kicker" hidden>
+          <div class="wb-duo-head">
+            <p class="wb-duo-kicker" id="wb-duo-kicker">我们合不合 · 双人搭子合拍 <span>BUDDY DUO</span></p>
+            <p class="wb-duo-title" id="wb-duo-title"></p>
+          </div>
+          <div class="wb-duo-pair">
+            <div class="wb-duo-side">
+              <span class="wb-duo-tag">你</span>
+              <b class="wb-duo-name" id="wb-duo-me-name"></b>
+              <em class="wb-duo-line" id="wb-duo-me-line"></em>
+            </div>
+            <div class="wb-duo-index">
+              <p class="wb-duo-index-label">合拍指数</p>
+              <p class="wb-duo-index-score"><b id="wb-duo-index">0</b><span>%</span></p>
+              <p class="wb-duo-index-label" id="wb-duo-index-level"></p>
+            </div>
+            <div class="wb-duo-side">
+              <span class="wb-duo-tag" id="wb-duo-other-tag">邀请人</span>
+              <b class="wb-duo-name" id="wb-duo-other-name"></b>
+              <em class="wb-duo-line" id="wb-duo-other-line"></em>
+            </div>
+          </div>
+          <p class="wb-duo-report" id="wb-duo-report"></p>
+          <dl class="wb-duo-grid">
+            <div class="wb-duo-cell">
+              <dt>最搭时刻</dt>
+              <dd id="wb-duo-best"></dd>
+            </div>
+            <div class="wb-duo-cell">
+              <dt>翻车预警</dt>
+              <dd id="wb-duo-risk"></dd>
+            </div>
+            <div class="wb-duo-cell">
+              <dt>相处建议</dt>
+              <dd id="wb-duo-tip"></dd>
+            </div>
+          </dl>
+        </section>
 
         <section class="cross-next" aria-labelledby="cross-title-wb">
           <h3 class="cross-title" id="cross-title-wb">测完顺手测隔壁</h3>

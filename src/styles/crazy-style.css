@@ -1696,3 +1696,74 @@
     transition: none;
   }
 }
+/* Wave 2 · 首屏三快捷动作：保存 / 复制金句 / 再测一位搭子 */
+.cs-action-bar .cs-btn {
+  padding: 0 8px;
+  font-size: 0.875rem;
+  gap: 4px;
+}
+
+.cs-action-bar .cs-btn--primary {
+  flex: 1.2;
+}
+
+.cs-action-bar .cs-btn--outline {
+  flex: 1;
+}
+
+.cs-action-bar .btn-sub {
+  display: none;
+}
+
+
+/* ==========================================================================
+   Wave 2 · 移动端封面收紧：保留书签卡主视觉，确保 390×844 + from 邀请仍首屏见 CTA
+   ========================================================================== */
+@media (max-width: 699px) {
+  .cs-cover {
+    gap: 12px;
+  }
+
+  .cs-cover-title {
+    margin-top: 4px;
+    font-size: clamp(2.15rem, 9.6vw, 2.75rem);
+  }
+
+  .cs-cover-lead {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .cs-cover-invite {
+    margin-top: 8px;
+    padding: 7px 10px;
+  }
+
+  .cs-card--cover .cs-card-rarity,
+  .cs-card--cover .cs-rule,
+  .cs-card--cover .cs-label,
+  .cs-card--cover .cs-quote--cover,
+  .cs-card--cover .cs-card-cover-foot {
+    display: none;
+  }
+
+  .cs-card--cover .cs-card-body {
+    padding-bottom: 12px;
+  }
+
+  .cs-cover-cta {
+    gap: 6px;
+  }
+}
+
+.cs-action-bar #cs-copy-quote-quick {
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  padding: 0 6px;
+}
+
+.cs-action-bar #cs-copy-quote-quick span {
+  display: inline-block;
+  max-width: 5.8em;
+}

@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { CANVAS_SANS, createCanvas, fitFontSize, wrapLines } from './canvas-kit';
 import {
   DIM_KEYS,
@@ -418,19 +419,33 @@ export interface SideHustleExport {
   height: number;
 }
 
-export async function createSideHustleExport(payload: SideHustleExportPayload): Promise<SideHustleExport> {
-  if (document.fonts?.ready) await document.fonts.ready;
+export async function createSideHustleExport(
+  payload: SideHustleExportPayload,
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-  const canvas = createCanvas(W, layout.height, (ctx) => paintPermit(ctx, layout, payload));
-  return {
-    dataUrl: canvas.toDataURL('image/png'),
-    filename: `工位研究所-副业试水许可证-${payload.score.result.model}.png`,
-    width: canvas.width,
-    height: canvas.height,
-  };
+  return renderBudgetPoster({
+    slug: 'side-hustle',
+    title: '副业搞钱体质测试',
+    platform,
+    filenameBase: `工位研究所-副业试水许可证-${payload.score.result.model}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#F5EFE0',
+    marginBg: '#F5EFE0',
+    paint: (ctx) => paintPermit(ctx, layout, payload),
+    footer: {
+      height: 140,
+      bg: '#FCF8EC',
+      ink: '#2B2414',
+      muted: '#6B6048',
+      accent: '#B45309',
+      border: '#E2D6B8',
+    },
+  });
 }
 
 export function buildSideHustleCaption(payload: SideHustleExportPayload): string {

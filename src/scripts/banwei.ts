@@ -13,10 +13,20 @@ import {
   type BanweiResult,
 } from '../lib/banwei';
 import { copyText, scrollToTop } from '../lib/clipboard';
-import { openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import { downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
+import {
+  BANWEI_DUO_TITLES,
+  banweiRarityLabel,
+  banweiRarityNote,
+  buildBanweiDuoCaptionLine,
+  buildBanweiInviteUrl,
+  getBanweiDuo,
+  parseFromBanwei,
+  type BanweiCode,
+} from '../lib/banwei-duo';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
-const SUBMIT_DELAY_MS = 520;
+const SUBMIT_DELAY_MS = 900;
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -48,6 +58,20 @@ const downloadBtn = el<HTMLButtonElement>('bw-download');
 const copyBtn = el<HTMLButtonElement>('bw-copy');
 const copyLabel = el<HTMLElement>('bw-copy-label');
 const toastEl = el<HTMLElement>('bw-toast');
+const backBtn = el<HTMLButtonElement>('bw-back');
+const skipBtn = el<HTMLButtonElement>('bw-skip');
+const inviteBtn = el<HTMLButtonElement>('bw-invite');
+const inviteLabel = el<HTMLElement>('bw-invite-label');
+const coverInviteEl = el<HTMLElement>('bw-cover-invite');
+const resultRarityEl = el<HTMLElement>('bw-rarity');
+const sheetRarityEl = el<HTMLElement>('bw-sheet-rarity');
+const duoPillEl = el<HTMLElement>('bw-duo-pill');
+const duoResultEl = el<HTMLElement>('bw-duo-result');
+const duoTitleEl = el<HTMLElement>('bw-duo-title');
+const duoScoreEl = el<HTMLElement>('bw-duo-score');
+const duoCommentEl = el<HTMLElement>('bw-duo-comment');
+const duoTipEl = el<HTMLElement>('bw-duo-tip');
+const inviter = parseFromBanwei(new URLSearchParams(window.location.search).get('from'));
 
 const state: BanweiAnswers = {
   crash: SLIDER_QUESTIONS.crash.defaultValue,
@@ -90,6 +114,7 @@ function resetAnswers(): void {
   state.reaction = -1;
   step = 0;
   submitting = false;
+  skipBtn.hidden = true;
 }
 
 function startQuiz(): void {
@@ -231,8 +256,10 @@ function renderReaction(): void {
         node.setAttribute('aria-pressed', node === button ? 'true' : 'false');
       });
       button.classList.add('is-selected');
-      qHint.textContent = '正在出化验单…';
+      qHint.textContent = '正在出化验单… 点这里或下方按钮可跳过等待';
       nextBtn.hidden = true;
+      skipBtn.hidden = false;
+      backBtn.disabled = false;
       clearSubmitTimer();
       submitTimer = window.setTimeout(() => {
         submitTimer = null;
@@ -245,7 +272,10 @@ function renderReaction(): void {
 function renderStep(index: number): void {
   clearSubmitTimer();
   submitting = false;
+  skipBtn.hidden = true;
+  nextBtn.hidden = false;
   step = index;
+  backBtn.disabled = index === 0;
   const kind = STEP_KINDS_LIST[index];
 
   stepEl.textContent = String(index + 1).padStart(2, '0');
@@ -287,8 +317,27 @@ function goNext(): void {
   }
 }
 
+function skipSubmit(): void {
+  if (!submitting) return;
+  finish();
+}
+
+function goBack(): void {
+  clearSubmitTimer();
+  submitting = false;
+  skipBtn.hidden = true;
+  if (step <= 0) {
+    showView('intro');
+    return;
+  }
+  renderStep(step - 1);
+}
+
 function finish(): void {
+  clearSubmitTimer();
+  skipBtn.hidden = true;
   if (state.reaction < 0) return;
+  submitting = false;
   result = buildBanweiResult(
     {
       crash: state.crash,
@@ -342,23 +391,62 @@ function renderIndicators(current: BanweiResult): void {
   });
 }
 
+function currentCaption(): string {
+  if (!result) return '';
+  const base = buildBanweiCaption(result);
+  if (!inviter) return base;
+  return `${base}\n${buildBanweiDuoCaptionLine(result.diagnosis.code as BanweiCode, inviter)}`;
+}
+
+function renderBanweiDuo(current: BanweiResult): void {
+  if (!inviter) {
+    duoPillEl.hidden = true;
+    duoResultEl.hidden = true;
+    return;
+  }
+  const code = current.diagnosis.code as BanweiCode;
+  const report = getBanweiDuo(code, inviter);
+  const otherTitle = BANWEI_DUO_TITLES[inviter];
+  duoPillEl.hidden = false;
+  duoPillEl.textContent = `与「${otherTitle}」班味合拍 ${report.score}% · ${report.label}`;
+  duoResultEl.hidden = false;
+  duoTitleEl.textContent = `你 × ${otherTitle}：${report.headline}`;
+  duoScoreEl.textContent = `班味合拍指数 ${report.score}% · ${report.label}`;
+  duoCommentEl.textContent = report.comment;
+  duoTipEl.textContent = `搭子提示：${report.tip}`;
+}
+
+function renderCoverInvite(): void {
+  if (!inviter) {
+    coverInviteEl.hidden = true;
+    return;
+  }
+  coverInviteEl.hidden = false;
+  coverInviteEl.textContent = `收到「${BANWEI_DUO_TITLES[inviter]}」发来的班味合拍邀请 · 测完自动解锁双人合拍报告`;
+}
+
 function renderResult(current: BanweiResult): void {
   const dotted = current.date.replaceAll('-', '.');
+  const code = current.diagnosis.code as BanweiCode;
   el<HTMLElement>('bw-report-no').textContent = current.reportNo;
   el<HTMLElement>('bw-date').textContent = dotted;
   el<HTMLElement>('bw-conc').textContent = `${current.concentration.toFixed(1)}%`;
   el<HTMLElement>('bw-diag-name').textContent = current.diagnosis.name;
-  el<HTMLElement>('bw-diag-grade').textContent = `严重程度：${current.diagnosis.grade}`;
-  el<HTMLElement>('bw-diag-code').textContent = `诊断编码 ${current.diagnosis.code}`;
+  el<HTMLElement>('bw-diag-grade').textContent = `班味程度：${current.diagnosis.grade}`;
+  el<HTMLElement>('bw-diag-code').textContent = `检验编码 ${current.diagnosis.code}`;
   el<HTMLElement>('bw-summary').textContent = current.summary;
   el<HTMLElement>('bw-advice').textContent = current.diagnosis.advice;
   el<HTMLElement>('bw-sign-date').textContent = dotted;
   el<HTMLElement>('bw-stamp-line1').textContent = current.diagnosis.stamp;
   el<HTMLElement>('bw-sample-no').textContent = current.reportNo;
-  el<HTMLElement>('bw-caption').textContent = buildBanweiCaption(current);
+  el<HTMLElement>('bw-caption').textContent = currentCaption();
+  resultRarityEl.textContent = `${banweiRarityLabel(code)}（40.96 万条常见作答路径口径，非真实人群抽样）`;
+  sheetRarityEl.textContent = `${banweiRarityLabel(code)} · 40.96 万路径口径`;
+  renderBanweiDuo(current);
   renderIndicators(current);
   toastEl.hidden = true;
   copyLabel.textContent = '复制配文';
+  inviteLabel.textContent = '邀请同事测合拍';
 }
 
 function showToast(message: string): void {
@@ -380,6 +468,13 @@ el<HTMLButtonElement>('bw-quit').addEventListener('click', () => {
 });
 
 nextBtn.addEventListener('click', goNext);
+backBtn.addEventListener('click', goBack);
+skipBtn.addEventListener('click', skipSubmit);
+qHint.addEventListener('click', () => {
+  if (submitting) skipSubmit();
+});
+
+renderCoverInvite();
 
 el<HTMLButtonElement>('bw-restart').addEventListener('click', startQuiz);
 
@@ -390,13 +485,10 @@ downloadBtn.addEventListener('click', async () => {
   downloadBtn.disabled = true;
   if (label) label.textContent = '正在出化验单…';
   try {
-    const { dataUrl, filename } = await createBanweiExport(result);
-    triggerDownload(dataUrl, filename);
-    openPosterPreview({
-      dataUrl,
-      filename,
+    await downloadAndOpenDualPoster({
       title: '你的化验单出炉了',
-      hint: '已自动下载 · 手机长按图片直接存',
+      hint: '已自动下载朋友圈带码版 · 可切换小红书纯净版 · 手机长按图片直接存',
+      build: (platform) => createBanweiExport(result!, platform),
     });
   } catch (error) {
     console.error('化验单导出失败', error);
@@ -407,9 +499,28 @@ downloadBtn.addEventListener('click', async () => {
   }
 });
 
+inviteBtn.addEventListener('click', async () => {
+  if (!result) return;
+  const url = buildBanweiInviteUrl(
+    window.location.origin,
+    import.meta.env.BASE_URL ?? '/',
+    result.diagnosis.code as BanweiCode,
+  );
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = '合拍链接已复制 ✓';
+    showToast('合拍链接已复制，发给同事测完自动解锁双人班味合拍');
+  } else {
+    showToast(`复制被拦了，手动复制：${url}`);
+  }
+  window.setTimeout(() => {
+    inviteLabel.textContent = '邀请同事测合拍';
+  }, 2200);
+});
+
 copyBtn.addEventListener('click', async () => {
   if (!result) return;
-  const caption = buildBanweiCaption(result);
+  const caption = currentCaption();
   const ok = await copyText(caption);
   if (ok) {
     copyLabel.textContent = '已复制 ✓';

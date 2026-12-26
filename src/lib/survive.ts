@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import {
   CANVAS_SANS,
   CANVAS_SERIF,
@@ -536,12 +537,24 @@ export function renderSurviveCanvas(ending: Ending, stats: Stats): HTMLCanvasEle
 export async function createSurviveExport(
   ending: Ending,
   stats: Stats,
-): Promise<{ dataUrl: string; filename: string }> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
-  const canvas = renderSurviveCanvas(ending, stats);
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `你能活到第几集-第${ending.episode}集-${ending.id}.png`;
-  return { dataUrl, filename };
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
+  return renderBudgetPoster({
+    slug: 'survive-ep',
+    title: '你在公司能活过第几集？',
+    platform,
+    filenameBase: `你能活到第几集-第${ending.episode}集-${ending.id}`,
+    logicalWidth: W,
+    logicalHeight: H,
+    bg: '#DF4F26',
+    marginBg: '#DF4F26',
+    paint: (ctx) => drawPoster(ctx, ending, stats),
+    footer: {
+      bg: '#FBF3EA',
+      ink: '#17151A',
+      muted: '#5A4B4B',
+      accent: '#DF4F26',
+      border: '#E4C9B8',
+    },
+  });
 }

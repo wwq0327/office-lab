@@ -7,9 +7,19 @@ interface Props {
   description: string;
   bodyClass?: string;
   themeColor?: string;
+  /** Optional poster path (relative to /office-lab or absolute). Defaults by route slug. */
+  ogImage?: string;
+  ogImageAlt?: string;
 }
 
-const { title, description, bodyClass = '', themeColor = '#F6F7F9' } = Astro.props;
+const {
+  title,
+  description,
+  bodyClass = '',
+  themeColor = '#F6F7F9',
+  ogImage,
+  ogImageAlt,
+} = Astro.props;
 
 // 统一合规：确保每一页的 meta description / OG description 都完整注明趣味测评免责声明
 const LEGAL_NOTE = '本测试为职场趣味测评，仅供娱乐与自我觉察，不作为医学或专业心理诊疗参考';
@@ -20,8 +30,8 @@ const fullDescription = description.includes(LEGAL_NOTE)
 const SITE_ORIGIN = 'https://wanqing.wang';
 const SITE_BASE = '/office-lab';
 const SITE_NAME = '工位研究所';
-const OG_IMAGE = `${SITE_ORIGIN}${SITE_BASE}/og-cover.png`;
-const OG_IMAGE_ALT = '工位研究所 · 职场趣味测试集合站';
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}${SITE_BASE}/og-cover.png`;
+const DEFAULT_OG_IMAGE_ALT = '工位研究所 · 职场趣味测试集合站';
 
 // 规范绝对网址：始终落在 https://wanqing.wang/office-lab/<route>/，
 // 无论本地 BASE_PATH=/ 构建还是线上 BASE_PATH=/office-lab 构建都保持一致。
@@ -33,6 +43,15 @@ if (baseNoSlash && routePath.startsWith(baseNoSlash)) {
 if (!routePath.startsWith('/')) routePath = `/${routePath}`;
 const canonicalPath = `${SITE_BASE}${routePath === '/' ? '/' : routePath.endsWith('/') ? routePath : `${routePath}/`}`;
 const canonical = `${SITE_ORIGIN}${canonicalPath}`;
+
+// Each quiz route automatically gets its own 1200×630 OG cover under /og/<slug>.png;
+// the home page keeps the station-wide default cover.
+const routeSlug = routePath.split('/').filter(Boolean)[0] ?? '';
+const ogPath = ogImage ?? (routeSlug ? `/og/${routeSlug}.png` : '/og-cover.png');
+const OG_IMAGE = /^https?:\/\//.test(ogPath)
+  ? ogPath
+  : `${SITE_ORIGIN}${SITE_BASE}${ogPath.startsWith('/') ? ogPath : `/${ogPath}`}`;
+const OG_IMAGE_ALT = ogImageAlt ?? (routeSlug ? `${title} · 分享封面` : DEFAULT_OG_IMAGE_ALT);
 ---
 
 <!doctype html>

@@ -1,3 +1,4 @@
+import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './poster-export';
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, CANVAS_SERIF, createCanvas, wrapLines } from './canvas-kit';
 import {
@@ -578,19 +579,31 @@ export interface SocialBatteryExport {
 
 export async function createSocialBatteryExport(
   payload: SocialBatteryExportPayload,
-): Promise<SocialBatteryExport> {
-  if (document.fonts?.ready) {
-    await document.fonts.ready;
-  }
+  platform: PosterPlatform = 'moments',
+): Promise<PosterVariant> {
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) throw new Error('Canvas 2D 不可用');
   const layout = computeLayout(measureCtx, payload);
-
-  const canvas = createCanvas(W, layout.height, (ctx) => paintReport(ctx, layout));
-  const dataUrl = canvas.toDataURL('image/png');
-  const filename = `工位研究所-社交电量报告-${payload.result.no}.png`;
-  return { dataUrl, filename, width: canvas.width, height: canvas.height };
+  return renderBudgetPoster({
+    slug: 'social-battery',
+    title: '社交电量残余检测',
+    platform,
+    filenameBase: `工位研究所-社交电量报告-${payload.result.no}`,
+    logicalWidth: W,
+    logicalHeight: layout.height,
+    bg: '#F2F8FD',
+    marginBg: '#F2F8FD',
+    paint: (ctx) => paintReport(ctx, layout),
+    footer: {
+      height: 148,
+      bg: '#F5FAFE',
+      ink: '#0C2D3E',
+      muted: '#4E6B7C',
+      accent: '#0284C7',
+      border: '#C9E0EE',
+    },
+  });
 }
 
 /** 供校验脚本静态检查：顶耗电文案与等级是否同源 */

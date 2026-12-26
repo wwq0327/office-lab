@@ -173,6 +173,25 @@
   transform: translateY(0);
 }
 
+@media (max-width: 899px) {
+  .fit-view--cover {
+    align-items: flex-start;
+    padding-top: 14px;
+  }
+
+  .fit-cover {
+    gap: 12px;
+  }
+
+  .cover-ticket {
+    transform: none;
+  }
+
+  .fit-science {
+    display: none;
+  }
+}
+
 .fit-text-btn {
   min-height: 48px;
   padding: 0 4px;

@@ -38,6 +38,7 @@ const coverPlates = RESULTS.map((result) => ({
           <p class="an-cover-meta">社交搭子 · 情景投射 · 约 50 秒</p>
           <h1 class="an-cover-title">职场野生动物图鉴</h1>
           <p class="an-cover-lead">6 幕工位观察，看看你是什么动物。</p>
+          <p class="an-invite-banner" id="an-cover-invite" hidden></p>
         </div>
 
         <div class="an-cover-visual" aria-hidden="true">
@@ -131,9 +132,10 @@ const coverPlates = RESULTS.map((result) => ({
           </div>
           <div class="scene-feedback">
             <p class="scene-hint" id="scene-hint">选一幕最像你的反应，自动翻到下一幕。</p>
-            <div class="scene-note" id="scene-note" role="status" aria-live="polite" hidden>
+            <div class="scene-note" id="scene-note" role="button" tabindex="0" aria-label="生态观察员手记，点击跳过反馈" hidden>
               <span class="scene-note-label">生态观察员手记</span>
               <p class="scene-note-text" id="scene-note-text"></p>
+              <span class="scene-note-skip" aria-hidden="true">点击跳过反馈 →</span>
             </div>
           </div>
         </div>
@@ -154,6 +156,8 @@ const coverPlates = RESULTS.map((result) => ({
         <div class="an-result-head">
           <h2 class="an-result-title" id="result-title" tabindex="-1">你的图鉴卡，已归档</h2>
           <p class="an-result-sub">存下这张图鉴卡，@ 那个最像的同事一起入册。</p>
+          <p class="an-result-rarity" id="an-rarity"></p>
+          <p class="duo-pill" id="an-duo-pill" hidden></p>
           <p class="an-result-science">{ANIMAL_RESULT_SCIENCE}</p>
         </div>
 
@@ -186,6 +190,7 @@ const coverPlates = RESULTS.map((result) => ({
                   <h3 class="spec-name" id="spec-name">工位水豚</h3>
                   <p class="spec-latin" id="spec-latin">Capybara Officinalis</p>
                   <p class="spec-tagline" id="spec-tagline">天塌下来，先喝口温水。</p>
+                  <p class="spec-rarity" id="spec-rarity"></p>
                 </div>
               </div>
 
@@ -263,6 +268,10 @@ const coverPlates = RESULTS.map((result) => ({
                 <button id="an-copy" class="an-btn an-btn--outline an-btn--full" type="button">
                   <span id="an-copy-label">复制配文</span>
                 </button>
+                <button id="an-invite" class="an-btn an-btn--outline an-btn--full" type="button" data-quick-invite>
+                  <span id="an-invite-label">邀请同事测合拍</span>
+                  <span class="btn-sub">专属链接</span>
+                </button>
               </div>
               <div class="copy-toast" id="an-toast" role="status" aria-live="polite" hidden></div>
               <p class="caption-label">配文预览</p>
@@ -275,6 +284,15 @@ const coverPlates = RESULTS.map((result) => ({
             </div>
           </aside>
         </div>
+
+        <section class="duo-result" id="an-duo-result" hidden aria-labelledby="an-duo-title">
+          <p class="duo-result-kicker">工位生态合拍 · DUO FIELD REPORT</p>
+          <h3 class="duo-result-title" id="an-duo-title"></h3>
+          <p class="duo-result-score" id="an-duo-score"></p>
+          <p class="duo-result-comment" id="an-duo-comment"></p>
+          <p class="duo-result-relation" id="an-duo-relation"></p>
+          <p class="duo-result-tip" id="an-duo-tip"></p>
+        </section>
 
         <section class="cross-next" aria-labelledby="cross-title-an">
           <h3 class="cross-title" id="cross-title-an">测完顺手测隔壁</h3>

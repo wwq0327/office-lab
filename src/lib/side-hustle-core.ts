@@ -210,8 +210,8 @@ export const SCENES: HustleScene[] = [
         dims: { skill: 0, content: 1, leverage: 1, boundary: 3 },
       },
       {
-        text: '交 3 万拿自动出单系统',
-        note: '系统没开张，分期先到了',
+        text: '看他晒了流水，想合伙先试一笔',
+        note: '熟人背书最易上头，合同得先落纸',
         ready: -14,
         tags: { leverage: 3 },
         dims: { skill: 0, content: 0, leverage: 2, boundary: 0 },
@@ -270,8 +270,8 @@ export const SCENES: HustleScene[] = [
         dims: { skill: 0, content: 0, leverage: 0, boundary: 4 },
       },
       {
-        text: '咬牙分期报 6980',
-        note: '课刚报完，分期账单到了',
+        text: '觉得有老师带少走弯路，分期报名',
+        note: '怕错过风口先交学费，回本得慢慢跑',
         ready: -14,
         tags: { leverage: 3 },
         dims: { skill: 0, content: 1, leverage: 2, boundary: 0 },
