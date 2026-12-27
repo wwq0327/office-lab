@@ -1,6 +1,7 @@
 ---
 import '../styles/base.css';
 import { withBase } from '../lib/url';
+import { getSite } from '../data/catalog';
 
 interface Props {
   title: string;
@@ -47,6 +48,8 @@ const canonical = `${SITE_ORIGIN}${canonicalPath}`;
 // Each quiz route automatically gets its own 1200×630 OG cover under /og/<slug>.png;
 // the home page keeps the station-wide default cover.
 const routeSlug = routePath.split('/').filter(Boolean)[0] ?? '';
+// 任意测试页（21 个 slug 之一）自动挂载统一使用统计与跨测推荐增强脚本
+const usageSlug = routeSlug && getSite(routeSlug) ? routeSlug : '';
 const ogPath = ogImage ?? (routeSlug ? `/og/${routeSlug}.png` : '/og-cover.png');
 const OG_IMAGE = /^https?:\/\//.test(ogPath)
   ? ogPath
@@ -85,7 +88,10 @@ const OG_IMAGE_ALT = ogImageAlt ?? (routeSlug ? `${title} · 分享封面` : DEF
     <meta name="twitter:image" content={OG_IMAGE} />
     <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-usage-slug={usageSlug || undefined}>
     <slot />
+    <script>
+      import '../scripts/usage-tracker';
+    </script>
   </body>
 </html>

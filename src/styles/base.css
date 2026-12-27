@@ -492,10 +492,20 @@ a.topbar-meta:hover {
 }
 
 .cross-line {
-  margin-bottom: 6px;
+  margin-bottom: 2px;
   font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--cross-muted, #5a6475);
+}
+
+/* 跨测推荐卡上的真实人数：克制纯文字 + tabular-nums，继承卡片文字色降低存在感 */
+.cross-plays {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: inherit;
+  opacity: 0.74;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
 }
 
 .cross-cta {

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SpecimenArt from '../components/SpecimenArt.astro';
 import { withBase } from '../lib/url';
+import { formatPlayCount } from '../lib/usage-stats';
 import {
   A_TIER_ORDER,
   B_TIER_ORDER,
@@ -40,20 +41,33 @@ const filters = ['全部', ...getActiveCategories()];
         </div>
       </section>
 
-      <section class="filter-bar" aria-label="按分类筛选测试">
-        <div class="filter-track" id="filter-track" role="group" aria-label="测试分类">
-          {
-            filters.map((item, index) => (
-              <button
-                type="button"
-                class:list={['filter-btn', index === 0 && 'is-active']}
-                data-filter={item}
-                aria-pressed={index === 0 ? 'true' : 'false'}
-              >
-                {item}
-              </button>
-            ))
-          }
+      <section class="filter-bar" aria-label="筛选与排序测试">
+        <div class="filter-controls">
+          <div class="filter-track" id="filter-track" role="group" aria-label="测试分类">
+            {
+              filters.map((item, index) => (
+                <button
+                  type="button"
+                  class:list={['filter-btn', index === 0 && 'is-active']}
+                  data-filter={item}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                >
+                  {item}
+                </button>
+              ))
+            }
+          </div>
+          <div class="sort-track" id="sort-track" role="group" aria-label="排序方式">
+            <button type="button" class="sort-btn is-active" data-sort="default" aria-pressed="true">
+              综合推荐
+            </button>
+            <button type="button" class="sort-btn" data-sort="popular" aria-pressed="false">
+              最多人测
+            </button>
+            <button type="button" class="sort-btn" data-sort="newest" aria-pressed="false">
+              最新上线
+            </button>
+          </div>
         </div>
         <p class="filter-note" id="filter-note" role="status" aria-live="polite">
           王牌 {sSites.length} 场 · 精选 {aSites.length} 场 · 实验室 {bSites.length} 场
@@ -101,6 +115,15 @@ const filters = ['全部', ...getActiveCategories()];
                   <div class="site-body">
                     <h3 class="site-title">{site.title}</h3>
                     <p class="site-hook">{site.hook}</p>
+                    <p class="site-meta">
+                      <span class="site-plays" data-plays-for={site.slug}>
+                        {formatPlayCount(site.basePlays)}
+                      </span>
+                      <span class="site-done" data-done-for={site.slug} hidden>
+                        已测
+                      </span>
+                      <span class="site-rank" data-rank-for={site.slug} hidden />
+                    </p>
                     <div class="site-foot">
                       <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
                       <span class="site-cta">
@@ -151,6 +174,15 @@ const filters = ['全部', ...getActiveCategories()];
                   <div class="site-body">
                     <h3 class="site-title">{site.title}</h3>
                     <p class="site-hook">{site.hook}</p>
+                    <p class="site-meta">
+                      <span class="site-plays" data-plays-for={site.slug}>
+                        {formatPlayCount(site.basePlays)}
+                      </span>
+                      <span class="site-done" data-done-for={site.slug} hidden>
+                        已测
+                      </span>
+                      <span class="site-rank" data-rank-for={site.slug} hidden />
+                    </p>
                     <div class="site-foot">
                       <span class="site-duration">{site.duration} · {site.mechanicLabel}</span>
                       <span class="site-cta">
@@ -206,6 +238,15 @@ const filters = ['全部', ...getActiveCategories()];
                       {site.slug === 'company-fit' ? '大厂 / 小厂 / 自由职业适配度' : site.title}
                     </h3>
                     <p class="site-hook site-hook--b">{site.hook}</p>
+                    <p class="site-meta site-meta--b">
+                      <span class="site-plays" data-plays-for={site.slug}>
+                        {formatPlayCount(site.basePlays)}
+                      </span>
+                      <span class="site-done" data-done-for={site.slug} hidden>
+                        已测
+                      </span>
+                      <span class="site-rank" data-rank-for={site.slug} hidden />
+                    </p>
                   </div>
                   <span class="site-cta site-cta--b">
                     {site.cta} <span class="site-arrow" aria-hidden="true">→</span>
@@ -225,7 +266,19 @@ const filters = ['全部', ...getActiveCategories()];
   </div>
 
   <script>
+    import { getSite, type SiteEntry } from '../data/catalog';
+    import {
+      formatPlayCount,
+      getDisplayPlays,
+      hasCompletedQuiz,
+      onUsageStatsChange,
+      refreshRemoteStats,
+      sortCatalog,
+      type SortMode,
+    } from '../lib/usage-stats';
+
     const track = document.getElementById('filter-track');
+    const sortTrack = document.getElementById('sort-track');
     const board = document.getElementById('specimens');
     const note = document.getElementById('filter-note');
     const bToggle = document.getElementById('b-toggle') as HTMLButtonElement | null;
@@ -240,9 +293,93 @@ const filters = ['全部', ...getActiveCategories()];
 
     if (track && board && note) {
       const buttons = Array.from(track.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+      const sortButtons = sortTrack
+        ? Array.from(sortTrack.querySelectorAll<HTMLButtonElement>('.sort-btn'))
+        : [];
       const cards = Array.from(board.querySelectorAll<HTMLElement>('.site-card'));
+      const boards = Array.from(board.querySelectorAll<HTMLElement>('.site-board'));
+      const heroCard = board.querySelector<HTMLElement>('.site-card--hero');
+      const heroSlug = heroCard?.dataset.slug ?? '';
+      const validSorts: SortMode[] = ['default', 'popular', 'newest'];
+
+      // 每个分区保留 SSR 默认（综合推荐）顺序，排序都是在这份顺序上应用纯函数 sortCatalog
+      const defaultEntriesByBoard = new Map<HTMLElement, SiteEntry[]>();
+      for (const boardEl of boards) {
+        const entries: SiteEntry[] = [];
+        for (const card of Array.from(boardEl.querySelectorAll<HTMLElement>(':scope > .site-card'))) {
+          const site = getSite(card.dataset.slug ?? '');
+          if (site) entries.push(site);
+        }
+        defaultEntriesByBoard.set(boardEl, entries);
+      }
+
       let bManualOpen = false;
       let currentFilter = '全部';
+      let currentSort: SortMode = 'default';
+
+      const refreshStats = () => {
+        for (const el of board.querySelectorAll<HTMLElement>('[data-plays-for]')) {
+          const slug = el.dataset.playsFor ?? '';
+          if (!slug) continue;
+          el.textContent = formatPlayCount(getDisplayPlays(slug));
+        }
+        for (const el of board.querySelectorAll<HTMLElement>('[data-done-for]')) {
+          const slug = el.dataset.doneFor ?? '';
+          el.hidden = !slug || !hasCompletedQuiz(slug);
+        }
+      };
+
+      // 最多人测视图：给当前筛选下最受欢迎的前 3 名挂克制纯文字 TOP 1 / TOP 2 / TOP 3
+      const syncRanks = () => {
+        const visibleEntries: SiteEntry[] = [];
+        for (const card of cards) {
+          const slug = card.dataset.slug ?? '';
+          if (currentFilter !== '全部' && card.dataset.category !== currentFilter) continue;
+          const site = getSite(slug);
+          if (site) visibleEntries.push(site);
+        }
+        const top =
+          currentSort === 'popular' ? sortCatalog(visibleEntries, 'popular').slice(0, 3) : [];
+        const rankMap = new Map(top.map((site, index) => [site.slug, index + 1]));
+        for (const card of cards) {
+          const rankEl = card.querySelector<HTMLElement>('[data-rank-for]');
+          if (!rankEl) continue;
+          const rank = rankMap.get(card.dataset.slug ?? '');
+          if (rank) {
+            rankEl.textContent = `TOP ${rank}`;
+            rankEl.hidden = false;
+          } else {
+            rankEl.textContent = '';
+            rankEl.hidden = true;
+          }
+        }
+      };
+
+      const applySort = (mode?: SortMode) => {
+        if (mode && validSorts.includes(mode)) currentSort = mode;
+        for (const [boardEl, entries] of defaultEntriesByBoard) {
+          const sorted = sortCatalog(entries, currentSort);
+          for (const site of sorted) {
+            const card = boardEl.querySelector<HTMLElement>(
+              `:scope > .site-card[data-slug="${site.slug}"]`,
+            );
+            if (card) boardEl.appendChild(card);
+          }
+        }
+        // 只有综合推荐视图保留站长首推大卡样式；排行榜视图五张王牌卡规格一致，排名靠 TOP 纯文字表达
+        for (const card of cards) {
+          card.classList.toggle(
+            'site-card--hero',
+            currentSort === 'default' && Boolean(heroSlug) && card.dataset.slug === heroSlug,
+          );
+        }
+        for (const button of sortButtons) {
+          const active = button.dataset.sort === currentSort;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+        syncRanks();
+      };
 
       const syncBDrawer = (visibleB: number) => {
         if (!bBoard || !bToggle || !bToggleLabel) return;
@@ -280,6 +417,7 @@ const filters = ['全部', ...getActiveCategories()];
         if (countA) countA.textContent = `${visA} 场`;
         if (countB) countB.textContent = `${visB} 场`;
         syncBDrawer(visB);
+        syncRanks();
 
         for (const button of buttons) {
           const active = button.dataset.filter === value;
@@ -317,7 +455,46 @@ const filters = ['全部', ...getActiveCategories()];
         if (value) applyFilter(value, true);
       });
 
+      sortTrack?.addEventListener('click', (event) => {
+        const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.sort-btn');
+        const mode = target?.dataset.sort as SortMode | undefined;
+        if (!mode) return;
+        applySort(mode);
+      });
+
+      sortTrack?.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const current = sortButtons.findIndex((button) => button.classList.contains('is-active'));
+        if (current < 0) return;
+        event.preventDefault();
+        const next = (current + (event.key === 'ArrowRight' ? 1 : -1) + sortButtons.length) % sortButtons.length;
+        const mode = sortButtons[next].dataset.sort as SortMode | undefined;
+        if (mode) applySort(mode);
+      });
+
+      // 首屏：SSR 已有初始数字与默认顺序，这里只叠加本机真实计数与「已测」标记
+      refreshStats();
+      applySort('default');
       applyFilter('全部');
+
+      // 配置了 PUBLIC_STATS_API 时异步拉取全网汇总并平滑刷新；未配置时零请求立即返回
+      void refreshRemoteStats();
+      onUsageStatsChange(() => {
+        refreshStats();
+        applySort();
+      });
+
+      // 从测试页返回（bfcache）或切回标签页时刷新计数
+      window.addEventListener('pageshow', (event) => {
+        if (!(event as PageTransitionEvent).persisted) return;
+        refreshStats();
+        applySort();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        refreshStats();
+        applySort();
+      });
     }
   </script>
 </BaseLayout>

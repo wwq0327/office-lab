@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { withBase } from '../lib/url';
 import { LEGAL_DISCLAIMER, getRecommendations } from '../data/catalog';
+import { formatPlayCount } from '../lib/usage-stats';
 import {
   DIMENSIONS,
   FIT_RESULT_SCIENCE,
@@ -282,12 +283,16 @@ const nextSites = getRecommendations('company-fit', 3);
               nextSites.map((site) => (
                 <a
                   class="cross-card"
+                  data-cross-slug={site.slug}
                   href={withBase(`/${site.slug}/`)}
                   style={`--zone:${site.accent};--zone-ink:${site.accentInk};--zone-deep:${site.accentInk};--zone-soft:${site.accentSoft}`}
                 >
                   <span class="cross-zone">{site.zoneLabel}</span>
                   <span class="cross-name">{site.title}</span>
                   <span class="cross-line">{site.hook}。</span>
+                  <span class="cross-plays" data-plays-for={site.slug}>
+                    {formatPlayCount(site.basePlays)}
+                  </span>
                   <span class="cross-cta">
                     {site.cta} <span aria-hidden="true">→</span>
                   </span>

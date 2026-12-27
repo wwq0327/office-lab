@@ -1,5 +1,6 @@
 import { getQuiz } from '../data/quizzes';
 import { LEGAL_DISCLAIMER, getRecommendations, getSite } from '../data/catalog';
+import { formatPlayCount } from '../lib/usage-stats';
 import { withBase } from '../lib/url';
 import { copyText } from '../lib/clipboard';
 import { downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
@@ -393,12 +394,16 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
             ${recs
               .map(
                 (rec) => `
-              <a class="qz-cross-card" href="${withBase(`/${rec.slug}/`)}" style="--zone:${rec.accent};--zone-ink:${rec.accentInk};--zone-soft:${rec.accentSoft}">
+              <a class="qz-cross-card" data-cross-slug="${rec.slug}" href="${withBase(`/${rec.slug}/`)}" style="--zone:${rec.accent};--zone-ink:${rec.accentInk};--zone-soft:${rec.accentSoft}">
                 <span class="qz-cross-zone">${rec.zoneLabel}</span>
                 <strong class="qz-cross-name">${rec.title}</strong>
                 <span class="qz-cross-hook">${rec.hook}。</span>
                 <span class="qz-cross-meta">
-                  <span>${rec.duration}</span>
+                  <span class="qz-cross-info">
+                    <span class="qz-cross-plays" data-plays-for="${rec.slug}">${formatPlayCount(rec.basePlays)}</span>
+                    <span class="qz-cross-dot" aria-hidden="true">·</span>
+                    <span class="qz-cross-duration">${rec.duration}</span>
+                  </span>
                   <span class="qz-cross-cta">${rec.cta} <span aria-hidden="true">→</span></span>
                 </span>
               </a>`,
