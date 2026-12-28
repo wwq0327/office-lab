@@ -44,6 +44,7 @@ if (!existsSync(join(root, 'dist', 'index.html'))) {
 
 const SLUGS = SITE_CATALOG.map((s) => s.slug);
 const FROM_TESTS = new Set([
+  'boss-decoder',
   'work-badge',
   'banwei-lab',
   'office-animal',

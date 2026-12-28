@@ -1,4 +1,18 @@
-import type { ImQuiz, ResultProfile } from '../../lib/quiz-engine/types';
+import type { ImQuiz, ResultProfile } from '../../lib/quiz-engine/types.ts';
+import {
+  BOSS_DUO_INVITE_DONE_LABEL,
+  BOSS_DUO_INVITE_FAIL_TOAST,
+  BOSS_DUO_INVITE_LABEL,
+  BOSS_DUO_INVITE_NOTE,
+  BOSS_DUO_INVITE_SUB_LABEL,
+  BOSS_DUO_INVITE_TOAST,
+  BOSS_RESULT_TITLES,
+  bossRarityView,
+  buildBossInviteUrl,
+  getBossDuoView,
+  isBossResultId,
+  parseFromBoss,
+} from '../../lib/boss-decoder-duo.ts';
 
 const results: ResultProfile[] = [
   {
@@ -346,4 +360,26 @@ export const bossDecoder: ImQuiz = {
       ],
     };
   },
+  duo: {
+    parseFrom: parseFromBoss,
+    buildInviteUrl: buildBossInviteUrl,
+    getReport: getBossDuoView,
+    getTitle: (id) => (isBossResultId(id) ? BOSS_RESULT_TITLES[id] : ''),
+    bannerText: (otherTitle) => `收到「${otherTitle}」发来的反画饼段位挑战 · 测测你俩谁更清醒`,
+    inviteLabel: BOSS_DUO_INVITE_LABEL,
+    inviteDoneLabel: BOSS_DUO_INVITE_DONE_LABEL,
+    inviteSubLabel: BOSS_DUO_INVITE_SUB_LABEL,
+    quickInviteLabel: '邀请反画饼',
+    inviteToast: BOSS_DUO_INVITE_TOAST,
+    inviteFailToast: BOSS_DUO_INVITE_FAIL_TOAST,
+    inviteNote: BOSS_DUO_INVITE_NOTE,
+    kicker: '双人反画饼默契对比 · DUO PIE-DEFENSE',
+    myRoleLabel: '我',
+    otherRoleLabel: '对方',
+    scoreSuffix: '反画饼默契指数',
+    tipLabel: '合拍建议',
+    privacyNote: '仅在本机浏览器中对比，不上传任何数据。',
+    captionPrefix: '双人反画饼默契',
+  },
+  rarity: (resultId) => (isBossResultId(resultId) ? bossRarityView(resultId) : null),
 };

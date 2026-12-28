@@ -246,6 +246,29 @@ const paintCertificate: Paint = (ctx, p) => {
   ctx.font = font(500, 21, CANVAS_SANS);
   ctx.fillText('不卑不亢，不伤和气，可直接复制发送。', X, y);
 
+  // Rarity badge (deterministic path share, same copy as DOM card)
+  if (p.rarity) {
+    const pillTop = Math.min(y + 24, 1330 - 56);
+    const pillText = `反画饼稀有度 · ${p.rarity.tier} ${p.rarity.percentText}`;
+    ctx.font = font(700, 23, CANVAS_SANS);
+    const pillWidth = Math.min(width, ctx.measureText(pillText).width + 44);
+    ctx.fillStyle = meta.accentSoft;
+    ctx.beginPath();
+    ctx.roundRect(X, pillTop, pillWidth, 40, 20);
+    ctx.fill();
+    ctx.strokeStyle = meta.accentInk;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = meta.accentInk;
+    ctx.textAlign = 'left';
+    ctx.fillText(pillText, X + 22, pillTop + 28);
+    ctx.fillStyle = MUTED;
+    ctx.font = font(600, 19, CANVAS_SANS);
+    ctx.textAlign = 'right';
+    ctx.fillText(p.rarity.method, R, pillTop + 28);
+    ctx.textAlign = 'left';
+  }
+
   // Footer
   const footLine = 1330;
   rule(ctx, X, footLine, R, LINE, 1.5);
@@ -285,6 +308,8 @@ export async function createQuizExport(
     slug: payload.meta.slug,
     title: payload.meta.title,
     platform,
+    from: payload.from ?? payload.result.id,
+    footerNote: payload.rarity?.footerNote,
     filenameBase,
     logicalWidth: spec.width,
     logicalHeight: spec.height,

@@ -82,6 +82,54 @@ export interface ImScene {
   choices: ImChoice[];
 }
 
+export interface DuoReportView {
+  score: number;
+  label: string;
+  headline: string;
+  comment: string;
+  tip: string;
+  myTitle: string;
+  myGrade: string;
+  otherTitle: string;
+  otherGrade: string;
+}
+
+/** 纯前端 ?from= 双人对比配置（可选，由具体测试注入） */
+export interface DuoConfig {
+  parseFrom(raw: string | null | undefined): string | null;
+  buildInviteUrl(origin: string, basePath: string, resultId: string): string;
+  getReport(myId: string, otherId: string): DuoReportView | null;
+  getTitle(id: string): string;
+  bannerText(otherTitle: string): string;
+  inviteLabel: string;
+  inviteDoneLabel: string;
+  inviteSubLabel: string;
+  quickInviteLabel: string;
+  inviteToast: string;
+  inviteFailToast: string;
+  inviteNote: string;
+  kicker: string;
+  myRoleLabel: string;
+  otherRoleLabel: string;
+  scoreSuffix: string;
+  tipLabel: string;
+  privacyNote: string;
+  captionPrefix: string;
+}
+
+/** 确定性路径稀有度展示信息 */
+export interface RarityView {
+  tier: string;
+  route: string;
+  percent: number;
+  percentText: string;
+  label: string;
+  note: string;
+  short: string;
+  method: string;
+  footerNote: string;
+}
+
 export interface ImQuiz {
   engine: 'im';
   meta: QuizMeta;
@@ -90,6 +138,10 @@ export interface ImQuiz {
   resolve(answers: number[]): string;
   /** 用真实作答行为回填证书上的三项指标（边界 / 周旋 / 接饼次数） */
   decorate?(answers: number[], result: ResultProfile): ResultProfile;
+  /** 双人反画饼默契对比（?from= 纯前端） */
+  duo?: DuoConfig;
+  /** 路径稀有度（按作答路径穷举口径） */
+  rarity?: (resultId: string) => RarityView | null;
 }
 
 export type QuizDefinition = ImQuiz;
@@ -98,4 +150,7 @@ export interface ExportPayload {
   meta: QuizMeta;
   result: ResultProfile;
   date: string;
+  rarity?: RarityView | null;
+  /** 海报二维码携带的邀请结果 id（默认取 result.id） */
+  from?: string | null;
 }

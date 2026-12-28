@@ -55,6 +55,10 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
   root.dataset.engine = definition.engine;
   root.dataset.cardStyle = meta.cardStyle;
 
+  const duo = definition.duo;
+  const inviterId = duo ? duo.parseFrom(new URLSearchParams(window.location.search).get('from')) : null;
+  const inviterTitle = inviterId && duo ? duo.getTitle(inviterId) : '';
+
   let token = 0;
 
   function paint(html: string): void {
@@ -92,6 +96,7 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
           <h1 class="qz-cover-title">${meta.title}</h1>
           <p class="qz-cover-hook">${meta.hook}</p>
           <p class="qz-cover-intro">${meta.intro}</p>
+          ${inviterId && duo ? `<p class="qz-cover-invite" id="qz-cover-invite">${duo.bannerText(inviterTitle)}</p>` : ''}
           <button class="qz-btn qz-btn--primary qz-cover-start" id="qz-start" type="button">
             <span>开始听译</span>
             <span class="qz-btn-arrow" aria-hidden="true">→</span>
@@ -357,9 +362,62 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
     const base = definition.results.find((item) => item.id === resultId) ?? definition.results[0];
     const result: ResultProfile = definition.decorate ? definition.decorate(answers, base) : base;
     const date = todayString();
-    const payload: ExportPayload = { meta, result, date };
+    const rarity = definition.rarity ? definition.rarity(base.id) : null;
+    const duoReport = duo && inviterId ? duo.getReport(base.id, inviterId) : null;
+    const payload: ExportPayload = { meta, result, date, rarity, from: result.id };
     const cardHtml = renderResultCard(payload);
     const recs = getRecommendations(meta.slug, 3);
+
+    const captionExtras: string[] = [];
+    if (duoReport && duo) {
+      captionExtras.push(
+        `${duo.captionPrefix}：我和「${duoReport.otherTitle}」是「${duoReport.label}」${duoReport.score}%——${duoReport.comment}`,
+      );
+    }
+    if (rarity) {
+      captionExtras.push(`反画饼稀有度：${rarity.tier} ${rarity.percentText}（${rarity.label}）`);
+    }
+    let captionText = result.caption;
+    if (captionExtras.length) {
+      const tagIndex = captionText.indexOf('#');
+      captionText =
+        tagIndex < 0
+          ? [captionText, ...captionExtras].join('\n')
+          : [captionText.slice(0, tagIndex).trimEnd(), ...captionExtras, captionText.slice(tagIndex)].join(
+              '\n',
+            );
+    }
+
+    const duoHtml =
+      duo && duoReport
+        ? `
+        <section class="qz-duo" id="qz-duo" aria-labelledby="qz-duo-title">
+          <header class="qz-duo-head">
+            <p class="qz-duo-kicker">${duo.kicker}</p>
+            <h3 class="qz-duo-title" id="qz-duo-title">${duoReport.headline}</h3>
+          </header>
+          <div class="qz-duo-compare">
+            <div class="qz-duo-side qz-duo-side--me">
+              <span class="qz-duo-role">${duo.myRoleLabel}</span>
+              <strong>${duoReport.myTitle}</strong>
+              <em>${duoReport.myGrade}</em>
+            </div>
+            <span class="qz-duo-vs" aria-hidden="true">×</span>
+            <div class="qz-duo-side qz-duo-side--other">
+              <span class="qz-duo-role">${duo.otherRoleLabel}</span>
+              <strong>${duoReport.otherTitle}</strong>
+              <em>${duoReport.otherGrade}</em>
+            </div>
+          </div>
+          <div class="qz-duo-score-row">
+            <span class="qz-duo-label">${duoReport.label} · ${duo.scoreSuffix}</span>
+            <p class="qz-duo-score"><b>${duoReport.score}</b><span>%</span></p>
+          </div>
+          <p class="qz-duo-comment">${duoReport.comment}</p>
+          <p class="qz-duo-tip"><b>${duo.tipLabel}</b><span>${duoReport.tip}</span></p>
+          <p class="qz-duo-note">${duo.privacyNote}</p>
+        </section>`
+        : '';
 
     paint(`
       <section class="qz-view qz-result">
@@ -379,15 +437,25 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
                 <span id="qz-copy-label">复制配文</span>
                 <span class="qz-btn-sub">朋友圈 / 小红书</span>
               </button>
+              ${
+                duo
+                  ? `<button id="qz-invite" class="qz-btn qz-btn--outline" type="button" data-quick-invite data-quick-label="${duo.quickInviteLabel}">
+                <span id="qz-invite-label">${duo.inviteLabel}</span>
+                <span class="qz-btn-sub">${duo.inviteSubLabel}</span>
+              </button>`
+                  : ''
+              }
               <button id="qz-restart" class="qz-btn qz-btn--ghost" type="button">再测一次</button>
             </div>
             <div class="qz-toast" id="qz-toast" role="status" aria-live="polite" hidden></div>
+            ${duo ? `<p class="qz-invite-note">${duo.inviteNote}</p>` : ''}
             <p class="qz-caption-label">配文预览</p>
-            <p class="qz-caption" id="qz-caption">${result.caption}</p>
+            <p class="qz-caption" id="qz-caption">${captionText}</p>
             <p class="qz-result-note">${meta.scienceNote}</p>
             <p class="qz-result-note">结果与图片均在本地生成，不上传任何数据。</p>
           </aside>
         </div>
+        ${duoHtml}
         <section class="qz-cross" aria-labelledby="qz-cross-title">
           <h3 class="qz-cross-title" id="qz-cross-title">测完顺手再测一个</h3>
           <div class="qz-cross-grid">
@@ -451,7 +519,7 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
     const copyBtn = root.querySelector<HTMLButtonElement>('#qz-copy');
     const copyLabel = root.querySelector<HTMLElement>('#qz-copy-label');
     copyBtn?.addEventListener('click', async () => {
-      const ok = await copyText(result.caption);
+      const ok = await copyText(captionText);
       if (ok) {
         if (copyLabel) copyLabel.textContent = '已复制配文';
         showToast('配文已复制，去发朋友圈吧');
@@ -461,6 +529,24 @@ function initQuiz(root: HTMLElement, definition: ImQuiz): void {
       window.setTimeout(() => {
         if (copyLabel) copyLabel.textContent = '复制配文';
       }, 2000);
+    });
+
+    const inviteBtn = root.querySelector<HTMLButtonElement>('#qz-invite');
+    const inviteLabel = root.querySelector<HTMLElement>('#qz-invite-label');
+    inviteBtn?.addEventListener('click', async () => {
+      if (!duo) return;
+      const basePath = import.meta.env.BASE_URL ?? '/';
+      const url = duo.buildInviteUrl(window.location.origin, basePath, result.id);
+      const ok = await copyText(url);
+      if (ok) {
+        if (inviteLabel) inviteLabel.textContent = duo.inviteDoneLabel;
+        showToast(duo.inviteToast);
+      } else {
+        showToast(`${duo.inviteFailToast}：${url}`);
+      }
+      window.setTimeout(() => {
+        if (inviteLabel) inviteLabel.textContent = duo.inviteLabel;
+      }, 2200);
     });
 
     root.querySelector<HTMLButtonElement>('#qz-restart')?.addEventListener('click', () => {

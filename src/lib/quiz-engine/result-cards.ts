@@ -44,6 +44,17 @@ export function renderResultCard(p: ExportPayload): string {
 
         <p class="qz-cert-desc">${esc(result.description)}</p>
 
+        ${p.rarity
+          ? `<div class="qz-cert-rarity" id="qz-rarity">
+          <div class="qz-cert-rarity-head">
+            <span class="qz-cert-rarity-tag">反画饼稀有度</span>
+            <strong>${esc(p.rarity.tier)} · ${esc(p.rarity.percentText)}</strong>
+          </div>
+          <p class="qz-cert-rarity-line">${esc(p.rarity.label)}</p>
+          <p class="qz-cert-rarity-note">${esc(p.rarity.note)}</p>
+        </div>`
+          : ''}
+
         <dl class="qz-cert-stats">
           ${result.stats
             .map(

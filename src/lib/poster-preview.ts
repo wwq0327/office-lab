@@ -394,7 +394,7 @@ function syncResultQuickbar(): void {
     btn.type = 'button';
     btn.className = 'result-quickbar-btn result-quickbar-btn--outline';
     btn.dataset.quickAction = 'invite';
-    btn.textContent = '邀请合拍';
+    btn.textContent = inviteBtn.dataset.quickLabel || '邀请合拍';
     btn.addEventListener('click', () => inviteBtn.click());
     bar.appendChild(btn);
   }
