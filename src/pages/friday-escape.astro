@@ -17,6 +17,13 @@ import {
   payloadFromEscapeScore,
   type EscapeExportPayload,
 } from '../lib/friday-escape';
+import {
+  FRIDAY_DUO_INVITE_LABEL,
+  FRIDAY_DUO_INVITE_NOTE,
+  FRIDAY_DUO_INVITE_SUB_LABEL,
+  FRIDAY_DUO_TAUNT_LABEL,
+} from '../lib/friday-escape-duo';
+import { FRIDAY_EASTER_BADGE } from '../lib/friday-escape-easter';
 import '../styles/friday-escape.css';
 
 const nextSites = getRecommendations('friday-escape', 3);
@@ -38,6 +45,21 @@ const initialCaption = buildEscapeCaption(initial);
   <SiteHeader variant="quiz" label="周五 17:55 逃生模拟器" meta="5 幕倒计时逃生" />
 
   <main class="fe-main">
+    <!-- ==================== 周五下午限定彩蛋 ==================== -->
+    <section class="fe-friday-egg" id="fe-friday-egg" aria-label="周五限定彩蛋" hidden>
+      <div class="fe-friday-egg-main">
+        <p class="fe-friday-badge">
+          <i class="fe-friday-dot" aria-hidden="true"></i>
+          <span id="fe-friday-badge">{FRIDAY_EASTER_BADGE}</span>
+        </p>
+        <p class="fe-friday-mood" id="fe-friday-mood"></p>
+      </div>
+      <p class="fe-friday-count">
+        <span id="fe-friday-count-label">距 17:55 下班冲刺</span>
+        <b id="fe-friday-countdown">03:00</b>
+      </p>
+    </section>
+
     <!-- ==================== 封面 ==================== -->
     <section id="view-cover" class="fe-view fe-view--cover" aria-label="开场">
       <div class="fe-cover">
@@ -45,6 +67,7 @@ const initialCaption = buildEscapeCaption(initial);
           <p class="fe-cover-meta">职场生存 · EXIT GREEN 逃生通道 · 约 40 秒</p>
           <h1 class="fe-cover-title">周五 17:55<br class="fe-cover-br" />逃生模拟器</h1>
           <p class="fe-cover-lead">17:55 → 18:00，5 分钟里躲开 5 次「顺手帮个忙」。</p>
+          <p class="fe-cover-invite" id="fe-cover-invite" hidden></p>
         </div>
 
         <div class="fe-cover-visual" aria-hidden="true">
@@ -81,6 +104,7 @@ const initialCaption = buildEscapeCaption(initial);
             <span aria-hidden="true">→</span>
           </button>
           <p class="fe-cover-note">5 幕 × 3 选项 · 可时间倒流 · 含 17:58 被抓彩蛋</p>
+          <p class="fe-friday-light" id="fe-friday-light" hidden></p>
           <p class="fe-science">{ESCAPE_SCIENCE_NOTE}</p>
         </div>
       </div>
@@ -276,8 +300,22 @@ const initialCaption = buildEscapeCaption(initial);
                 <button id="fe-copy" class="fe-btn fe-btn--outline fe-btn--full" type="button">
                   <span id="fe-copy-label">复制配文 · 发「逃生战报」</span>
                 </button>
+                <button
+                  id="fe-invite"
+                  class="fe-btn fe-btn--outline fe-btn--full"
+                  type="button"
+                  data-quick-invite
+                  data-quick-label="邀请逃生搭子"
+                >
+                  <span id="fe-invite-label">{FRIDAY_DUO_INVITE_LABEL}</span>
+                  <span class="btn-sub">{FRIDAY_DUO_INVITE_SUB_LABEL}</span>
+                </button>
+                <button id="fe-taunt" class="fe-btn fe-btn--outline fe-btn--full" type="button">
+                  <span id="fe-taunt-label">{FRIDAY_DUO_TAUNT_LABEL}</span>
+                </button>
               </div>
               <div class="copy-toast" id="fe-toast" role="status" aria-live="polite" hidden></div>
+              <p class="fe-invite-note">{FRIDAY_DUO_INVITE_NOTE}</p>
               <p class="caption-label">配文预览（已附带脱身绝技与放飞建议）</p>
               <div class="caption-preview" id="fe-caption">{initialCaption}</div>
               <div class="fe-action-secondary">
@@ -288,6 +326,32 @@ const initialCaption = buildEscapeCaption(initial);
             </div>
           </aside>
         </div>
+
+        <section class="fe-duo" id="fe-duo" aria-labelledby="fe-duo-title" hidden>
+          <header class="fe-duo-head">
+            <p class="fe-duo-kicker">周五逃生搭子对比卡 <span>FRIDAY ESCAPE DUO</span></p>
+            <span class="fe-duo-kind" id="fe-duo-kind"></span>
+            <h3 class="fe-duo-title" id="fe-duo-title"></h3>
+          </header>
+          <div class="fe-duo-compare">
+            <div class="fe-duo-side fe-duo-side--me">
+              <span class="fe-duo-role">我</span>
+              <strong id="fe-duo-my-title"></strong>
+            </div>
+            <span class="fe-duo-vs" aria-hidden="true">×</span>
+            <div class="fe-duo-side fe-duo-side--other">
+              <span class="fe-duo-role">逃生搭子</span>
+              <strong id="fe-duo-other-title"></strong>
+            </div>
+          </div>
+          <div class="fe-duo-score-row">
+            <span class="fe-duo-label" id="fe-duo-label"></span>
+            <p class="fe-duo-score"><b id="fe-duo-score">88</b><span>%</span></p>
+          </div>
+          <p class="fe-duo-comment" id="fe-duo-comment"></p>
+          <p class="fe-duo-tip"><b>组队逃生建议</b><span id="fe-duo-tip"></span></p>
+          <p class="fe-duo-note">仅在本机浏览器中对比，不上传任何数据。</p>
+        </section>
 
         <section class="cross-next" aria-labelledby="cross-title-fe">
           <h3 class="cross-title" id="cross-title-fe">测完顺手测隔壁</h3>

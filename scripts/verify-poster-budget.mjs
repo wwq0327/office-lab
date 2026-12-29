@@ -58,6 +58,7 @@ const FROM_TESTS = new Set([
   'crazy-style',
   'decision-lens',
   'meeting-role',
+  'friday-escape',
 ]);
 const SCIENCE_FOLD = new Set([
   'company-fit', 'office-animal', 'overthink-ct', 'hidden-talent', 'work-buddy', 'boundary-shield',

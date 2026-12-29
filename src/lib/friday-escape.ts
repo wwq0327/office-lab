@@ -2,7 +2,14 @@ import { renderBudgetPoster, type PosterPlatform, type PosterVariant } from './p
 import { LEGAL_DISCLAIMER } from '../data/catalog';
 import { CANVAS_SANS, createCanvas, fitFontSize, wrapLines } from './canvas-kit';
 import { ESCAPE_PALETTE } from './friday-escape-art';
-import { ESCAPE_CAPTION_HASHTAGS, ESCAPE_SHARE_URL, type EscapeScore } from './friday-escape-core';
+import {
+  buildEscapeCaption,
+  payloadFromEscapeScore,
+  type EscapeDuoPayload,
+  type EscapeExportPayload,
+} from './friday-escape-share';
+
+export { buildEscapeCaption, payloadFromEscapeScore, type EscapeDuoPayload, type EscapeExportPayload };
 
 const {
   accent: ACCENT,
@@ -145,11 +152,6 @@ function sectionLabel(
 function splitLegal(): [string, string] {
   const cut = LEGAL_DISCLAIMER.lastIndexOf('，') + 1;
   return [LEGAL_DISCLAIMER.slice(0, cut), LEGAL_DISCLAIMER.slice(cut)];
-}
-
-export interface EscapeExportPayload {
-  score: EscapeScore;
-  date: string;
 }
 
 interface PassLayout {
@@ -350,22 +352,6 @@ export function formatEscapeDate(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-export function payloadFromEscapeScore(score: EscapeScore, date: string): EscapeExportPayload {
-  return { score, date };
-}
-
-export function buildEscapeCaption(payload: EscapeExportPayload): string {
-  const { ending, clockOut, stealth, progress, serial, caught } = payload.score;
-  return [
-    `【周五 17:55 逃生${caught ? '失败战报' : '通行证'}】我的逃生称号是「${ending.title}」——${ending.report}`,
-    `打卡时间：${clockOut} · 隐蔽值 ${stealth} / 推进度 ${progress} · NO. ${serial}`,
-    `周五脱身绝技：${ending.skill}`,
-    `今晚放飞建议：${ending.tonight}`,
-    `工位研究所 · 第 14 号《周五 17:55 逃生模拟器》，来抢你的逃生通道 👉 ${ESCAPE_SHARE_URL}`,
-    ESCAPE_CAPTION_HASHTAGS,
-  ].join('\n');
-}
-
 export interface EscapeExport {
   dataUrl: string;
   filename: string;
@@ -385,6 +371,7 @@ export async function createEscapeExport(
     slug: 'friday-escape',
     title: '周五 17:55 逃生模拟器',
     platform,
+    from: payload.score.ending.id,
     filenameBase: `工位研究所-周五逃生通行证-${payload.score.ending.model}`,
     logicalWidth: W,
     logicalHeight: layout.height,

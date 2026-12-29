@@ -17,6 +17,25 @@ import {
   payloadFromEscapeScore,
   type EscapeExportPayload,
 } from '../lib/friday-escape';
+import {
+  FRIDAY_DUO_INVITE_DONE_LABEL,
+  FRIDAY_DUO_INVITE_FAIL_TOAST,
+  FRIDAY_DUO_INVITE_LABEL,
+  FRIDAY_DUO_INVITE_TOAST,
+  FRIDAY_DUO_TAUNT_DONE_LABEL,
+  FRIDAY_DUO_TAUNT_FAIL_TOAST,
+  FRIDAY_DUO_TAUNT_LABEL,
+  FRIDAY_DUO_TAUNT_TOAST,
+  buildFridayBannerText,
+  buildFridayGroupTaunt,
+  buildFridayInviteUrl,
+  parseFromFriday,
+  type FridayEndingId,
+} from '../lib/friday-escape-duo';
+import {
+  getFridayEasterState,
+  parseFridayEasterMode,
+} from '../lib/friday-escape-easter';
 import { copyText } from '../lib/clipboard';
 import { isPosterPreviewOpen, downloadAndOpenDualPoster, openPosterPreview, triggerDownload } from '../lib/poster-preview';
 
@@ -37,6 +56,11 @@ function scrollTop(smooth = false): void {
 const DEFAULT_HINT = '选第一反应，别想太久。';
 const DOWNLOAD_LABEL = '保存通行证 PNG';
 const COPY_LABEL = '复制配文 · 发「逃生战报」';
+
+const params = new URLSearchParams(window.location.search);
+const inviter: FridayEndingId | null = parseFromFriday(params.get('from'));
+const fridayMode = parseFridayEasterMode(params.get('friday'));
+const fridayPreviewStart = Date.now();
 
 const viewCover = el<HTMLElement>('view-cover');
 const viewQuiz = el<HTMLElement>('view-quiz');
@@ -100,8 +124,35 @@ const downloadBtn = el<HTMLButtonElement>('fe-download');
 const downloadLabel = el<HTMLElement>('fe-download-label');
 const copyBtn = el<HTMLButtonElement>('fe-copy');
 const copyLabel = el<HTMLElement>('fe-copy-label');
+const inviteBtn = el<HTMLButtonElement>('fe-invite');
+const inviteLabel = el<HTMLElement>('fe-invite-label');
+const tauntBtn = el<HTMLButtonElement>('fe-taunt');
+const tauntLabel = el<HTMLElement>('fe-taunt-label');
 const toastEl = el<HTMLElement>('fe-toast');
 const captionEl = el<HTMLElement>('fe-caption');
+
+/* ---------- 周五逃生搭子 / 彩蛋 ---------- */
+const coverInviteEl = el<HTMLElement>('fe-cover-invite');
+const fridayEggEl = el<HTMLElement>('fe-friday-egg');
+const fridayBadgeEl = el<HTMLElement>('fe-friday-badge');
+const fridayMoodEl = el<HTMLElement>('fe-friday-mood');
+const fridayCountLabelEl = el<HTMLElement>('fe-friday-count-label');
+const fridayCountdownEl = el<HTMLElement>('fe-friday-countdown');
+const fridayLightEl = el<HTMLElement>('fe-friday-light');
+const duoSection = el<HTMLElement>('fe-duo');
+const duoKindEl = el<HTMLElement>('fe-duo-kind');
+const duoTitleEl = el<HTMLElement>('fe-duo-title');
+const duoMyTitleEl = el<HTMLElement>('fe-duo-my-title');
+const duoOtherTitleEl = el<HTMLElement>('fe-duo-other-title');
+const duoLabelEl = el<HTMLElement>('fe-duo-label');
+const duoScoreEl = el<HTMLElement>('fe-duo-score');
+const duoCommentEl = el<HTMLElement>('fe-duo-comment');
+const duoTipEl = el<HTMLElement>('fe-duo-tip');
+
+if (inviter) {
+  coverInviteEl.hidden = false;
+  coverInviteEl.textContent = buildFridayBannerText(inviter);
+}
 
 let index = 0;
 let choices: EscapeChoices = Array<number | null>(SCENE_COUNT).fill(null);
@@ -345,10 +396,39 @@ function renderResult(payload: EscapeExportPayload): void {
   skillEl.textContent = ending.skill;
   tonightEl.textContent = ending.tonight;
 
+  const duo = payload.duo ?? null;
+  if (duo) {
+    duoSection.hidden = false;
+    duoSection.dataset.kind = duo.kind;
+    duoKindEl.textContent = duo.kindLabel;
+    duoKindEl.classList.toggle('is-same', duo.kind === 'same');
+    duoTitleEl.textContent = duo.headline;
+    duoMyTitleEl.textContent = score.ending.title;
+    duoOtherTitleEl.textContent = duo.other.title;
+    duoLabelEl.textContent = `${duo.label} · 逃生同步率`;
+    duoScoreEl.textContent = String(duo.score);
+    duoCommentEl.textContent = duo.comment;
+    duoTipEl.textContent = duo.tip;
+  } else {
+    duoSection.hidden = true;
+    delete duoSection.dataset.kind;
+    duoKindEl.textContent = '';
+    duoKindEl.classList.remove('is-same');
+    duoTitleEl.textContent = '';
+    duoMyTitleEl.textContent = '';
+    duoOtherTitleEl.textContent = '';
+    duoLabelEl.textContent = '';
+    duoScoreEl.textContent = '';
+    duoCommentEl.textContent = '';
+    duoTipEl.textContent = '';
+  }
+
   captionEl.textContent = buildEscapeCaption(payload);
   toastEl.hidden = true;
   copyLabel.textContent = COPY_LABEL;
   downloadLabel.textContent = DOWNLOAD_LABEL;
+  inviteLabel.textContent = FRIDAY_DUO_INVITE_LABEL;
+  tauntLabel.textContent = FRIDAY_DUO_TAUNT_LABEL;
 }
 
 function finish(): void {
@@ -363,7 +443,7 @@ function finish(): void {
     choices[4] ?? 0,
   ];
   const score = scoreEscape(picks);
-  current = payloadFromEscapeScore(score, formatEscapeDate(new Date()));
+  current = payloadFromEscapeScore(score, formatEscapeDate(new Date()), inviter);
   renderResult(current);
   showView('result');
   scrollTop();
@@ -459,6 +539,71 @@ copyBtn.addEventListener('click', async () => {
     showToast('复制被拦了，手动选中上方配文吧');
   }
 });
+
+inviteBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const basePath = import.meta.env.BASE_URL ?? '/';
+  const url = buildFridayInviteUrl(window.location.origin, basePath, current.score.ending.id);
+  const ok = await copyText(url);
+  if (ok) {
+    inviteLabel.textContent = FRIDAY_DUO_INVITE_DONE_LABEL;
+    showToast(FRIDAY_DUO_INVITE_TOAST);
+  } else {
+    showToast(`${FRIDAY_DUO_INVITE_FAIL_TOAST}：${url}`);
+  }
+  window.setTimeout(() => {
+    inviteLabel.textContent = FRIDAY_DUO_INVITE_LABEL;
+  }, 2400);
+});
+
+tauntBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const basePath = import.meta.env.BASE_URL ?? '/';
+  const text = buildFridayGroupTaunt(
+    current.score.ending.id,
+    window.location.origin,
+    basePath,
+  );
+  const ok = await copyText(text);
+  if (ok) {
+    tauntLabel.textContent = FRIDAY_DUO_TAUNT_DONE_LABEL;
+    showToast(FRIDAY_DUO_TAUNT_TOAST);
+  } else {
+    showToast(FRIDAY_DUO_TAUNT_FAIL_TOAST);
+  }
+  window.setTimeout(() => {
+    tauntLabel.textContent = FRIDAY_DUO_TAUNT_LABEL;
+  }, 2400);
+});
+
+/* ---------- 周五下午限定彩蛋：本地时间 + ?friday=1 预览 ---------- */
+function renderFridayEaster(): void {
+  const state = getFridayEasterState(new Date(), {
+    mode: fridayMode,
+    previewElapsedMs: fridayMode === 'on' ? Date.now() - fridayPreviewStart : 0,
+  });
+  if (state.active) {
+    fridayEggEl.hidden = false;
+    fridayEggEl.dataset.phase = state.phase;
+    if (state.preview) fridayEggEl.dataset.preview = '1';
+    else delete fridayEggEl.dataset.preview;
+    fridayBadgeEl.textContent = state.badge;
+    fridayMoodEl.textContent = state.mood;
+    fridayCountLabelEl.textContent = state.countdownLabel;
+    fridayCountdownEl.textContent = state.countdownText;
+    fridayLightEl.hidden = true;
+    fridayLightEl.textContent = '';
+  } else {
+    fridayEggEl.hidden = true;
+    delete fridayEggEl.dataset.phase;
+    delete fridayEggEl.dataset.preview;
+    fridayLightEl.hidden = !state.lightNote;
+    fridayLightEl.textContent = state.lightNote;
+  }
+}
+
+renderFridayEaster();
+window.setInterval(renderFridayEaster, 1000);
 
 renderLive(0);
 renderQuestion(0);
